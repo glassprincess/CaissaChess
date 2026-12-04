@@ -14,6 +14,8 @@
   let currentJob = null;
   let transport = null;
   const pending = Object.create(null);
+  const batches=Object.create(null), cancelledBatches=Object.create(null);
+  const playJobs=new Set();
 
   root.Engine = root.Engine || {};
 
@@ -82,10 +84,56 @@
     if (data.ok === false) p.reject(new Error(data.error || "Ошибка движка"));
     else p.resolve(data);
   };
+  root.Engine.onBatchProgress=function(id,json){
+    const job=batches[id];if(!job)return;
+    try{const data=JSON.parse(json);if(data.result)data.result=normalize(data.result);if(job.progress)job.progress(data);}catch(e){}
+  };
+  root.Engine.onBatchResult=function(id,json){
+    const job=batches[id];
+    if(!job){if(cancelledBatches[id]){delete cancelledBatches[id];if(root.AndroidEngine.acknowledgeReview)root.AndroidEngine.acknowledgeReview(id);}return;}
+    delete batches[id];clearTimeout(job.timer);
+    try{
+      const data=JSON.parse(json), results=(data.results || []).map(function(value){return value?normalize(value):null;});
+      if(data.ok===false){const error=new Error(data.error || "Разбор прерван");error.results=results;job.reject(error);}else job.resolve(results);
+      if(root.AndroidEngine.acknowledgeReview)root.AndroidEngine.acknowledgeReview(id);
+    }catch(error){job.reject(error);}
+  };
+  function batch(queries,owner,config,progress){
+    config=config || {};
+    if(transport!=="android" || typeof root.AndroidEngine.reviewBatch!=="function"){
+      const results=[];let chain=Promise.resolve();
+      queries.forEach(function(query,index){chain=chain.then(function(){return search(Object.assign({},query,{threads:config.threads,hash:config.hash}),owner);}).then(function(result){if(!result)throw new Error("Разбор отменён");results.push(result);if(progress)progress({index:index,completed:index+1,total:queries.length,result:result});});});
+      return chain.then(function(){return results;},function(error){error.results=results;throw error;});
+    }
+    return new Promise(function(resolve,reject){
+      const id=config.resumeId || "b"+Date.now()+"-"+(++seq);
+      const timeout=Math.min(7200000,Math.max(30000,queries.reduce(function(sum,q){return sum+(q.movetime || 2000)+100;},0)+60000));
+      const timer=setTimeout(function(){delete batches[id];cancelledBatches[id]=true;root.AndroidEngine.cancelReview(id);reject(new Error("Движок не ответил"));},timeout);
+      batches[id]={owner:owner,resolve:resolve,reject:reject,timer:timer,progress:progress};
+      if(config.onStart)config.onStart(id);
+      function submit(attempt){
+        if(!batches[id])return;
+        try{
+          if(!config.resumeId && root.AndroidEngine.reviewState){
+            const state=JSON.parse(root.AndroidEngine.reviewState());
+            if(state.status==="running" && state.id!==id){
+              if(batches[state.id]){const previous=batches[state.id];delete batches[state.id];clearTimeout(previous.timer);cancelledBatches[state.id]=true;previous.resolve(null);}
+              root.AndroidEngine.cancelReview(state.id);
+              if(attempt<100){setTimeout(function(){submit(attempt+1);},50);return;}
+              throw new Error("Предыдущий разбор ещё завершается");
+            }
+          }
+          if(config.resumeId)root.AndroidEngine.drainReview();else root.AndroidEngine.reviewBatch(JSON.stringify({id:id,queries:queries,threads:config.threads || 0,hash:config.hash || 0}));
+        }catch(error){clearTimeout(timer);delete batches[id];reject(error);}
+      }
+      try{submit(0);}
+      catch(error){clearTimeout(timer);delete batches[id];reject(error);}
+    });
+  }
 
   function doSearch(opts) {
     if (transport === "android") return androidSearch(opts);
-    return httpPost("/search", opts);
+    return httpPost("/search", Object.assign({_lane:"analysis"},opts));
   }
 
   function finish(job, value, err) {
@@ -115,12 +163,18 @@
 
   function search(opts, owner) {
     return new Promise(function (resolve, reject) {
+      if(transport==="http" && owner==="play"){
+        const job={owner:owner,resolve:resolve,reject:reject,settled:false};playJobs.add(job);
+        httpPost("/search",Object.assign({_lane:"play"},opts)).then(function(raw){playJobs.delete(job);finish(job,normalize(raw));},function(error){playJobs.delete(job);finish(job,null,error);});return;
+      }
       queue.push({ opts: opts, owner: owner, resolve: resolve, reject: reject, cancelled: false, settled: false });
       pump();
     });
   }
 
   function cancel(owner) {
+    let stoppedPlay=false;playJobs.forEach(function(job){if(owner!==undefined && owner!==job.owner)return;finish(job,null);playJobs.delete(job);stoppedPlay=true;});if(stoppedPlay)httpPost("/stop",{lane:"play"}).catch(function(){});
+    Object.keys(batches).forEach(function(id){const job=batches[id];if(owner!==undefined && owner!==job.owner)return;delete batches[id];clearTimeout(job.timer);cancelledBatches[id]=true;root.AndroidEngine.cancelReview(id);job.resolve(null);});
     queue = queue.filter(function (job) {
       if (owner !== undefined && job.owner !== owner) return true;
       finish(job, null);
@@ -142,5 +196,5 @@
     return transport === "android";
   }
 
-  return { init: init, search: search, cancel: cancel, cancelAll: cancelAll, isAndroid: isAndroid, normalize: normalize };
+  return { init: init, search: search,batch:batch,hasBatch:function(){return Object.keys(batches).length>0;},cancel: cancel, cancelAll: cancelAll, isAndroid: isAndroid, normalize: normalize };
 });

@@ -1,0 +1,10 @@
+"use strict";
+const assert=require("assert"),Chess=require("../assets/web/chess"),Pgn=require("../assets/web/pgn");
+const state=Chess.startState(),fen=Chess.toFen(state),original=Chess.legalMoves;let calls=0;
+Chess.legalMoves=function(s){calls++;return original(s);};
+for(let i=0;i<20;i++)assert.equal(Pgn.gameStatus(state),"play");
+assert.equal(calls,1,"repeated UI status checks should reuse legal-position work");
+assert.equal(Pgn.gameStatus(state,[fen,fen,fen,fen,fen]),"draw","history-specific repetition must not be cached as position status");
+assert.equal(Pgn.gameStatus(state,[fen]),"play");
+const changed=Chess.apply(state,original(state)[0]);assert.equal(Pgn.gameStatus(changed),"play");assert(calls>1);
+Chess.legalMoves=original;console.log("ok repeated status work cached; changing board and repetition history remain correct");

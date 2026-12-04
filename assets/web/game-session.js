@@ -3,6 +3,10 @@
   else root.GameSession = factory(root.ChessLogic);
 })(typeof globalThis !== "undefined" ? globalThis : this, function (Chess) {
   "use strict";
+  function monotonicNow(){
+    if(typeof AndroidEngine!=="undefined" && typeof AndroidEngine.monotonicNow==="function")return AndroidEngine.monotonicNow();
+    return typeof performance!=="undefined" && performance.now?performance.now():Date.now();
+  }
   const RATINGS = [250,500,800,1200,1800,2250,2800,4000];
   const profiles = [
     [0,0,180,.65], [0,0,220,.35], [20,0,350,0], [20,0,450,0],
@@ -28,7 +32,7 @@
     return lines[0].move;
   }
   function createClock(options) {
-    const now = options.now || Date.now, base = Math.max(0, options.baseMs || 0);
+    const now = options.now || monotonicNow, base = Math.max(0, options.baseMs || 0);
     const increment = Math.max(0, options.incrementMs || 0);
     const left = {w:base,b:base};
     let turn = "w", running = false, started = false, stamp = 0, flag = null;
@@ -155,5 +159,5 @@
     })[0];
     return {move:move || null,queue:move ? queue.slice(1) : []};
   }
-  return {chooseBotMove:chooseBotMove,projectPremoves:projectPremoves,nextPremove:nextPremove,RATINGS:RATINGS,profile:profile,createClock:createClock,estimate:estimate,timeoutWinner:timeoutWinner,premoveMoves:premoveMoves,jumpIndex:jumpIndex,botThinkDelay:botThinkDelay,botTiming:botTiming};
+  return {monotonicNow:monotonicNow,chooseBotMove:chooseBotMove,projectPremoves:projectPremoves,nextPremove:nextPremove,RATINGS:RATINGS,profile:profile,createClock:createClock,estimate:estimate,timeoutWinner:timeoutWinner,premoveMoves:premoveMoves,jumpIndex:jumpIndex,botThinkDelay:botThinkDelay,botTiming:botTiming};
 });

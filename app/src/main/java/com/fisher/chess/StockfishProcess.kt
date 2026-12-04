@@ -43,23 +43,31 @@ class StockfishProcess(private val binaryPath: String) {
     private var output = LinkedBlockingQueue<String>()
     private var eloMin = 1320
     private var eloMax = 3190
+    private var configuredThreads = 0
+    private var configuredHash = 0
 
     fun search(fen: String, multipv: Int, depth: Int, movetime: Int, skill: Int, callback: (Result?) -> Unit) {
         search(fen, multipv, depth, movetime, skill, null, callback)
     }
 
     fun search(fen: String, multipv: Int, depth: Int, movetime: Int, skill: Int, elo: Int?, callback: (Result?) -> Unit) {
+        search(fen, multipv, depth, movetime, skill, elo, 1, 64, callback)
+    }
+
+    fun search(fen: String, multipv: Int, depth: Int, movetime: Int, skill: Int, elo: Int?, threads: Int, hash: Int, callback: (Result?) -> Unit) {
         executor.execute {
-            val res = try {
-                runSearch(fen, multipv, depth, movetime, skill, elo)
-            } catch (e: Exception) {
-                process?.destroy()
-                process = null
-                writer = null
-                null
-            }
-            callback(res)
+            callback(searchBlocking(fen, multipv, depth, movetime, skill, elo, threads, hash))
         }
+    }
+
+    internal fun searchBlocking(fen: String, multipv: Int, depth: Int, movetime: Int, skill: Int, elo: Int?, threads: Int, hash: Int): Result? = try {
+        require(fen.length <= 256 && !fen.contains('\n') && !fen.contains('\r'))
+        runSearch(fen, multipv.coerceIn(1, 32), depth.coerceIn(0, 64), movetime.coerceIn(0, 120000), skill, elo, threads, hash)
+    } catch (e: Exception) {
+        process?.destroy()
+        process = null
+        writer = null
+        null
     }
 
     fun stop() {
@@ -82,6 +90,10 @@ class StockfishProcess(private val binaryPath: String) {
         }
         val np = ProcessBuilder(binaryPath).redirectErrorStream(true).start()
         process = np
+        if (closed) {
+            np.destroy()
+            error("engine closed")
+        }
         val lines = LinkedBlockingQueue<String>()
         output = lines
         Thread({
@@ -98,8 +110,8 @@ class StockfishProcess(private val binaryPath: String) {
         writer = BufferedWriter(OutputStreamWriter(np.outputStream))
         send("uci")
         waitFor("uciok", 15000)
-        send("setoption name Threads value 2")
-        send("setoption name Hash value 64")
+        configuredThreads = 0
+        configuredHash = 0
         send("isready")
         waitFor("readyok", 15000)
     }
@@ -136,8 +148,18 @@ class StockfishProcess(private val binaryPath: String) {
         }
     }
 
-    private fun runSearch(fen: String, multipv: Int, depth: Int, movetime: Int, skill: Int, elo: Int?): Result {
+    private fun runSearch(fen: String, multipv: Int, depth: Int, movetime: Int, skill: Int, elo: Int?, threads: Int, hash: Int): Result {
         ensureStarted()
+        val safeThreads = threads.coerceIn(1, Runtime.getRuntime().availableProcessors().coerceIn(1, 8))
+        val safeHash = hash.coerceIn(16, 512)
+        if (safeThreads != configuredThreads || safeHash != configuredHash) {
+            send("setoption name Threads value $safeThreads")
+            send("setoption name Hash value $safeHash")
+            send("isready")
+            waitFor("readyok", 15000)
+            configuredThreads = safeThreads
+            configuredHash = safeHash
+        }
         send("setoption name UCI_LimitStrength value ${elo != null}")
         if (elo != null) send("setoption name UCI_Elo value ${elo.coerceIn(eloMin, eloMax)}")
         if (skill >= 0) send("setoption name Skill Level value $skill")
@@ -152,7 +174,7 @@ class StockfishProcess(private val binaryPath: String) {
         }
         send(go)
 
-        val lines = LinkedHashMap<Int, Line>()
+        val lines = UciSnapshot(multipv)
         var best = ""
         val deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(170)
         while (true) {
@@ -163,14 +185,18 @@ class StockfishProcess(private val binaryPath: String) {
             }
             if (raw.startsWith("info") && raw.contains(" pv ")) {
                 val line = parseInfo(raw)
-                if (line != null) lines[line.multipv] = line
+                if (line != null) lines.add(line)
             }
         }
-        return Result(best, lines.values.sortedBy { it.multipv })
+        val coherent = lines.lines()
+        val scoredBest = if (multipv > 1 && (skill < 0 || skill == 20) && elo == null)
+            coherent.firstOrNull()?.pv?.firstOrNull() ?: best else best
+        return Result(scoredBest, coherent)
     }
 
     private fun parseInfo(raw: String): Line? {
         val t = raw.split(Regex("\\s+"))
+        if ("lowerbound" in t || "upperbound" in t) return null
         var multipv = 1
         var depth = 0
         var type = "cp"

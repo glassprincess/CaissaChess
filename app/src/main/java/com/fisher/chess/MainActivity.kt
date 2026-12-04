@@ -101,6 +101,16 @@ class MainActivity : Activity() {
         super.onDestroy()
     }
 
+    override fun onResume() {
+        super.onResume()
+        if (::bridge.isInitialized) bridge.onResume()
+    }
+
+    override fun onPause() {
+        if (::bridge.isInitialized) bridge.onPause()
+        super.onPause()
+    }
+
     @Deprecated("Uses the platform back callback for API 24 compatibility")
     override fun onBackPressed() {
         handleBack()

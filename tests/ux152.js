@@ -142,13 +142,13 @@ async function run() {
     await js(tap);await js(`document.querySelector('#modalBox [data-promo="${p.solution[0][4]}"]').click()`);assert.ok(await js(`document.getElementById('modalRoot').classList.contains('hidden')`));
     await js(`document.querySelector('[data-trainer="end"]').click()`);
   });
-  await test('revealed solution plays every 2.5 seconds and remains browsable with history arrows',async()=>{
+  await test('revealed solution plays every second and remains browsable with history arrows',async()=>{
     puzzleSubset=[require('../assets/web/puzzles.json').puzzles.find(p=>p.id==='00008')];await js(`localStorage.removeItem('caissa.trainer.puzzles.v1');localStorage.removeItem('caissa.trainer.recent.v1')`);await cdp('Page.reload',{});await sleep(650);
     await js(`document.querySelector('[data-tab="training"]').click()`);await until(`!document.querySelector('[data-trainer="start"]').disabled`);await js(`document.querySelector('[data-trainer="start"]').click()`);await until(`document.querySelector('[data-trainer="feedback"]').textContent.includes('Найдите')`);
     await js(`document.querySelector('[data-trainer="solution"]').click()`);const first=await js(`document.querySelector('[data-trainer="historyStatus"]').textContent`);assert(first.startsWith('2 / '),first);
-    await sleep(1200);assert.strictEqual(await js(`document.querySelector('[data-trainer="historyStatus"]').textContent`),first);await sleep(1450);
+    await sleep(400);assert.strictEqual(await js(`document.querySelector('[data-trainer="historyStatus"]').textContent`),first);await sleep(750);
     assert.ok((await js(`document.querySelector('[data-trainer="historyStatus"]').textContent`)).startsWith('3 / '));
-    await js(`document.querySelector('[data-trainer="back"]').click()`);const paused=await js(`document.querySelector('[data-trainer="historyStatus"]').textContent`);await sleep(2600);assert.strictEqual(await js(`document.querySelector('[data-trainer="historyStatus"]').textContent`),paused);
+    await js(`document.querySelector('[data-trainer="back"]').click()`);const paused=await js(`document.querySelector('[data-trainer="historyStatus"]').textContent`);await sleep(1300);assert.strictEqual(await js(`document.querySelector('[data-trainer="historyStatus"]').textContent`),paused);
     await js(`document.querySelector('[data-trainer="current"]').click()`);assert.ok(await js(`!document.querySelector('[data-trainer="next"]').hidden`));await js(`document.querySelector('[data-trainer="end"]').click()`);
   });
   await test('PGN report opens before refinement and keeps the selected move when refinement completes',async()=>{

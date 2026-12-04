@@ -1,0 +1,74 @@
+{
+  "threads": 2,
+  "platform": "Windows desktop",
+  "deepMs153": 600,
+  "results": [
+    {
+      "version": "1.5.2.2",
+      "mode": "deep",
+      "initialMs": null,
+      "completeMs": 54246,
+      "queries": 69,
+      "white": {
+        "book": 4,
+        "excellent": 7,
+        "good": 5,
+        "best": 9,
+        "inaccuracy": 4,
+        "mistake": 1,
+        "brilliant": 7
+      }
+    },
+    {
+      "version": "1.5.3",
+      "mode": "deep",
+      "initialMs": 2336,
+      "completeMs": 42681,
+      "queries": 147,
+      "white": {
+        "book": 4,
+        "excellent": 5,
+        "good": 3,
+        "best": 11,
+        "inaccuracy": 5,
+        "mistake": 1,
+        "brilliant": 8
+      }
+    },
+    {
+      "version": "1.5.2.2",
+      "mode": "fast",
+      "initialMs": 806,
+      "completeMs": 5280,
+      "queries": 94,
+      "white": {
+        "book": 4,
+        "excellent": 7,
+        "inaccuracy": 5,
+        "best": 9,
+        "good": 4,
+        "mistake": 2,
+        "brilliant": 6
+      }
+    },
+    {
+      "version": "1.5.3",
+      "mode": "fast",
+      "initialMs": 683,
+      "completeMs": 5543,
+      "queries": 96,
+      "white": {
+        "book": 4,
+        "excellent": 6,
+        "good": 5,
+        "best": 10,
+        "inaccuracy": 2,
+        "mistake": 3,
+        "brilliant": 7
+      }
+    }
+  ],
+  "singleRun": true,
+  "fixture": "tests/fixtures/hikaru-mortimer-2018.pgn",
+  "hashMB": 64
+}

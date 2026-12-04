@@ -10,12 +10,40 @@
   const Eng = window.FisherEngine;
 
   const Game = window.GameSession;
+  const pgnImporter = window.PgnImport.create();
+  let pgnImportGen = 0, pgnImportOpen = false;
   const UI = window.CaissaI18n;
   const Sounds = window.CaissaSounds;
-  const VERSION="1.5.2.2";
+  const VERSION="1.5.3";
   let updates=null,pendingUpdate=null;
   const Appearance = window.CaissaAppearance;
   let trainer = null;
+  const sessions=window.CaissaSessionStore.create(localStorage);
+  let saveTimer=null,initializing=true;
+  function saveGameNow(){
+    clearTimeout(saveTimer);
+    if(!play.active || !play.clock)return;
+    sessions.saveGame({moves:play.moves,color:play.color,orientation:play.orientation,level:play.level,hintsUsed:play.hintsUsed,
+      clock:play.clock.snapshot(),baseMs:play.baseMs || 0,incrementMs:play.incrementMs,outcome:play.outcome,evals:play.evals,
+      report:play.report,reportPending:!!play.reportPromise&&!play.report,reportElapsed:play.reportElapsed});
+  }
+  function saveGameSoon(){clearTimeout(saveTimer);saveTimer=setTimeout(saveGameNow,300);}
+  function saveReport(){if(batch.rows.length)sessions.saveReport({rows:batch.rows,headers:batch.headers,evals:batch.evals,depth:batch.depth,elapsed:batch.elapsed,side:batch.side,nav:batch.nav});}
+  function restoreSessions(){
+    const report=sessions.loadReport();
+    if(report && !batch.running){Object.assign(batch,report);renderBatchResult();renderPgnScreen();}
+    const game=sessions.loadGame();if(!game)return;
+    showModal('<h3>Сохранённая партия</h3><p>Партия сохранена. Часы начнут идти после продолжения.</p><div class="modal-actions settings-actions"><button id="discardGame" class="ghost">Новая партия</button><button id="resumeGame" class="primary">Продолжить</button></div>');
+    $("discardGame").onclick=function(){sessions.clearGame();closeModal();};
+    $("resumeGame").onclick=function(){
+      closeModal();Object.assign(play,game);play.clock=Game.createClock({baseMs:game.baseMs,incrementMs:game.incrementMs});
+      play.clock.start(game.clock.turn);play.clock.restore(game.clock);play.clock.pause();play.gen++;play.resultReady=!!game.outcome;
+      play.report=game.reportReady?An.sideStats(play.moves):null;play.reportPromise=null;play.reportError=false;play.error=false;
+      playBoard.setOrientation(play.orientation);setHidden("playSetup",true);setHidden("playGame",false);renderPlay();
+      if(game.outcome){if(!play.report && play.moves.length){play.reportStarted=Game.monotonicNow();runPlayReport(play.gen);}}
+      else {play.clock.resume();if(play.state.turn!==play.color)engineTurn();}saveGameSoon();
+    };
+  }
   function applyAppearance() {
     const selected=Appearance.apply(App.settings);
     App.settings.theme=selected.theme;App.settings.pieces=selected.pieces;
@@ -24,7 +52,7 @@
 
   const App = {
     tab: "play",
-    settings: { depth: 14, level: 1200, sound: true, volume: 85, showArrow: false, vibration:true, lang:"ru", theme:"classic", pieces:"cburnett" },
+    settings: { depth: 14, engineThreads:0, engineHash:0, deepMs:600, level: 1200, sound: true, volume: 85, showArrow: false, vibration:true, lang:"ru", theme:"classic", pieces:"cburnett" },
     lines: [], guides: [], guideSets:null, index: null,
     engineReady: false
   };
@@ -131,7 +159,7 @@
   }
 
   function search(opts, owner) {
-    return Eng.search(opts, owner).then(function (r) { return r; }, function (err) {
+    return Eng.search(Object.assign({},opts,{threads:owner==="play"?1:App.settings.engineThreads,hash:App.settings.engineHash}), owner).then(function (r) { return r; }, function (err) {
       toast("Движок: " + (err && err.message ? err.message : err));
       return null;
     });
@@ -351,6 +379,9 @@
     } catch (e) {}
     if(App.settings.arrowDefaults152!==true){App.settings.showArrow=false;App.settings.arrowDefaults152=true;saveSettings();}
     App.settings.vibration=App.settings.vibration!==false;
+    if([0,1,2,4,8].indexOf(App.settings.engineThreads)<0)App.settings.engineThreads=0;
+    if([0,16,32,64,128,256].indexOf(App.settings.engineHash)<0)App.settings.engineHash=0;
+    if([250,600,1500].indexOf(App.settings.deepMs)<0)App.settings.deepMs=600;
     if(App.settings.level===3500)App.settings.level=4000;
     if (Game.RATINGS.indexOf(App.settings.level) < 0) App.settings.level = 1200;
     App.settings.volume = Math.max(0,Math.min(100,Number(App.settings.volume) || 0));
@@ -373,6 +404,15 @@
     html += '<div class="field"><span class="field-label">Глубина разбора по умолчанию</span>' +
       '<select id="setDepth" class="select"><option value="14"' + (d === 14 ? " selected" : "") + ">Быстро (14)</option>" +
       '<option value="18"' + (d === 18 ? " selected" : "") + ">Глубоко (18)</option></select></div>";
+    let device={maxThreads:4,maxHash:128};
+    try{if(window.AndroidEngine && window.AndroidEngine.deviceInfo)device=JSON.parse(window.AndroidEngine.deviceInfo());}catch(e){}
+    html+='<label class="field"><span class="field-label">Потоки анализа</span><select id="setThreads" class="select">';
+    [0,1,2,4,8].filter(function(n){return n<=device.maxThreads;}).forEach(function(n){html+='<option value="'+n+'"'+(App.settings.engineThreads===n?' selected':'')+'>'+ (n || UI.t('Автоматически'))+'</option>';});
+    html+='</select></label><label class="field"><span class="field-label">Память движка · МБ</span><select id="setHash" class="select">';
+    [0,16,32,64,128,256].filter(function(n){return n<=device.maxHash;}).forEach(function(n){html+='<option value="'+n+'"'+(App.settings.engineHash===n?' selected':'')+'>'+(n || UI.t('Автоматически'))+'</option>';});
+    html+='</select></label><label class="field"><span class="field-label">Расчёт сложной позиции</span><select id="setDeepMs" class="select">';
+    [250,600,1500].forEach(function(n){html+='<option value="'+n+'"'+(App.settings.deepMs===n?' selected':'')+'>'+n+' '+UI.t('мс')+'</option>';});
+    html+='</select></label><p class="muted">Больше времени даёт движку больше узлов. Автоматический режим учитывает память телефона и оставляет ресурс интерфейсу.</p>';
     html += '<div class="field"><span class="field-label">Рейтинг бота по умолчанию · Elo</span>' +
       '<select id="setLevel" class="select">';
     Game.RATINGS.forEach(function (elo) { html += '<option value="' + elo + '"' + (App.settings.level === elo ? " selected" : "") + ">" + elo + "</option>"; });
@@ -399,6 +439,7 @@
     $("setSave").addEventListener("click", function () {
       if(updates){if($("setUpdates").checked)updates.enable();else updates.disable();}
       App.settings.depth = Number($("setDepth").value);
+      App.settings.engineThreads=Number($("setThreads").value);App.settings.engineHash=Number($("setHash").value);App.settings.deepMs=Number($("setDeepMs").value);
       App.settings.level = Number($("setLevel").value);
       App.settings.sound = $("setSound").checked;
       App.settings.vibration=$("setVibration").checked;
@@ -441,6 +482,7 @@
   // ---------- tabs ----------
 
   function showTab(name) {
+    if(name!=="analysis"){pgnImportGen++;pgnImporter.cancel();}
     if(App.tab==="training" && name!=="training" && trainer)trainer.hide();
     if(App.tab==="openings" && name!=="openings"){cancelExplorer();openings.gen++;Eng.cancel("openings");openings.pendingFen=null;}
     App.tab = name;
@@ -457,6 +499,7 @@
 
   let currentAnalysisMode = "live";
   function setAnalysisMode(mode) {
+    if(mode!=="pgn"){pgnImportGen++;pgnImporter.cancel();}
     currentAnalysisMode = mode;
     setHidden("livePane", mode !== "live");
     setHidden("pgnPane", mode !== "pgn");
@@ -473,6 +516,7 @@
   // ---------- play ----------
 
   function resetPlaySetup() {
+    if(!initializing){clearTimeout(saveTimer);sessions.clearGame();}
     Eng.cancel("play-hint");Eng.cancel("play");Eng.cancel("finish-review");
     if(play.clock)play.clock.pause();
     play.hintPending=false;play.premoves=[];play.resultReady=false;play.reportPromise=null;
@@ -500,7 +544,8 @@
     moveAudio.play=Promise.resolve();Sounds.play("game-start");
     const time=$("playTime").value.split(":");
     play.incrementMs=Number(time[1])*1000;
-    play.clock=Game.createClock({baseMs:Number(time[0])*60000,incrementMs:play.incrementMs});
+    play.baseMs=Number(time[0])*60000;
+    play.clock=Game.createClock({baseMs:play.baseMs,incrementMs:play.incrementMs});
     play.clock.start("w");
     play.state = Chess.startState();
     play.moves = []; play.nav = null; endSoundState.play = "";
@@ -517,7 +562,7 @@
     setHidden("playGame", false);
     playBoard.setOrientation(play.orientation);
     renderPlay();
-    if (play.state.turn !== play.color) engineTurn();
+    saveGameSoon();if (play.state.turn !== play.color) engineTurn();
 
   }
 
@@ -582,6 +627,7 @@
     play.lastMove = row.uci;
     play.hint = null;
     moveSound(row,"play");
+    saveGameSoon();
     notifyEnd(play.state, historyFor(play.moves), "play");
     notifyCheck(play.state, historyFor(play.moves));
     const end=Pgn.gameStatus(play.state,historyFor(play.moves));
@@ -634,7 +680,7 @@
     if(play.clock)play.clock.resume();
     const profile=Game.profile(play.level), legal=Chess.legalMoves(play.state);
     const timing=Game.botTiming(profile,play.clock.snapshot().timed?play.clock.remaining(turn):null,play.incrementMs);
-    const started=Date.now();
+    const started=Game.monotonicNow();
     const randomMove=Math.random()<profile.randomChance && legal.length ? Chess.uci(legal[Math.floor(Math.random()*legal.length)]) : null;
     const request=randomMove ? Promise.resolve({bestmove:randomMove,lines:[]}) :
       search({fen:Chess.toFen(play.state),multipv:profile.multipv,depth:profile.depth,movetime:timing.movetime,skill:profile.skill,elo:profile.engineElo},"play").then(function(result){
@@ -643,7 +689,7 @@
       });
     request.then(function(res){
       if(gen!==play.gen || !res || !res.bestmove || !play.clock || !play.clock.snapshot().timed)return res;
-      return delay(Math.max(0,timing.totalMs-(Date.now()-started))).then(function(){return res;});
+      return delay(Math.max(0,timing.totalMs-(Game.monotonicNow()-started))).then(function(){return res;});
     }).then(function (res) {
       if (gen !== play.gen || !play.active || play.outcome) return;
       play.thinking = false;
@@ -684,6 +730,7 @@
     play.lastMove = play.moves.length ? play.moves[play.moves.length - 1].uci : null;
     play.evalScore = null;
     play.evalTurn = play.state.turn;
+    saveGameSoon();
     renderPlay();
     if (playStatus() === "play" && play.state.turn !== play.color) engineTurn();
 
@@ -716,7 +763,7 @@
     Eng.cancel("play-hint");play.hintPending=false;
     Eng.cancel("play");Eng.cancel("live");live.gen++;live.analyzing=false;
     play.gen++;const gen=play.gen;
-    play.reportStarted=Date.now();play.reportProgress=null;play.reportElapsed=0;renderPlay();
+    play.reportStarted=Game.monotonicNow();play.reportProgress=null;play.reportElapsed=0;renderPlay();
     if(reason!=="Мат")vibrate("mate");
     const endAudio=Promise.resolve(moveAudio.play).then(function(){return Sounds.play("game-end");});
     Promise.all([endAudio,delay(310)]).then(function(){return delay(1500);}).then(function(){
@@ -729,7 +776,7 @@
   }
   function runPlayReport(gen) {
     play.reportError=false;
-    play.reportPromise=window.FisherReviewPipeline.run(play.moves,{search:finishSearch,engineKey:Eng,depth:14,
+    play.reportPromise=window.FisherReviewPipeline.run(play.moves,{search:finishSearch,batchSearch:function(queries,progress){return Eng.batch(queries,"finish-review",{threads:App.settings.engineThreads,hash:App.settings.engineHash},progress);},engineKey:Eng,depth:14,
       isCancelled:function(){return gen!==play.gen;},
       onProgress:function(done,total,stage){
         play.reportProgress={done:done,total:total,stage:stage};
@@ -739,7 +786,7 @@
     }).then(function(evals){
       if(gen!==play.gen||!evals)return null;
       play.evals=evals;play.moves.forEach(function(row,i){classifyRow(row,i,evals);});
-      play.report=An.sideStats(play.moves);play.reportElapsed=Date.now()-play.reportStarted;updatePlayReport();
+      play.report=An.sideStats(play.moves);play.reportElapsed=Game.monotonicNow()-play.reportStarted;updatePlayReport();saveGameSoon();
       if(batch.fromPlayGen===gen)showPlayBatch(gen);
       return evals;
     }).catch(function(){
@@ -816,7 +863,7 @@
 
   function reviewPlay() {
     if(!play.outcome || !play.moves.length)return;
-    if(play.reportError || !play.reportPromise){play.reportStarted=Date.now();runPlayReport(play.gen);}
+    if(play.reportError || !play.reportPromise){play.reportStarted=Game.monotonicNow();runPlayReport(play.gen);}
     showPlayBatch(play.gen);
     showTab("analysis");setAnalysisMode("pgn");
   }
@@ -826,6 +873,7 @@
   }
   function showPlayBatch(gen) {
     if(gen!==play.gen)return;
+    pgnImportOpen=false;
     if(batch.running && batch.fromPlayGen!==gen)Eng.cancel("batch");
     Eng.cancel("pgn-view");batch.gen++;batch.viewPendingFen="";batch.fromPlayGen=gen;
     batch.rows=play.moves.map(function(row){return Object.assign({},row);});batch.headers=playHeaders();
@@ -1051,6 +1099,7 @@
 
   function openBatchFromRows(rows, headers) {
     if (!rows || !rows.length) { toast("Нет ходов для разбора"); return; }
+    pgnImportGen++; pgnImporter.cancel(); pgnImportOpen=false;
     if (batch.running) { batch.gen++; Eng.cancel("batch"); batch.running = false; }
     showTab("analysis");
     setAnalysisMode("pgn");
@@ -1065,6 +1114,9 @@
   }
 
   function startBatch(rows, headers) {
+    const previous=batch.rows.length && (!batch.running || batch.preview) ? {rows:batch.rows,headers:batch.headers,evals:batch.evals,depth:batch.depth,nav:batch.nav,side:batch.side,elapsed:batch.elapsed,fromPlayGen:batch.fromPlayGen} : null;
+    batch.previous=previous;
+    pgnImportGen++; pgnImporter.cancel(); pgnImportOpen=false;
     batch.fromPlayGen=null;
     batch.gen++;
     const gen = batch.gen;
@@ -1074,8 +1126,9 @@
     batch.evals = new Array(rows.length + 1);
     batch.nav = rows.length - 1;
     batch.depth = App.settings.depth;
+    batch.deepMs=App.settings.deepMs;batch.engineThreads=App.settings.engineThreads;batch.engineHash=App.settings.engineHash;batch.resumeId=null;
     Eng.cancel("pgn-view"); batch.viewPendingFen = "";
-    batch.running = true; batch.preview=false; batch.started = Date.now(); batch.side = "w"; endSoundState.batch = "";
+    batch.running = true; batch.preview=false; batch.started = Game.monotonicNow(); batch.side = "w"; endSoundState.batch = "";
     for (let i = 0; i < rows.length; i++) { resetRowForBatch(rows[i]); classifyRow(rows[i], i, []); }
     setHidden("pgnImport", true);
     setHidden("pgnResult", true);
@@ -1105,18 +1158,49 @@
   }
 
   function batchSearch(opts) { return search(opts, "batch"); }
+  let batchRenderTimer=null;
+  function scheduleBatchRender(){
+    if(batchRenderTimer!==null)return;
+    batchRenderTimer=setTimeout(function(){batchRenderTimer=null;if(batch.rows.length && App.tab==="analysis" && !document.hidden)renderBatchResult();},100);
+  }
+  function runReviewBatch(queries,progress){
+    let activeId=null;
+    const config={threads:batch.engineThreads===undefined?App.settings.engineThreads:batch.engineThreads,hash:batch.engineHash===undefined?App.settings.engineHash:batch.engineHash,resumeId:batch.resumeId};
+    config.onStart=function(id){
+      batch.nativeId=id;activeId=id;
+      try{localStorage.setItem("caissa.activeReview",JSON.stringify({id:id,rows:batch.rows,headers:batch.headers,depth:batch.depth,deepMs:batch.deepMs || App.settings.deepMs,threads:config.threads,hash:config.hash}));}catch(e){}
+    };
+    return Eng.batch(queries,"batch",config,progress).then(function(results){
+      batch.resumeId=null;clearSaved();return results;
+    },function(error){batch.resumeId=null;clearSaved();throw error;});
+    function clearSaved(){try{const saved=JSON.parse(localStorage.getItem("caissa.activeReview") || "null");if(saved && saved.id===activeId)localStorage.removeItem("caissa.activeReview");}catch(e){}}
+  }
+  function restoreNativeReview(){
+    if(!Eng.isAndroid() || !window.AndroidEngine.reviewState)return false;
+    let saved,state;
+    try{saved=JSON.parse(localStorage.getItem("caissa.activeReview") || "null");state=JSON.parse(window.AndroidEngine.reviewState());}catch(e){return false;}
+    if(!saved || saved.id!==state.id || !Array.isArray(saved.rows) || !saved.rows.length || saved.rows.length>1024)return false;
+    try{
+      const parsed=Pgn.parse(Pgn.toPgn(saved.headers || {},saved.rows)).games[0];
+      if(!parsed || !parsed.ok || parsed.moves.length!==saved.rows.length)return false;
+      saved.rows=parsed.moves.map(function(move,i){const old=saved.rows[i],before=Chess.fromFen(move.fenBefore),after=Chess.fromFen(move.fenAfter);return Object.assign({},move,{ply:i,book:old.book===true,legalCount:Chess.legalMoves(before).length,sacrifice:Chess.sacrificeLoss(before,after,move.uci)});});
+    }catch(e){return false;}
+    batch.rows=saved.rows;batch.headers=saved.headers || {};batch.depth=saved.depth===18?18:14;batch.deepMs=saved.deepMs;batch.engineThreads=saved.threads;batch.engineHash=saved.hash;
+    batch.evals=[];batch.gen++;batch.running=true;batch.preview=false;batch.nav=batch.rows.length-1;batch.started=Game.monotonicNow();batch.resumeId=saved.id;
+    setHidden("pgnImport",true);setHidden("pgnRun",false);setHidden("pgnResult",true);stepBatch(0,batch.gen);return true;
+  }
 
   function stepBatch(i, gen) {
-    window.FisherReviewPipeline.run(batch.rows, {search:batchSearch, engineKey:Eng, depth:batch.depth,
+    window.FisherReviewPipeline.run(batch.rows, {search:batchSearch,batchSearch:runReviewBatch,resume:!!batch.resumeId,cachePolicy:[batch.engineThreads,batch.engineHash].join("/"),deepMs:batch.deepMs || App.settings.deepMs,engineKey:Eng, depth:batch.depth,
       isCancelled:function () { return gen !== batch.gen || !batch.running; },
       onPosition:function (index, res) {
         if (gen !== batch.gen) return;
         batch.evals[index] = res;
         for (let j = Math.max(0, index - 1); j <= index && j < batch.rows.length; j++) classifyRow(batch.rows[j], j, batch.evals);
-        if(batch.preview){batch.elapsed=Date.now()-batch.started;renderBatchResult();}
+        if(batch.preview){batch.elapsed=Game.monotonicNow()-batch.started;scheduleBatchRender();}
       }, onBase:function(evals){
         if(gen!==batch.gen || !batch.running)return;
-        batch.evals=evals;batch.preview=true;batch.elapsed=Date.now()-batch.started;
+        batch.evals=evals;batch.preview=true;batch.elapsed=Game.monotonicNow()-batch.started;
         batch.rows.forEach(function(row,j){classifyRow(row,j,evals);});
         setHidden("pgnRun",true);setHidden("pgnResult",false);renderBatchResult();
       }, onProgress:updateBatchProgress
@@ -1128,21 +1212,27 @@
       finishBatch();
     }).catch(function (err) {
       if (gen !== batch.gen) return;
-      batch.running = false; batch.rows = []; batch.evals = [];
+      batch.running = false; batch.preview=false; batch.elapsed=Game.monotonicNow()-batch.started;
+      const partial=batch.evals.some(function (value) { return value && value.lines && value.lines[0] && value.lines[0].eval; });
+      if (!partial && batch.previous) Object.assign(batch,batch.previous);
+      batch.previous=null; pgnImportOpen=true;
+      if (batch.rows.length) renderBatchResult();
       renderPgnScreen(); setHidden("pgnErrors", false);
-      $("pgnErrors").textContent = "Разбор прерван: " + (err.message || "движок не ответил") + ". Повторите импорт партии.";
+      $("pgnErrors").textContent = "Разбор прерван: " + (err.message || "движок не ответил") + (batch.rows.length ? ". Доступный разбор сохранён." : ". Повторите импорт партии.");
     });
   }
 
   function finishBatch() {
+    batch.previous=null;
     const preview=batch.preview;batch.preview=false;
-    batch.running = false; batch.elapsed = Date.now() - batch.started;
+    batch.running = false; batch.elapsed = Game.monotonicNow() - batch.started;
     const last = batch.rows[batch.rows.length - 1];
     notifyEnd(Chess.fromFen(last.fenAfter), historyFor(batch.rows, batch.rows[0].fenBefore), "batch", batch.headers.Result);
     setHidden("pgnRun", true);
     setHidden("pgnResult", false);
     if(!preview)batch.nav = batch.rows.length - 1;
     renderBatchResult();
+    saveReport();
   }
 
   function cancelBatch() {
@@ -1248,6 +1338,11 @@
   }
 
   function renderPgnScreen() {
+    if (pgnImportOpen) {
+      setHidden("pgnImport",false);setHidden("pgnRun",true);
+      setHidden("pgnResult",!batch.rows.length || (batch.running && !batch.preview));
+      return;
+    }
     if (batch.running && !batch.preview) {
       setHidden("pgnImport", true); setHidden("pgnRun", false); setHidden("pgnResult", true);
     } else if (batch.rows.length) {
@@ -1257,52 +1352,41 @@
     }
   }
 
-  function handlePgnText(text, name) {
-    batch.fromPlayGen=null;
-    batch.gen++;
-    Eng.cancel("batch");
-    batch.running = false;
-    batch.rows = []; batch.evals = [];
-    const parsed = Pgn.parse(text);
-    setHidden("pgnImport", false);
-    setHidden("pgnRun", true);
-    setHidden("pgnResult", true);
-    setHidden("pgnErrors", false);
-    setHidden("pgnGames", false);
-    if (!parsed.games.length) {
-      $("pgnErrors").textContent = "PGN не найден.";
-      renderGameList([]);
-      return;
-    }
-    const ok = parsed.games.filter(function (g) { return g.ok; });
-    if (parsed.errors.length) $("pgnErrors").textContent = parsed.errors.join("\n");
-    else $("pgnErrors").textContent = name ? "Загружено: " + name : "";
-    if (!ok.length) { renderGameList([]); return; }
-    if (ok.length === 1 && parsed.errors.length === 0) {
-      const rows = rowsFromParsed(ok[0]);
-      openBatchFromRows(rows, ok[0].headers);
-      return;
-    }
-    renderGameList(ok);
+  function pgnImportError(message) {
+    pgnImportOpen=true;renderPgnScreen();setHidden("pgnErrors",false);
+    $("pgnErrors").textContent=message;
   }
-
-  function renderGameList(games) {
-    let html = "";
-    for (let i = 0; i < games.length; i++) {
-      const g = games[i];
-      html += '<button class="game" data-idx="' + i + '">' +
-        '<span class="players"><span class="who">' + esc((g.headers.White || UI.t("Белые")) + " — " + (g.headers.Black || UI.t("Чёрные"))) + "</span>" +
-        '<span class="res">' + esc(g.headers.Result || g.result || "*") + "</span></span>" +
-        '<span class="cnt">' + g.moves.length + " ходов</span></button>";
+  function selectPgn(index, gen) {
+    if (gen !== pgnImportGen) return;
+    pgnImporter.parse(index).then(function (game) {
+      if (!game || gen !== pgnImportGen) return;
+      if (!game.ok || !game.moves.length) { pgnImportError(game.error || UI.t("Нет ходов для разбора")); return; }
+      openBatchFromRows(rowsFromParsed(game),game.headers);
+    }).catch(function (error) { if (gen === pgnImportGen) pgnImportError(error.message || UI.t("Не удалось разобрать PGN")); });
+  }
+  function handlePgnText(text, name) {
+    const gen=++pgnImportGen;
+    pgnImportOpen=true;renderPgnScreen();setHidden("pgnErrors",false);setHidden("pgnGames",true);
+    $("pgnGames").innerHTML="";$("pgnErrors").textContent=UI.t("Загружаем партии…");
+    pgnImporter.inspect(text).then(function (catalogue) {
+      if (!catalogue || gen !== pgnImportGen) return;
+      if (catalogue.errors.length || !catalogue.games.length) {
+        pgnImportError(catalogue.errors.indexOf("PGN exceeds 8 MiB")>=0 ? UI.t("PGN превышает 8 МиБ") : UI.t("PGN не найден."));return;
+      }
+      $("pgnErrors").textContent=name ? UI.t("Загружено: ")+name : "";
+      if (catalogue.games.length===1) { selectPgn(catalogue.games[0].index,gen);return; }
+      renderGameList(catalogue.games,gen);setHidden("pgnGames",false);
+    }).catch(function (error) { if (gen === pgnImportGen) pgnImportError(error.message || UI.t("Не удалось разобрать PGN")); });
+  }
+  function renderGameList(games, gen) {
+    let html="";
+    for (let i=0;i<games.length;i++) {
+      const game=games[i];
+      html+='<button class="game" data-idx="'+game.index+'"><span class="players"><span class="who">'+esc((game.headers.White || UI.t("Белые"))+" — "+(game.headers.Black || UI.t("Чёрные")))+'</span><span class="res">'+esc(game.headers.Result || "*")+'</span></span></button>';
     }
-    $("pgnGames").innerHTML = html;
-    const btns = $("pgnGames").querySelectorAll("[data-idx]");
-    for (let i = 0; i < btns.length; i++) {
-      btns[i].addEventListener("click", function () {
-        const g = games[Number(this.getAttribute("data-idx"))];
-        openBatchFromRows(rowsFromParsed(g), g.headers);
-      });
-    }
+    $("pgnGames").innerHTML=html;
+    const buttons=$("pgnGames").querySelectorAll("[data-idx]");
+    for (let i=0;i<buttons.length;i++) buttons[i].addEventListener("click",function () { selectPgn(Number(this.getAttribute("data-idx")),gen); });
   }
 
   // ---------- openings ----------
@@ -1385,6 +1469,7 @@
     parsed.moves=rowsFromParsed(parsed);
     openings.variant = index; openings.lineText = chosen.line; openings.line = parsed;
     openings.notes = window.OpeningLessons.notes(parsed, chosen.notes, App.settings.lang);
+    $("openingSource").innerHTML=chosen.source?'<a href="'+esc(chosen.source)+'" target="_blank" rel="noopener">'+UI.t("Линия на Lichess")+'</a>':"";
     $("openingVariantSelect").value = String(index);
     const buttons = $("openingVariations").querySelectorAll("[data-vi]");
     for (let i = 0; i < buttons.length; i++) buttons[i].classList.toggle("active", Number(buttons[i].getAttribute("data-vi")) === index);
@@ -1537,8 +1622,16 @@
   // ---------- data ----------
 
   function loadData() {
-    Promise.all(["openings.json","opening-guides.json","opening-guides.en.json"].map(function(path){return fetch(path).then(function(r){if(!r.ok)throw new Error(path);return r.json();});})).then(function(data){
+    Promise.all(["openings.json","opening-guides.json","opening-guides.en.json","opening-traps.json"].map(function(path){return fetch(path).then(function(r){if(!r.ok)throw new Error(path);return r.json();});})).then(function(data){
       App.lines=data[0].lines||[];App.guideSets={ru:data[1].guides||[],en:data[2].guides||[]};
+      ["ru","en"].forEach(function(lang){
+        (data[3].traps || []).forEach(function(trap){
+          trap.familyIds.forEach(function(id){const guide=App.guideSets[lang].find(function(item){return item.id===id;});if(!guide)return;
+            guide.variations.push({name:trap.name[lang],title:trap.name[lang],line:trap.line,notes:trap.notes[lang],tags:["traps"],source:trap.source});
+            guide.variations.push({name:trap.name[lang]+" · "+(lang==="en"?"Avoid the trap":"Как избежать"),line:trap.avoidance.line,notes:trap.avoidance.notes[lang],tags:["traps"],source:trap.source});
+          });
+        });
+      });
       App.guides=App.guideSets[App.settings.lang];App.index=OL.buildIndex(App.lines);renderOpeningList();renderLive();
     }).catch(function(err){toast("Не загрузились данные дебютов");console.error(err);});
   }
@@ -1697,10 +1790,7 @@
     $("pgnParse").addEventListener("click", function () { handlePgnText($("pgnText").value, "вставка"); });
     $("pgnCancel").addEventListener("click", cancelBatch);
     $("pgnNew").addEventListener("click", function () {
-      Eng.cancel("batch");Eng.cancel("pgn-view");batch.preview=false;
-      batch.fromPlayGen=null;batch.rows = []; batch.evals = []; batch.running = false; batch.gen++;
-      setHidden("pgnResult", true);
-      setHidden("pgnImport", false);
+      pgnImportGen++;pgnImporter.cancel();pgnImportOpen=true;renderPgnScreen();
       setHidden("pgnErrors", true);
       setHidden("pgnGames", true);
       $("pgnGames").innerHTML = "";
@@ -1778,7 +1868,7 @@
     if(window.AndroidEngine && window.AndroidEngine.setLanguage)window.AndroidEngine.setLanguage(App.settings.lang);
     setDepthButtons(App.settings.depth);
     createBoards();
-    trainer=window.CaissaTrainer.create($("trainerRoot"),{Chess:Chess,Pgn:Pgn,Eng:Eng,Sounds:Sounds,I18n:UI,showPromotion:showPromotion,vibrate:vibrate,getSettings:function(){return App.settings;},isReady:function(){return App.engineReady;}});
+    trainer=window.CaissaTrainer.create($("trainerRoot"),{Chess:Chess,Pgn:Pgn,Eng:Eng,Sounds:Sounds,I18n:UI,now:Game.monotonicNow,showPromotion:showPromotion,closePromotion:function(){if($("modalBox").querySelector("[data-promo]")){modalCancel=null;closeModal();}},vibrate:vibrate,getSettings:function(){return App.settings;},isReady:function(){return App.engineReady;}});
     renderArrowControls();
     bindChrome();
     bindPlay();
@@ -1786,10 +1876,11 @@
     bindPgn();
     bindOpenings();
     resetPlaySetup();
+    initializing=false;
     initLive();
     loadData();
     setInterval(tickClock,200);
-    document.addEventListener("visibilitychange",function(){tickClock();tryShowUpdate();});
+    document.addEventListener("visibilitychange",function(){tickClock();if(document.hidden){saveGameNow();if(batch.rows.length && batch.preview)saveReport();}tryShowUpdate();});
     window.addEventListener("online",function(){if(App.tab==="openings" && openings.view==="detail")requestExplorer();});
     setTimeout(function(){const launch=$("launch");if(launch)launch.remove();},1100);
     Eng.init().then(function (ok) {
@@ -1798,7 +1889,10 @@
         $("liveExplain").textContent = "Движок недоступен. Проверьте сборку.";
         return;
       }
-      if(App.tab!=="training")startLiveAnalysis();
+      const restored=restoreNativeReview();
+      if(window.AndroidEngine && window.AndroidEngine.drainReview)window.AndroidEngine.drainReview();
+      restoreSessions();
+      if(App.tab!=="training" && !restored)startLiveAnalysis();
 
     });
   }

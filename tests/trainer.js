@@ -42,7 +42,7 @@ async function controllerChecks() {
   const root={innerHTML:"",querySelector:function (selector) { return elements[selector.match(/"([^"]+)"/)[1]]; }};
   root.setAttribute=function () {};
   global.document={createElement:element}; global.localStorage={getItem:()=>null,setItem:()=>{}};
-  global.fetch=()=>Promise.resolve({ok:true,json:()=>Promise.resolve(data)});
+  global.fetch=()=>Promise.resolve({ok:true,json:()=>Promise.resolve({puzzles:[data.puzzles.find(p=>p.solution.length>=5)]})});
   global.FisherBoard={create:function (el,options) { onMove=options.onMove; return {render:function (s,o) { boardState=s; boardOptions=o; },setOrientation:function () {}}; }};
   const solutions={};
   data.puzzles.forEach(p => {
@@ -75,7 +75,8 @@ async function controllerChecks() {
   elements.hint.onclick(); assert(/Start with/.test(elements.feedback.textContent));
   elements.solution.onclick(); assert(/Line:/.test(elements.explanation.textContent));
   assert(!boardOptions.interactive);const replayPosition=Chess.toFen(boardState);
-  if(elements.next.hidden){await delay(2600);assert.notEqual(Chess.toFen(boardState),replayPosition,'solution advances after about 2.5 seconds');}
+  if(elements.next.hidden){await delay(1100);assert.notEqual(Chess.toFen(boardState),replayPosition,'solution advances after one second');}
+  if(elements.next.hidden){elements.back.onclick();const pausedReplay=Chess.toFen(boardState);await delay(1100);assert.equal(Chess.toFen(boardState),pausedReplay,'history arrows pause solution autoplay');}
   elements.current.onclick();assert.equal(elements.next.hidden,false);const replayFinal=Chess.toFen(boardState);elements.back.onclick();assert.notEqual(Chess.toFen(boardState),replayFinal);elements.current.onclick();
   assert.equal(boardOptions.arrow,null,'automatic solution arrows stay off by default');
   elements.next.onclick(); await delay(480);
@@ -83,9 +84,10 @@ async function controllerChecks() {
   for(let turns=0; turns<8 && elements.next.hidden; turns++) {
     const bestMove=solutions[Chess.toFen(boardState)].bestmove;
     const move=Chess.legalMoves(boardState).find(m=>Chess.uci(m)===bestMove);
-    const searchesBeforeAttempt=requests.length;onMove(move.from,move.to);await delay(10);
+    const searchesBeforeAttempt=requests.length,randomBefore=Math.random;Math.random=()=>0.999;onMove(move.from,move.to);await delay(10);Math.random=randomBefore;
     assert.equal(requests.length,searchesBeforeAttempt,'prefetched canonical assessments need no new search after the click');
-    await delay(750);
+    await delay(300);
+    if (elements.next.hidden) assert(boardOptions.interactive,"cached opponent reply follows the completed move animation without another random thinking delay");
     if (elements.next.hidden) assert(!/Line:/.test(elements.explanation.textContent),"continuation stays hidden until puzzle solved");
   }
   assert(!elements.next.hidden); assert(/Solved: 1/.test(elements.stats.textContent));
@@ -164,6 +166,34 @@ async function controllerChecks() {
   language="ru"; alternate.refreshLanguage(); assert(/Верно/.test(elements.feedback.textContent));
   assert(!/Evaluation|Best move|Line:/.test(elements.analysis.textContent+elements.explanation.textContent));
   alternate.hide();
+  // Clicking while the base prefetch is still pending must share both searches.
+  const pendingPuzzle=data.puzzles.find(p=>p.solution.length>=5);
+  global.fetch=()=>Promise.resolve({ok:true,json:()=>Promise.resolve({puzzles:[pendingPuzzle]})});
+  override=null;pending.length=0;defer=true;elements.mode.value="practice";
+  const pendingTrainer=Trainer.create(root,{Chess:Chess,Pgn:Pgn,Eng:engine,I18n:{getLanguage:()=>language},isReady:()=>true});
+  pendingTrainer.show();await delay(0);elements.start.onclick();await delay(480);
+  const pendingFen=Chess.toFen(boardState),prefetchCount=requests.length;
+  const pendingMove=Chess.legalMoves(boardState).find(m=>Chess.uci(m)===pendingPuzzle.solution[0]);
+  onMove(pendingMove.from,pendingMove.to);await delay(0);
+  assert.equal(requests.length,prefetchCount,'click joins the running base prefetch');
+  assert.notEqual(Chess.toFen(boardState),pendingFen,'pending assessments do not hold the moved sprite');
+  pending.shift()(solutions[pendingFen]);await delay(0);
+  assert.equal(requests.length,prefetchCount+1,'after-position prefetch and assessment share one engine job');
+  pending.shift()(solutions[Chess.toFen(boardState)]);await delay(240);
+  assert(boardOptions.interactive,'opponent reply proceeds after shared pending assessment');
+  pendingTrainer.hide();pending.length=0;defer=false;
+  // Expiry while choosing a piece closes the shared modal and ignores its stale callback.
+  const promotionPuzzle={id:"promo",fen:"7k/P7/8/8/8/8/8/7K b - - 0 1",setup:"h8g8",solution:["a7a8q"],rating:1200,themes:[],sourceURL:""};
+  global.fetch=()=>Promise.resolve({ok:true,json:()=>Promise.resolve({puzzles:[promotionPuzzle]})});
+  let elapsed=0, modalOpen=false, choosePromotion;
+  const expiry=Trainer.create(root,{Chess:Chess,Pgn:Pgn,Eng:engine,I18n:{getLanguage:()=>language},isReady:()=>false,now:()=>elapsed,
+    showPromotion:(color,choose)=>{modalOpen=true;choosePromotion=choose;},closePromotion:()=>{modalOpen=false;}});
+  expiry.show(); await delay(0); elements.mode.value="sprint"; elements.start.onclick(); await delay(480);
+  onMove(48,56); assert(modalOpen); const wallNow=Date.now;Date.now=()=>9000000000000;await delay(230);Date.now=wallNow;assert(elements.result.hidden,'wall-clock changes do not consume thinking time');elapsed=180001; await delay(230);
+  assert(!elements.result.hidden,'elapsed monotonic thinking time ends the run');
+  assert(!modalOpen,'time expiry closes the shared promotion modal');
+  const expiredFen=Chess.toFen(boardState);choosePromotion('q');await delay(0);
+  assert.equal(Chess.toFen(boardState),expiredFen,'expired modal cannot commit a promotion');expiry.hide();
   console.log("trainer controller: setup, wrong/retry, hint/reveal, full solution, assessment strength, hide cancellation, survival lives, RU/EN passed");
 }
 controllerChecks().catch(error=>{console.error(error);process.exitCode=1;});

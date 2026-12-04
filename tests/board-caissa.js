@@ -65,6 +65,12 @@ async function run() {
     await js('board.render(hintState,{annotation:{move:"e2e4",key:' + JSON.stringify(key) + ',color:' + JSON.stringify(color) + '}})');
     assert.strictEqual(await js('hintSquare.style.getPropertyValue("--review-tint")'), expected, key + ' preserves RGB at low alpha');
   }
+  // The strongest bot can return before the human sprite finishes sliding.
+  await js('var quick=ChessLogic.startState();board.render(quick,{annotations:[]});quick=ChessLogic.apply(quick,ChessLogic.legalMoves(quick).find(function(m){return ChessLogic.uci(m)==="e2e4";}));board.render(quick);var quickHuman=document.querySelector(\'.pc[data-sq="28"]\'),quickHumanMotion=quickHuman._fisherMotion;quick=ChessLogic.apply(quick,ChessLogic.legalMoves(quick).find(function(m){return ChessLogic.uci(m)==="e7e5";}));board.render(quick);var quickBot=document.querySelector(\'.pc[data-sq="36"]\'),quickBotMotion=quickBot._fisherMotion;board.render(quick,{annotations:[]})');
+  assert.deepStrictEqual(await js('[!!quickHumanMotion,quickHuman._fisherMotion===quickHumanMotion,!!quickBotMotion,quickBot._fisherMotion===quickBotMotion]'),[true,true,true,true],'Fast bot reply and repeat render retain both in-flight moves');
+  const frames=await cdp('Runtime.evaluate',{expression:'new Promise(function(resolve){var frames=[],renders=[],last=null;function sample(now){if(last!==null)frames.push(now-last);last=now;var started=performance.now();board.render(quick);renders.push(performance.now()-started);if(frames.length<20)requestAnimationFrame(sample);else resolve({frames:frames,renders:renders});}requestAnimationFrame(sample);})',awaitPromise:true,returnByValue:true});
+  console.log('Board frames during repeated live-position renders: max='+Math.max.apply(Math,frames.result.value.frames).toFixed(1)+'ms, max render='+Math.max.apply(Math,frames.result.value.renders).toFixed(1)+'ms');
+  await js('board.render(hintState,{annotations:[]})');
   await js('var initialKnight=document.querySelector(\'.pc[data-sq="6"]\');window.CaissaAppearance={pieceUrl:function(code){return "pieces-test/"+code+".svg";}};board.render(hintState,{annotation:null})');
   assert.strictEqual(await js('initialKnight===document.querySelector(\'.pc[data-sq="6"]\') && initialKnight.firstChild.getAttribute("src")==="pieces-test/wN.svg"'), true, 'Appearance rerender refreshes existing sprites without a position change');
   await js('var previewPromotion=ChessLogic.fromFen("1r5k/P7/8/8/8/8/8/7K b - - 0 1");board.render(previewPromotion,{premove:{from:48,to:57,promo:"n"}})');

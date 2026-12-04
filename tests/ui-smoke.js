@@ -40,7 +40,7 @@ async function run() {
   socket=new WebSocket(tabs.find(t=>t.type==='page').webSocketDebuggerUrl);
   await new Promise(r=>socket.addEventListener('open',r,{once:true}));
   let seq=0; const pending=new Map();
-  socket.addEventListener('message',e=>{const m=JSON.parse(e.data);if(m.id){const p=pending.get(m.id);pending.delete(m.id);m.error?p.reject(Error(m.error.message)):p.resolve(m.result);}else if(m.method==='Runtime.exceptionThrown')errors.push(m.params.exceptionDetails.text);});
+  socket.addEventListener('message',e=>{const m=JSON.parse(e.data);if(m.id){const p=pending.get(m.id);pending.delete(m.id);m.error?p.reject(Error(m.error.message)):p.resolve(m.result);}else if(m.method==='Runtime.exceptionThrown')errors.push(m.params.exceptionDetails.exception && m.params.exceptionDetails.exception.description || JSON.stringify(m.params.exceptionDetails));});
   function cdp(method,params){return new Promise((resolve,reject)=>{const id=++seq;pending.set(id,{resolve,reject});socket.send(JSON.stringify({id,method,params}));});}
   async function js(expression){const r=await cdp('Runtime.evaluate',{expression,awaitPromise:true,returnByValue:true});if(r.exceptionDetails)throw Error(JSON.stringify(r.exceptionDetails));return r.result.value;}
   async function click(id){await js(`document.getElementById(${JSON.stringify(id)}).click()`);await sleep(80);}
@@ -308,14 +308,17 @@ async function run() {
     await js(`document.querySelector('[data-tab="play"]').click()`);assert.ok(await js(`!document.getElementById('playReport').classList.contains('hidden')`));await click('playReport');assert.ok((await js(`document.getElementById('modalBox').textContent`)).includes('Вы победили'));await click('resultNew');
   });
   await test('часы учитывают время в фоне и завершают партию единожды',async()=>{
-    await js(`window.__realNow=Date.now;window.__timeOffset=0;Date.now=function(){return window.__realNow()+window.__timeOffset;};document.getElementById('playTime').value='1:0'`);await click('startGame');
-    await js(`window.__sounds=[];window.__timeOffset=51000;document.dispatchEvent(new Event('visibilitychange'));document.dispatchEvent(new Event('visibilitychange'))`);
+    await js(`window.__realNow=Date.now;window.__wallOffset=0;Date.now=function(){return window.__realNow()+window.__wallOffset;};window.__realPerformanceNow=performance.now.bind(performance);window.__performanceNowDescriptor=Object.getOwnPropertyDescriptor(performance,'now');window.__timeOffset=0;Object.defineProperty(performance,'now',{configurable:true,value:function(){return window.__realPerformanceNow()+window.__timeOffset;}});document.getElementById('playTime').value='1:0'`);await click('startGame');
+    await js(`window.__sounds=[];window.__wallOffset=86400000;document.dispatchEvent(new Event('visibilitychange'))`);
+    assert.ok(await js(`document.querySelector('#playBoard img[src="analysis-icons/clock_white.svg"]')===null&&document.getElementById('modalRoot').classList.contains('hidden')`),'wall-clock jump cannot flag the player');
+    assert.strictEqual(await js(`window.__sounds.filter(function(name){return name==='tenseconds';}).length`),0);
+    await js(`window.__timeOffset=51000;document.dispatchEvent(new Event('visibilitychange'));document.dispatchEvent(new Event('visibilitychange'))`);
     assert.strictEqual(await js(`window.__sounds.filter(function(name){return name==='tenseconds';}).length`),1);
     await js(`window.__timeOffset=61000;document.dispatchEvent(new Event('visibilitychange'))`);
     assert.ok(await js(`document.querySelector('#playBoard img[src="analysis-icons/clock_white.svg"]')!==null`));await until(`document.getElementById('modalBox').textContent.includes('Время вышло')`);
     assert.ok((await js(`document.getElementById('modalBox').textContent`)).includes('Вы проиграли'));
     const requests=searchRequests;await sleep(300);assert.strictEqual(searchRequests,requests);
-    await js(`Date.now=window.__realNow`);await click('resultNew');
+    await js(`Date.now=window.__realNow;if(window.__performanceNowDescriptor)Object.defineProperty(performance,'now',window.__performanceNowDescriptor);else delete performance.now;`);await click('resultNew');
   });
   await test('шах вибрирует один раз, просмотр и переворот не повторяют вибрацию',async()=>{
     await js(`window.__haptics=[];document.querySelector('[data-tab="analysis"]').click();document.querySelector('[data-mode="live"]').click()`);await click('liveFen');
@@ -360,8 +363,10 @@ async function run() {
     assert.strictEqual(await js(`document.querySelectorAll('#playMoves .mv').length`),6);replyDelay=30;
   });
   await test('переход к ещё работающему отчёту продолжает тот же разбор',async()=>{
+    await js(`window.__reviewRun=FisherReviewPipeline.run;FisherReviewPipeline.run=function(rows,options){options.engineKey={};return window.__reviewRun(rows,options);};`);
     replyDelay=400;await click('playNew');await click('confirmResign');
     assert.ok(await js(`document.getElementById('playReview').click();!document.getElementById('pgnRun').classList.contains('hidden')`));
+    await js(`FisherReviewPipeline.run=window.__reviewRun`);
     await until(`!document.getElementById('pgnResult').classList.contains('hidden')`);
     replyDelay=30;const requests=searchRequests;
     await js(`document.querySelector('[data-tab="play"]').click()`);await until(`!document.getElementById('playReport').classList.contains('hidden')`);await click('playReport');await click('resultReview');

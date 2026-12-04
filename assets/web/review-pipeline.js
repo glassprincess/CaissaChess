@@ -8,7 +8,64 @@
   "use strict";
   // Search callbacks identify their engine instance: never share evaluations across engines.
   const caches = new WeakMap();
+  const batchCaches=new WeakMap();
+  function runBatch(rows, options) {
+    const deep=(options.depth || 14)>=18, cancelled=options.isCancelled || function(){return false;};
+    const evals=new Array(rows.length+1), needed=new Set(), plan=[], queries=[];
+    let baseCount=0, baseReady=false;
+    rows.forEach(function(row,i){if(!row.book && row.legalCount!==1){needed.add(i);needed.add(i+1);}});
+    if(rows.length)needed.add(rows.length);
+    function add(i,multipv,depth,movetime,stage){
+      const fen=i===rows.length?rows[i-1].fenAfter:rows[i].fenBefore;
+      const history=[rows[0].fenBefore].concat(rows.slice(0,i).map(function(row){return row.fenAfter;}));
+      const terminal=Classification.terminal(fen,history);
+      if(terminal){evals[i]=terminal;if(options.onPosition)options.onPosition(i,terminal);return;}
+      plan.push({position:i,stage:stage});queries.push({fen:fen,multipv:multipv,depth:depth,movetime:movetime});
+    }
+    needed.forEach(function(i){add(i,1,deep?14:12,deep?70:35,"base");});
+    baseCount=plan.length;
+    rows.forEach(function(row,i){
+      if(row.book || row.legalCount===1)return;
+      const sacrifice=row.sacrifice>=2;
+      if(deep || sacrifice || /x/.test(row.san || "")){
+        add(i,3,18,deep?Math.max(250,Math.min(1500,options.deepMs || 600)):(sacrifice?250:80),"refine");
+        if(sacrifice)add(i+1,1,18,deep?Math.max(250,Math.min(1500,options.deepMs || 600)):180,"refine");
+      }
+    });
+    if(deep && rows.length)add(rows.length,1,18,Math.max(250,Math.min(1500,options.deepMs || 600)),"refine");
+    const engineKey=options.engineKey || options.batchSearch;
+    let cache=batchCaches.get(engineKey);if(!cache){cache=new Map();batchCaches.set(engineKey,cache);}
+    const cacheKey=JSON.stringify([queries,rows.map(function(row){return row.fenAfter;}),options.cachePolicy || ""]);
+    const cached=!options.resume && cache.get(cacheKey);
+    if(cached && !cancelled()){
+      cached.forEach(function(value,i){evals[i]=value;if(value && options.onPosition)options.onPosition(i,value);});
+      if(options.onBase)options.onBase(evals.slice());if(options.onProgress)options.onProgress(1,1,"refine");return Promise.resolve(evals);
+    }
+    const received=new Set();
+    function publish(index,result){
+      if(cancelled() || !plan[index] || !result || received.has(index))return;
+      if(!result.lines || !result.lines[0] || !result.lines[0].eval)throw new Error("Движок не вернул оценку позиции");
+      received.add(index);evals[plan[index].position]=result;
+      if(options.onPosition)options.onPosition(plan[index].position,result);
+      if(!baseReady && Array.from({length:baseCount},function(_,i){return i;}).every(function(i){return received.has(i);})){baseReady=true;if(options.onBase)options.onBase(evals.slice());}
+      if(options.onProgress)options.onProgress(received.size,plan.length,plan[index].stage);
+    }
+    if(cancelled())return Promise.resolve(null);
+    if(!baseCount){baseReady=true;if(options.onBase)options.onBase(evals.slice());}
+    if(!queries.length)return Promise.resolve(evals);
+    return options.batchSearch(queries,function(data){publish(data.index,data.result);}).then(function(results){
+      if(cancelled() || !results)return null;
+      results.forEach(function(result,i){publish(i,result);});
+      if(received.size!==plan.length)throw new Error("Неполный ответ движка");
+      if(cache.size>=8)cache.delete(cache.keys().next().value);cache.set(cacheKey,evals.slice());
+      return evals;
+    },function(error){
+      (error.results || []).forEach(function(result,i){publish(i,result);});
+      error.evals=evals;throw error;
+    });
+  }
   function run(rows, options) {
+    if(options.batchSearch)return runBatch(rows,options);
     const search = options.search, depth = options.depth || 14, deep = depth >= 18;
     const cancelled = options.isCancelled || function () { return false; };
     const engineKey = options.engineKey || search;

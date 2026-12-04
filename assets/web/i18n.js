@@ -8,7 +8,23 @@
   const originals = new WeakMap();
   const attributes = ["aria-label", "aria-description", "title", "placeholder", "alt"];
   const catalogue = Object.create(null);
-  const entries = `Настройки|Settings
+  const entries = `Неполный ответ движка|Incomplete engine response
+Предыдущий разбор ещё завершается|The previous review is still stopping
+Движок не вернул оценку позиции|Engine returned no position evaluation
+Разбор отменён|Review canceled
+движок не ответил|engine did not respond
+Ловушки|Traps
+Линия на Lichess|Line on Lichess
+Сохранённая партия|Saved game
+Партия сохранена. Часы начнут идти после продолжения.|Your game was saved. The clocks start when you continue.
+Продолжить|Continue
+Потоки анализа|Analysis threads
+Память движка · МБ|Engine memory · MB
+Расчёт сложной позиции|Complex position budget
+Автоматически|Automatic
+мс|ms
+Больше времени даёт движку больше узлов. Автоматический режим учитывает память телефона и оставляет ресурс интерфейсу.|More time allows more search nodes. Automatic mode accounts for phone memory and leaves resources for the interface.
+Настройки|Settings
 Новая партия|New game
 Игра против Stockfish|Play against Stockfish
 Ваш цвет|Your color
@@ -285,6 +301,7 @@ PGN слишком большой|PGN is too large
     if ((match = /^(Премув|Лучший ход|Подсказка|Загружено|Оценка): (.*)$/.exec(text))) return ({"Премув":"Premove", "Лучший ход":"Best move", "Подсказка":"Hint", "Загружено":"Loaded", "Оценка":"Evaluation"})[match[1]] + ": " + match[2].replace(/ · за белых$/, " · for White");
     if ((match = /^Движок: (.*)$/.exec(text))) return "Engine: " + english(match[1]);
     if ((match = /^Разбор прерван: (.*)\. Повторите импорт партии\.$/.exec(text))) return "Analysis interrupted: " + english(match[1]) + ". Import the game again.";
+    if ((match = /^Разбор прерван: (.*)\. Доступный разбор сохранён\.$/.exec(text))) return "Analysis interrupted: " + english(match[1]) + ". The available report has been kept.";
     if ((match = /^Lichess временно недоступен \(HTTP (\d+)\)\.$/.exec(text))) return "Lichess temporarily unavailable (HTTP " + match[1] + ").";
     if ((match = /^Белые (\d+), ничьи (\d+), чёрные (\d+)$/.exec(text))) return "White " + match[1] + ", draws " + match[2] + ", Black " + match[3];
     if ((match = /^(\d+) (полуходов|ходов|партий)$/.exec(text))) return match[1] + " " + ({"полуходов":"plies", "ходов":"moves", "партий":"games"})[match[2]];

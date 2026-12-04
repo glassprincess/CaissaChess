@@ -78,6 +78,16 @@ node tests/trainer.js
 node tests/puzzle-provider.js
 node tests/bot-timing.js
 node tests/updates.js
+node tests/review153.js
+node tests/review-batch153.js
+node tests/engine-batch153.js
+node tests/engine-lanes153.js
+node tests/stockfish-client153.js
+node tests/pgn-import153.js
+node tests/session-store153.js
+node tests/status153.js
+node tests/reliability153.js
+node tests/opening-traps.js
 # Optional: REAL_STOCKFISH=1 STOCKFISH=/path/to/stockfish node tests/trainer-engine.js
 python tests/fetch-engines.py
 ```
@@ -92,6 +102,8 @@ node tests/ux151.js
 node tests/appearance151-ui.js
 node tests/ux152.js
 node tests/i18n.js --browser
+node tests/pgn-import153-ui.js
+# Optional: STOCKFISH=/path/to/stockfish node tests/animation153.js
 ```
 
 The UI suite uses a deterministic engine stub. `tests/engine-smoke.js`,
@@ -106,7 +118,9 @@ The native smoke test needs compiled Android classes first.
 - `tests/`: rules, analysis, audio, translations, UCI and real touch regressions.
 
 The Android host has no AndroidX dependencies. The web interface uses ES2015
-without a bundler or npm packages. Stockfish searches share one native process.
+without a bundler or npm packages. Interactive searches use one native process;
+PGN reviews use a separate foreground service and Stockfish process. Review
+results are checkpointed on disk and acknowledged after delivery to the UI.
 
 
 Icon source: `docs/branding/caissa-01.svg`. The launcher PNGs are committed;

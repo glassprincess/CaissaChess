@@ -30,7 +30,7 @@
   }
   function create(options) {
     const Chess = options.Chess, Pgn = options.Pgn, now = options.now || Date.now;
-    let cache = [], blockedUntil = 0, pending = null, recent = {};
+    let cache = [], blockedUntil = 0, pending = null, ready = null, recent = {}, generation = 0;
     const random = options.random || Math.random;
     try { const saved=JSON.parse(options.storage.getItem(KEY) || "[]"); if (Array.isArray(saved)) cache=saved.slice(0,100).filter(function (p) { return valid(p,Chess); }); } catch (e) {}
     try { const saved=JSON.parse(options.storage.getItem(RECENT_KEY) || "{}"); if (saved && typeof saved === "object" && !Array.isArray(saved)) recent=saved; } catch (e) {}
@@ -41,10 +41,10 @@
       try { options.storage.setItem(RECENT_KEY,JSON.stringify(recent)); } catch (e) {}
       return item;
     }
-    function fallback(range, offline) {
+    function fallback(range, offline, exclude) {
       const ids=Object.create(null), used=seen(range);
       const pool=(offline || []).concat(cache).filter(function (p) {
-        if (!matches(p,range) || ids[p.id]) return false;
+        if (p.id === exclude || !matches(p,range) || ids[p.id]) return false;
         ids[p.id]=true; return true;
       });
       let available=pool.filter(function (p) { return used.indexOf(p.id)<0; });
@@ -58,15 +58,20 @@
       cache=cache.filter(function (p) { return p.id !== item.id; }); cache.unshift(item); cache=cache.slice(0,100);
       try { options.storage.setItem(KEY,JSON.stringify(cache)); } catch (e) {}
     }
-    return {next:function (range, offline) {
-      if (!options.fetch || (options.isOnline && !options.isOnline()) || now() < blockedUntil) return Promise.resolve(fallback(range,offline));
-      if (pending) return pending.then(function (p) { return p && matches(p,range) ? p : fallback(range,offline); });
+    function onlineAllowed() { return options.fetch && (!options.isOnline || options.isOnline()) && now() >= blockedUntil; }
+    function prefetch(range) {
+      if (!onlineAllowed()) return Promise.resolve(null);
+      if (ready && ready.range === range) return Promise.resolve(ready.item);
+      if (pending && pending.range === range) return pending.promise;
+      if (pending) { pending.cancel(); pending = null; }
+      ready = null;
       const abort = typeof AbortController !== "undefined" ? new AbortController() : null;
       const difficulty = range === "easy" ? "easier" : range === "hard" ? "harder" : "normal";
-      let timeout;
+      let timeout, job, cancelRequest;
       const expired = new Promise(function (_, reject) { timeout=setTimeout(function () { if (abort) abort.abort(); reject(new Error("timeout")); },4000); });
-      // One request per requested puzzle; anonymous difficulty is relative to 1500.
+      const cancelled = new Promise(function (resolve) { cancelRequest=resolve; });
       const request = Promise.resolve().then(function () { return options.fetch("https://lichess.org/api/puzzle/next?difficulty="+difficulty,{signal:abort ? abort.signal : undefined,credentials:"omit",headers:{Accept:"application/json"}}); }).then(function (response) {
+        if (pending !== job) throw new Error("cancelled");
         if (response.status === 429) { blockedUntil=now()+60000; throw new Error("rate limit"); }
         if (!response.ok) throw new Error("puzzle request");
         const length=response.headers && response.headers.get("content-length");
@@ -75,15 +80,37 @@
       }).then(function (json) {
         if (JSON.stringify(json).length>100000) throw new Error("oversize puzzle");
         const item=normalize(json,Chess,Pgn); if (!item) throw new Error("invalid puzzle");
-        remember(item); return item;
+        return item;
       });
-      pending=Promise.race([request,expired]).then(function (item) {
-        if (!matches(item,range) || seen(range).indexOf(item.id)>=0) return fallback(range,offline);
-        return selected(item,range);
+      job = {range:range,cancel:function () { clearTimeout(timeout); if (abort) abort.abort(); cancelRequest(null); }};
+      job.promise=Promise.race([request,expired,cancelled]).then(function (item) {
+        if (pending !== job) return null;
+        remember(item); ready={range:range,item:item}; return item;
       }).catch(function () {
-        blockedUntil=Math.max(blockedUntil,now()+30000); return fallback(range,offline);
-      }).then(function (item) { clearTimeout(timeout); pending=null; return item; });
-      return pending;
+        if (pending === job) blockedUntil=Math.max(blockedUntil,now()+30000);
+        return null;
+      }).then(function (item) { clearTimeout(timeout); if (pending === job) pending=null; return item; });
+      pending=job;
+      return job.promise;
+    }
+    return {prefetch:prefetch,cancel:function () { generation++; },next:function (range, offline) {
+      const gen=generation;
+      function choose(item) {
+        if (gen !== generation) return null;
+        if (item && matches(item,range) && seen(range).indexOf(item.id)<0) {
+          if (ready && ready.item === item) ready=null;
+          return selected(item,range);
+        }
+        if (ready && ready.item === item) ready=null;
+        return fallback(range,offline,item && item.id);
+      }
+      if (ready && ready.range === range) return Promise.resolve(choose(ready.item));
+      if (!onlineAllowed()) return Promise.resolve(choose(null));
+      const request=prefetch(range);
+      if (!(offline || []).some(function (p) { return matches(p,range); }) && !cache.some(function (p) { return matches(p,range); })) return request.then(choose);
+      let timeout;
+      const grace=new Promise(function (resolve) { timeout=setTimeout(function () { resolve(null); },150); });
+      return Promise.race([request,grace]).then(function (item) { clearTimeout(timeout); return choose(item); });
     }};
   }
   return {create:create,normalize:normalize};

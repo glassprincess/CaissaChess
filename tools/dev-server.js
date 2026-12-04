@@ -22,6 +22,7 @@ const MIME = {
 };
 
 const client = createClient(BIN);
+const playClient=createClient(BIN);
 
 function sendJson(res, code, obj) {
   const body = JSON.stringify(obj);
@@ -47,10 +48,10 @@ const server = http.createServer(function (req, res) {
   const url = new URL(req.url, "http://localhost");
   if (req.method === "POST") {
     if (url.pathname === "/health") return sendJson(res, 200, { ok: true });
-    if (url.pathname === "/stop") { client.stop(); return sendJson(res, 200, { ok: true }); }
+    if (url.pathname === "/stop") { readBody(req).then(function(o){(o.lane==="play"?playClient:client).stop();sendJson(res,200,{ok:true});},function(){sendJson(res,400,{ok:false});});return; }
     if (url.pathname === "/search") {
       readBody(req).then(function (opts) {
-        return client.search(opts);
+        return (opts._lane==="play"?playClient:client).search(opts);
       }).then(function (r) {
         sendJson(res, 200, { ok: true, bestmove: r.bestmove, lines: r.lines });
       }, function (err) {
@@ -78,7 +79,7 @@ const server = http.createServer(function (req, res) {
   });
 });
 
-client.init().then(function () {
+Promise.all([client.init(),playClient.init()]).then(function () {
   server.listen(PORT, "127.0.0.1", function () {
     console.log("Caissa PC: http://127.0.0.1:" + PORT + "/");
   });
@@ -87,4 +88,4 @@ client.init().then(function () {
   process.exit(1);
 });
 
-process.on("SIGINT", function () { client.quit(); process.exit(0); });
+process.on("SIGINT", function () { client.quit();playClient.quit(); process.exit(0); });

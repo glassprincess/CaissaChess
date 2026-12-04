@@ -88,7 +88,7 @@
       if (options.isOnline && !options.isOnline()) return Promise.resolve(result("offline"));
       if (pending) return pending;
       if (typeof options.fetch !== "function") return Promise.resolve(result("error"));
-      state.nextCheck = time + DAY; save();
+      state.nextCheck = time + 300000; save();
       var controller = typeof AbortController !== "undefined" ? new AbortController() : null;
       var timer, timeout = Math.min(5000, Math.max(1, Number(options.timeoutMs) || 5000));
       var request = Promise.resolve().then(function () {
@@ -115,6 +115,7 @@
         timer = setTimeout(function () { if (controller) controller.abort(); resolve(result("error")); }, timeout);
       });
       pending = Promise.race([request, expired]).catch(function () { return result("error"); }).then(function (value) {
+        state.nextCheck=now()+(value.status==="available" || value.status==="current"?DAY:300000);save();
         clearTimeout(timer); pending = null; return value;
       });
       return pending;

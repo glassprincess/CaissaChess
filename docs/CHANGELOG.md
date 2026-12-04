@@ -1,5 +1,16 @@
 # Changes
 
+## 1.5.3
+
+- Collected a week of usage reports. Fixed large material blunders being softened in lost positions, tightened great-move conditions, refined sound-sacrifice detection and separated missed chances from newly losing moves.
+- Deep review publishes a preliminary pass; Threads, Hash and refinement time are configurable. Android runs reviews in a separate foreground service with cancellation and durable partial results.
+- Large PGNs use a header-only worker catalogue and replay only the selected game. Failed imports/refinements preserve the available report. Games and the last report are saved locally.
+- Trainer solution replay uses one-second intervals. Offline fallback no longer waits for a slow online request; promotion closes when the run expires.
+- Added 37 sourced traps and defensive branches, covering every bundled gambit guide.
+- Fixed mixed-depth MultiPV handling, update retry after transient failures and clock changes caused by system-time corrections.
+
+Measured deep review on one 73-ply desktop fixture: 54.2 → 42.7 s (21.3% less time); first report at 2.3 s. Default refinement budget changed from 2000 to 600 ms, so search depth can differ. This is not a phone benchmark. See [1.5.3 notes](update-1.5.3.md).
+
 ## 1.5.2.2
 
 - Trainer precomputes the current position and canonical reply while the player thinks; assessments reuse pending/completed searches. Terminal positions need no search.

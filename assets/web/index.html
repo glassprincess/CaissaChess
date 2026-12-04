@@ -189,7 +189,7 @@
 
     <section id="screen-openings" class="screen hidden">
       <div id="openingListView">
-        <div class="opening-filters" id="openingFilters" aria-label="Тип дебюта"><button data-filter="all" class="active" aria-pressed="true">Все</button><button data-filter="attack" aria-pressed="false">Атаки</button><button data-filter="counter" aria-pressed="false">Контры</button><button data-filter="gambit" aria-pressed="false">Гамбиты</button><button data-filter="mates" aria-pressed="false">Маты</button></div>
+        <div class="opening-filters" id="openingFilters" aria-label="Тип дебюта"><button data-filter="all" class="active" aria-pressed="true">Все</button><button data-filter="attack" aria-pressed="false">Атаки</button><button data-filter="counter" aria-pressed="false">Контры</button><button data-filter="gambit" aria-pressed="false">Гамбиты</button><button data-filter="mates" aria-pressed="false">Маты</button><button data-filter="traps" aria-pressed="false">Ловушки</button></div>
         <input id="openingSearch" type="search" placeholder="Поиск дебюта" autocomplete="off">
         <div id="openingList" class="opening-list"></div>
       </div>
@@ -226,7 +226,7 @@
         <div class="opening-line" id="openingLine"></div>
         <div class="guide">
           <h3>Идея</h3>
-          <p id="openingIdea"></p>
+          <p id="openingIdea"></p><p id="openingSource" class="muted"></p>
           <h3>Планы за белых</h3>
           <ul id="openingWhite"></ul>
           <h3>Планы за чёрных</h3>
@@ -261,6 +261,8 @@
 <script src="review.js"></script>
 <script src="analysis.js"></script>
 <script src="pgn.js"></script>
+<script src="pgn-import.js"></script>
+<script src="session-store.js"></script>
 <script src="move-classification.js"></script>
 <script src="opening-review.js"></script>
 <script src="review-pipeline.js"></script>

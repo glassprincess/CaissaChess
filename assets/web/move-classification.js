@@ -24,17 +24,26 @@
     if (!e0 || !e0.lines || !e0.lines[0] || !e1 || !e1.lines || !e1.lines[0]) return row;
     const lines = e0.lines, before = lines[0].eval, after = e1.lines[0].eval;
     if (!before || !after) return row;
-    const playedLine = lines.find(l => l.move === row.uci && l.eval);
     // Terminal board truth takes precedence over a truncated principal variation.
-    const playedCp = end ? -MR.scoreToCp(after) : playedLine ? MR.scoreToCp(playedLine.eval) : -MR.scoreToCp(after);
+    const playedCp = MR.playedCp(row.uci, after, end ? [] : lines);
     row.loss = row.book ? 0 : Math.max(0, MR.winPercent(MR.scoreToCp(before)) - MR.winPercent(playedCp));
     row.bestUci = e0.bestmove || lines[0].move;
     row.bestSan = Pgn.sanOf(Chess.fromFen(row.fenBefore), row.bestUci) || "";
     row.evalText = MR.formatEval(after, row.color === "w" ? "b" : "w");
     const c = MR.classify({ played: row.uci, bestmove: row.bestUci, before, after,
-      book: row.book, sacrifice: effectiveSacrifice(row, lines), lines: end ? [] : lines });
+      book: row.book, sacrifice: effectiveSacrifice(row, lines), lines: end ? [] : lines,
+      nonObvious: nonObvious(row) });
     row.key = end && end.terminal === "mate" ? "best" : c ? c.key : null;
     return An.normalize(row);
+  }
+  function nonObvious(row) {
+    if (row.legalCount < 6 || row.uci.length !== 4) return false;
+    const before = Chess.fromFen(row.fenBefore), after = Chess.fromFen(row.fenAfter);
+    const from = "abcdefgh".indexOf(row.uci[0]) + (Number(row.uci[1]) - 1) * 8;
+    const to = "abcdefgh".indexOf(row.uci[2]) + (Number(row.uci[3]) - 1) * 8;
+    // Conservatively exclude checks, captures, pawn pushes, king moves and forced evasions.
+    return !/^[pk]$/i.test(before.board[from]) && before.board[to] === "." &&
+      !Pgn.isCheck(before, before.turn) && !Pgn.isCheck(after, after.turn);
   }
   function effectiveSacrifice(row, lines) {
     if (!(row.sacrifice >= 2)) return 0;
@@ -48,6 +57,7 @@
     if (Chess.see(opponentBefore, from) >= 2 && Chess.see(after, to) >= 2) return row.sacrifice;
     // Keeping an old offer can be deliberate when this is the only move that holds the position.
     if (lines && lines.length >= 2 && lines[0].move === row.uci && lines[0].eval && lines[1].eval &&
+        Number.isFinite(lines[0].depth) && lines[0].depth >= 12 && lines[0].depth === lines[1].depth &&
         MR.winPercent(MR.scoreToCp(lines[0].eval)) - MR.winPercent(MR.scoreToCp(lines[1].eval)) >= 10) return row.sacrifice;
     // Maintaining an offer is voluntary only if a legal alternative can avoid the material loss.
     const alternatives = Chess.legalMoves(before);

@@ -40,11 +40,12 @@
     let visible = false, generation = 0, data = null, loading = false, deck = null;
     let state = null, puzzle = null, index = 0, side = "w", phase = "idle", session = null;
     let clock = null, ticker = null, scheduled = null, lastMove = null, annotation = null, hintArrow = null, hintSquare = null;
-    let history = [], viewIndex = 0, wrongAttempts = 0;
+    let history = [], viewIndex = 0, wrongAttempts = 0, attemptStarted = null;
     let preview = null, assisted = false, alternative = false, lineOrigin = null, branchLine = [];
     let moveAudio = Promise.resolve(), mateNotified = false, mateAnimated = false;
     let evaluations = Object.create(null);
     const decks = {};
+    const now = deps.now || (global.performance && global.performance.now ? global.performance.now.bind(global.performance) : Date.now);
     const Provider = deps.PuzzleProvider || global.CaissaPuzzleProvider;
     const provider = Provider ? Provider.create({Chess:Chess,Pgn:Pgn,fetch:global.fetch && global.fetch.bind(global),storage:global.localStorage,isOnline:function () { return !global.navigator || global.navigator.onLine !== false; }}) : null;
     const Review = deps.MoveReview || global.MoveReview || (typeof require === "function" ? require("./review.js") : null);
@@ -75,23 +76,25 @@
       '</div>';
     const board = global.FisherBoard.create(node("board"), {onMove:onBoardMove});
     function stopJobs() {
+      if (phase === "promotion" && deps.closePromotion) deps.closePromotion();
+      if (provider && provider.cancel) provider.cancel();
       generation++; Eng.cancel("trainer"); clearTimeout(scheduled); scheduled = null;
       evaluations=Object.create(null);
       node("promotion").hidden = true;
     }
     function active() { return !!session && phase !== "ended" && phase !== "idle"; }
     function thinking() { return phase === "thinking" || phase === "promotion"; }
-    function clockPause() { if (clock) clock.pause(Date.now()); }
-    function clockResume() { if (clock && visible && active() && thinking()) clock.start(Date.now()); }
+    function clockPause() { if (clock) clock.pause(now()); }
+    function clockResume() { if (clock && visible && active() && thinking()) clock.start(now()); }
     function tick() {
-      if (clock && active() && clock.remaining(Date.now()) <= 0) { end(t("Время вышло", "Time is up")); return; }
+      if (clock && active() && clock.remaining(now()) <= 0) { end(t("Время вышло", "Time is up")); return; }
       stats();
     }
     function stats() {
       if (!session) { text("stats", ""); return; }
       let s = t("Решено: ", "Solved: ") + session.score + t(" · Серия: ", " · Streak: ") + session.streak;
       if (session.mode === "survival") s += t(" · Жизни: ", " · Lives: ") + session.lives;
-      if (clock) { const seconds = Math.ceil(clock.remaining(Date.now()) / 1000); s += " · " + Math.floor(seconds/60) + ":" + (seconds%60 < 10 ? "0" : "") + seconds%60; }
+      if (clock) { const seconds = Math.ceil(clock.remaining(now()) / 1000); s += " · " + Math.floor(seconds/60) + ":" + (seconds%60 < 10 ? "0" : "") + seconds%60; }
       s += t(" · Рекорд: ", " · Best: ") + (best[session.mode] || 0); text("stats", s);
     }
     function render() {
@@ -145,6 +148,7 @@
           } catch (e) { return false; }
         });
         if (!data.length) throw new Error("puzzles");
+        if (provider && provider.prefetch) provider.prefetch(node("rating").value);
         loading = false; node("start").disabled = false; feedback = t("Выберите режим и начните серию.","Choose a mode and start a mix."); render();
       }).catch(function () { loading = false; node("start").disabled = false; feedback = t("Не удалось загрузить задачи. Нажмите «Новая серия», чтобы повторить.","Could not load puzzles. Tap New mix to retry."); render(); });
     }
@@ -181,6 +185,7 @@
       const request = provider ? provider.next(session.range,data) : Promise.resolve(null);
       request.then(function (online) {
       if (gen !== generation || !visible) return;
+      if (provider && provider.prefetch) provider.prefetch(session.range);
       puzzle = online || deck.next(); index = 0; wrongAttempts = 0; assisted = false; alternative = false; branchLine = []; preview = null; annotation = null; hintArrow = null; hintSquare = null;
       mateNotified=false; mateAnimated=false;
       feedback = t("Последний ход соперника…", "Opponent's last move…"); explanation = ""; analysisText = ""; phase = "setup";
@@ -194,9 +199,9 @@
     }
     function mistake(help) {
       if (help) assisted = true; else { wrongAttempts++; if (wrongAttempts >= 3) assisted = true; } session.streak = 0;
-      if (session.mode === "sprint") clock.penalty(10000,Date.now());
+      if (session.mode === "sprint") clock.penalty(10000,now());
       if (session.mode === "survival") session.lives--;
-      if (session.lives <= 0 || (clock && clock.remaining(Date.now()) <= 0)) { end(t("Серия завершена", "Run finished")); return true; }
+      if (session.lives <= 0 || (clock && clock.remaining(now()) <= 0)) { end(t("Серия завершена", "Run finished")); return true; }
       return false;
     }
     function saveBest() {
@@ -268,7 +273,7 @@
           playMove(move); index++;
           if (index >= puzzle.solution.length || Pgn.gameStatus(state) !== "play") { solved(); return; }
           phase="thinking"; feedback=t("Верно. Найдите продолжение.","Correct. Find the continuation."); annotation=null; render(); clockResume(); prefetch();
-        },250 + Math.floor(Math.random()*451));
+        },attemptStarted === null ? 0 : Math.max(0,200-(now()-attemptStarted)));
       }).catch(function () { if (gen !== generation || !visible) return; replyError(); });
     }
     function replyError() { phase="replyError"; feedback=t("Движок не прислал ответ соперника. Повторите запрос; таймер остановлен.","The engine did not return the opponent's reply. Retry the request; the clock is paused."); render(); }
@@ -278,7 +283,7 @@
       clockPause(); const gen=generation, before=state, uci=Chess.uci(move), after=Chess.apply(before,move);
       const expected=alternative ? branchLine[0] : puzzle.solution[index], canonical=uci===expected, mate=Pgn.gameStatus(after)==="mate";
       phase="evaluating"; feedback=t("Stockfish проверяет ход…","Stockfish is assessing your move…"); preview=null; annotation=null; hintArrow=null; hintSquare=null;
-      playMove(move); render();
+      attemptStarted=now(); playMove(move); render();
       function rollback() {
         state=before; history.pop(); viewIndex=history.length-1; lastMove=history[viewIndex].move; preview=null;
       }
@@ -319,7 +324,7 @@
       phase="promotion";
       if(deps.showPromotion){
         const gen=generation;
-        deps.showPromotion(state.turn,function(promo){if(gen!==generation || !visible)return;phase="thinking";const move=moves.filter(function(m){return m.promo===promo;})[0];if(move)attempt(move);},function(){if(gen===generation && visible){phase="thinking";render();}});
+        deps.showPromotion(state.turn,function(promo){if(gen!==generation || !visible || phase!=="promotion")return;phase="thinking";const move=moves.filter(function(m){return m.promo===promo;})[0];if(move)attempt(move);},function(){if(gen===generation && visible && phase==="promotion"){phase="thinking";render();}});
         render();return;
       }
       const container=node("promotion"); container.textContent=""; container.hidden=false;
@@ -328,6 +333,7 @@
     function hint() {
       if (!active() || !thinking() || viewIndex < history.length - 1) return;
       if (mistake(true)) return;
+      if (phase === "promotion" && deps.closePromotion) deps.closePromotion();
       node("promotion").hidden=true; phase="thinking"; preview=null;
       const uci=alternative ? branchLine[0] : puzzle.solution[index];
       if (!uci || !legal(state,uci)) { feedback=t("Подсказка недоступна. Сделайте ход для проверки движком.","Hint unavailable. Make a move for engine assessment."); render(); return; }
@@ -351,7 +357,7 @@
         if(gen!==generation || !visible || phase!=="replay")return;
         if(viewIndex<history.length-1){viewIndex++;const entry=history[viewIndex];if(Sounds && Sounds.play)moveAudio=Promise.resolve(Sounds.play(Sounds.eventForMove(entry))).catch(function(){});}
         if(viewIndex===history.length-1){phase="revealed";notifyMate();render();return;}
-        render();scheduled=setTimeout(advance,2500);
+        render();scheduled=setTimeout(advance,1000);
       }
       advance();
     }
@@ -359,6 +365,7 @@
     node("hint").onclick=hint; node("solution").onclick=reveal; node("skip").onclick=function () { if (!active() || node("skip").disabled) return; if (!mistake(true)) next(); };
     node("end").onclick=function () { end(t("Серия завершена", "Run finished")); };
     node("mode").onchange=language;
+    node("rating").onchange=function () { if (visible && provider && provider.prefetch) provider.prefetch(node("rating").value); };
     function navigate(delta) { if (!history.length || phase === "setup" || phase === "loading" || phase === "promotion") return; if(phase==="replay"){clearTimeout(scheduled);phase="revealed";} viewIndex=Math.max(0,Math.min(history.length-1,viewIndex+delta)); if(phase==="revealed" && viewIndex===history.length-1)notifyMate(); render(); }
     node("backTen").onclick=function () { navigate(-10); }; node("back").onclick=function () { navigate(-1); };
     node("forwardTen").onclick=function () { navigate(10); }; node("forward").onclick=function () { navigate(1); };

@@ -10,6 +10,8 @@
 
   const FILES = "abcdefgh";
   const RESULTS = ["1-0", "0-1", "1/2-1/2", "*"];
+  const repetitionKeys=new Map(),positionStatuses=new Map();
+  function remember(cache,key,value){if(cache.size>=512)cache.delete(cache.keys().next().value);cache.set(key,value);return value;}
 
   function isCheck(state, color) {
     const k = state.board.indexOf(color === "w" ? "K" : "k");
@@ -30,12 +32,13 @@
   }
 
   function repetitionKey(fen) {
+    if(repetitionKeys.has(fen))return repetitionKeys.get(fen);
     const fields = fen.split(/\s+/);
     if (fields[3] !== "-") {
       const st = Chess.fromFen(fen);
       if (!Chess.legalMoves(st).some(function (move) { return move.enpassant; })) fields[3] = "-";
     }
-    return fields.slice(0, 4).join(" ");
+    return remember(repetitionKeys,fen,fields.slice(0, 4).join(" "));
   }
 
   function drawReason(state, history) {
@@ -51,8 +54,10 @@
   }
 
   function gameStatus(state, history) {
-    if (!Chess.legalMoves(state).length) return isCheck(state, state.turn) ? "mate" : "stalemate";
-    return drawReason(state, history) ? "draw" : "play";
+    const fen=Chess.toFen(state);
+    let status=positionStatuses.get(fen);
+    if(!status){status=!Chess.legalMoves(state).length?(isCheck(state,state.turn)?"mate":"stalemate"):(drawReason(state)?"draw":"play");remember(positionStatuses,fen,status);}
+    return status==="play" && history && drawReason(state,history)?"draw":status;
   }
 
   function sanOf(state, uciStr) {

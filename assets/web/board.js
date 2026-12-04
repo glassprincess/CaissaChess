@@ -308,6 +308,7 @@
 
     function eventSquare(e) {
       const rect = el.getBoundingClientRect();
+      if(!rect.width || !rect.height || !Number.isFinite(e.clientX) || !Number.isFinite(e.clientY))return -1;
       const col = Math.floor((e.clientX - rect.left) / rect.width * 8);
       const row = Math.floor((e.clientY - rect.top) / rect.height * 8);
       if (col < 0 || col > 7 || row < 0 || row > 7) return -1;
@@ -317,7 +318,7 @@
     function isOwn(sq) {
       if (!state || sq < 0) return false;
       const p = (inputState || state).board[sq];
-      if (p === ".") return false;
+      if (!p || p === ".") return false;
       return (p === p.toUpperCase()) === ((inputState || state).turn === "w");
     }
 
