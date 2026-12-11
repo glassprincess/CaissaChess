@@ -1,5 +1,10 @@
 # Changes
 
+## 1.5.4.1
+
+- Update prompts have an explicit Later action and stay open on backdrop taps and Back.
+- Android downloads the matching release APK, verifies its GitHub SHA-256, package, version and signer, then opens the system installer.
+
 ## 1.5.4
 
 - Added interactive opening lessons for either color and a full Traxler reference game. Opening analysis now starts at the displayed position.

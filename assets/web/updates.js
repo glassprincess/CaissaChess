@@ -71,7 +71,8 @@
     return { version: data.tag_name.replace(/^v/, ""),
       title: typeof data.name === "string" && data.name.trim() ? data.name.trim().slice(0, 160) : data.tag_name,
       notesByLanguage: {ru:summarizeNotes(localizedNotes(data.body,"ru")),en:summarizeNotes(localizedNotes(data.body,"en"))},
-      notes: summarizeNotes(localizedNotes(data.body, language)), url: url, downloadUrl: selected ? selected.browser_download_url : null };
+      notes: summarizeNotes(localizedNotes(data.body, language)), url: url, downloadUrl: selected ? selected.browser_download_url : null,
+      sha256: selected && /^sha256:[0-9a-f]{64}$/.test(selected.digest || "") ? selected.digest.slice(7) : null };
   }
   function create(options) {
     options = options || {};

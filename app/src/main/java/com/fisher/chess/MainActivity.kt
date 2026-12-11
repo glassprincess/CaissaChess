@@ -21,6 +21,7 @@ import java.io.IOException
 class MainActivity : Activity() {
 
     private lateinit var webView: WebView
+    private lateinit var appUpdate: AppUpdate
     private lateinit var bridge: EngineBridge
     private lateinit var pgnFiles: PgnFiles
 
@@ -46,7 +47,7 @@ class MainActivity : Activity() {
 
             override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
                 val url = request.url
-                if (url.host == "appassets.androidplatform.net") return false
+                if (url.scheme == "https" && url.host == "appassets.androidplatform.net" && url.port == -1) return false
                 try { startActivity(Intent(Intent.ACTION_VIEW, url)) } catch (e: Exception) {}
                 return true
             }
@@ -78,6 +79,9 @@ class MainActivity : Activity() {
         bridge = EngineBridge(webView, engine, pgnFiles)
         webView.addJavascriptInterface(bridge, "AndroidEngine")
 
+        appUpdate = AppUpdate(this, webView)
+        webView.addJavascriptInterface(appUpdate, "AndroidUpdate")
+
         setContentView(container)
         container.post {
             if (Build.VERSION.SDK_INT >= 30) {
@@ -96,6 +100,7 @@ class MainActivity : Activity() {
     }
 
     override fun onDestroy() {
+        appUpdate.close()
         bridge.shutdown()
         webView.destroy()
         super.onDestroy()
@@ -104,10 +109,12 @@ class MainActivity : Activity() {
     override fun onResume() {
         super.onResume()
         if (::bridge.isInitialized) bridge.onResume()
+        if (::appUpdate.isInitialized) appUpdate.onResume()
     }
 
     override fun onPause() {
         if (::bridge.isInitialized) bridge.onPause()
+        if (::appUpdate.isInitialized) appUpdate.onPause()
         super.onPause()
     }
 
@@ -124,6 +131,7 @@ class MainActivity : Activity() {
 
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
+        appUpdate.onResult(requestCode, resultCode)
         pgnFiles.onResult(requestCode, resultCode, data)
     }
 

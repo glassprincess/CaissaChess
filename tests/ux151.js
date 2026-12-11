@@ -87,7 +87,7 @@ async function run() {
     assert.ok(await js(`document.querySelector('[data-trainer="moveInput"]')===null`));
   });
   await test('GitHub update dialog has notes, trusted APK, persistent opt-out and manual recheck',async()=>{
-    await js(String.raw`window.__online=true;window.__realFetch=window.fetch;window.fetch=function(url,opts){if(url.indexOf('api.github.com/repos/glassprincess/CaissaChess/releases/latest')>=0)return Promise.resolve({ok:true,status:200,json:function(){return Promise.resolve({tag_name:'v1.5.5',name:'Caissa 1.5.5',html_url:'https://github.com/glassprincess/CaissaChess/releases/tag/v1.5.5',body:'<!-- caissa:ru -->\n- Новые задачи\n- Исправлены часы\n<!-- caissa:en -->\n- New puzzles\n- Clock fixes',assets:[{name:'Caissa-1.5.5-arm64-v8a-debug.apk',state:'uploaded',browser_download_url:'https://github.com/glassprincess/CaissaChess/releases/download/v1.5.5/Caissa-1.5.5-arm64-v8a-debug.apk'}]});}});return window.__realFetch(url,opts);}`);
+    await js(String.raw`window.__online=true;window.__realFetch=window.fetch;window.fetch=function(url,opts){if(url.indexOf('api.github.com/repos/glassprincess/CaissaChess/releases/latest')>=0)return Promise.resolve({ok:true,status:200,json:function(){return Promise.resolve({tag_name:'v1.5.5',name:'Caissa 1.5.5',html_url:'https://github.com/glassprincess/CaissaChess/releases/tag/v1.5.5',body:'<!-- caissa:ru -->\n- Новые задачи\n- Исправлены часы\n<!-- caissa:en -->\n- New puzzles\n- Clock fixes',assets:[{name:'Caissa-1.5.5-arm64-v8a-debug.apk',state:'uploaded',digest:'sha256:'+Array(65).join('a'),browser_download_url:'https://github.com/glassprincess/CaissaChess/releases/download/v1.5.5/Caissa-1.5.5-arm64-v8a-debug.apk'}]});}});return window.__realFetch(url,opts);}`);
     await click('settingsBtn');await click('checkUpdates');await until(`!!document.getElementById('updateYes')`);
     assert.ok(await js(`document.querySelector('.update-version').textContent.includes('1.5.5')&&document.querySelector('.update-notes').textContent.includes('Новые задачи')`));
     assert.strictEqual(await js(`document.getElementById('updateYes').href`),'https://github.com/glassprincess/CaissaChess/releases/download/v1.5.5/Caissa-1.5.5-arm64-v8a-debug.apk');
@@ -98,10 +98,23 @@ async function run() {
     assert.ok(await js(`document.getElementById('modalRoot').classList.contains('hidden')`),'late update response cannot replace resumed play or another screen');
     await js(`window.fetch=window.__immediateUpdate`);await click('settingsBtn');await js(`document.getElementById('setLanguage').value='en'`);await click('setSave');
     await click('settingsBtn');await click('checkUpdates');await until(`!!document.getElementById('updateYes')`);
-    assert.ok(await js(`document.querySelector('.update-notes').textContent.includes('New puzzles')&&document.getElementById('updateYes').textContent==='Yes'`));
+    assert.ok(await js(`document.querySelector('.update-notes').textContent.includes('New puzzles')&&document.getElementById('updateYes').textContent==='Download'`));
     await cdp('Emulation.setDeviceMetricsOverride',{width:320,height:720,deviceScaleFactor:1,mobile:true});
     const sizes=await js(`(function(){var yes=document.getElementById('updateYes'),no=document.getElementById('updateNever'),a=yes.getBoundingClientRect(),b=no.getBoundingClientRect();return {widths:Math.abs(a.width-b.width),heights:Math.abs(a.height-b.height),different:getComputedStyle(yes).backgroundColor!==getComputedStyle(no).backgroundColor,overflow:document.documentElement.scrollWidth>320};})()`);
     assert.ok(sizes.widths<1&&sizes.heights<1&&sizes.different&&!sizes.overflow);await screenshot('update-en-mobile.png');
+    await js(`document.querySelector('.modal-backdrop').dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}));document.querySelector('.modal-backdrop').click();window.FisherBack()`);
+    assert.ok(await js(`!!document.getElementById('updateYes')`), 'backdrop and Back do not dismiss update');
+    await click('updateLater');
+    assert.ok(await js(`document.getElementById('modalRoot').classList.contains('hidden')`));
+    await js(`window.AndroidUpdate={install:function(url,digest){window.__installed=[url,digest];}}`);
+    await click('settingsBtn');await click('checkUpdates');await until(`!!document.getElementById('updateYes')`);
+    await click('updateYes');
+    assert.deepStrictEqual(await js(`window.__installed`),[
+      'https://github.com/glassprincess/CaissaChess/releases/download/v1.5.5/Caissa-1.5.5-arm64-v8a-debug.apk','a'.repeat(64)]);
+    await js(`window.CaissaUpdateStatus('downloading',45)`);
+    assert.ok(await js(`document.getElementById('updateStatus').textContent.includes('45%') && document.getElementById('updateLater').disabled`));
+    await js(`window.CaissaUpdateStatus('permissionDenied',0)`);
+    assert.ok(await js(`!document.getElementById('updateYes').disabled`), 'denied permission leaves retry');
     await click('updateNever');await js(`window.fetch=window.__realFetch;window.__online=false`);
 
   });

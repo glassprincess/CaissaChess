@@ -14,7 +14,7 @@
   let pgnImportGen = 0, pgnImportOpen = false;
   const UI = window.CaissaI18n;
   const Sounds = window.CaissaSounds;
-  const VERSION="1.5.4";
+  const VERSION="1.5.4.1";
   let updates=null,pendingUpdate=null;
   const Appearance = window.CaissaAppearance;
   let trainer = null;
@@ -464,9 +464,42 @@
     if(!pendingUpdate || (updates && updates.isDisabled()) || document.hidden || App.tab!=="play" || play.active || batch.running || !$("modalRoot").classList.contains("hidden"))return;
     const release=pendingUpdate;pendingUpdate=null;showUpdate(release);
   }
+  let updateBusy = false;
+  window.CaissaUpdateStatus = function(state, percent) {
+    if (!$("updateStatus")) return;
+    if (state === "installed") { updateBusy=false; closeModal(); return; }
+    const labels = {
+      downloading: "Скачиваю обновление…",
+      permission: "Разрешите Caissa устанавливать обновления в настройках Android.",
+      installing: "Подтвердите установку в окне Android.",
+      permissionDenied: "Разрешение не выдано. Можно попробовать снова.",
+      cancelled: "Установка не завершена. Можно попробовать снова.",
+      error: "Не удалось подготовить обновление. Попробуйте снова."
+    };
+    updateBusy = state === "downloading" || state === "permission" || state === "installing";
+    $("updateStatus").textContent=UI.t(labels[state] || "") +
+      (state === "downloading" && percent > 0 ? " " + percent + "%" : "");
+    $("updateYes").disabled=updateBusy;
+    $("updateLater").disabled=updateBusy;
+    $("updateNever").disabled=updateBusy;
+  };
+
   function showUpdate(release) {
+    const nativeInstall = window.AndroidUpdate && typeof window.AndroidUpdate.install === "function" &&
+      release.downloadUrl && release.sha256;
+    const action = nativeInstall
+      ? '<button id="updateYes" class="primary update-action">'+UI.t("Обновить")+'</button>'
+      : '<a id="updateYes" class="primary update-action" href="'+esc(release.downloadUrl || release.url)+'" target="_blank" rel="noopener">'+UI.t("Скачать")+'</a>';
+
     const notes=release.notesByLanguage ? release.notesByLanguage[App.settings.lang] : release.notes;
-    showModal('<div class="update-dialog"><span class="update-version">Caissa '+esc(release.version)+'</span><h3>'+UI.t("Обновить Caissa?")+'</h3><p class="muted">'+UI.t("Доступна новая версия")+'</p><ul class="update-notes">'+notes.map(function(note){return '<li>'+esc(note)+'</li>';}).join('')+'</ul><a class="update-release-link" href="'+esc(release.url)+'" target="_blank" rel="noopener">'+UI.t("Полный список изменений")+'</a><div class="update-actions"><a id="updateYes" class="primary update-action" href="'+esc(release.downloadUrl || release.url)+'" target="_blank" rel="noopener">'+UI.t("Да")+'</a><button id="updateNever" class="ghost update-action">'+UI.t("Больше не спрашивать")+'</button></div><p class="muted">'+UI.t("Проверку можно включить снова в настройках.")+'</p></div>');
+    showModal('<div class="update-dialog"><span class="update-version">Caissa '+esc(release.version)+'</span><h3>'+UI.t("Обновить Caissa?")+'</h3><p class="muted">'+UI.t("Доступна новая версия")+'</p><ul class="update-notes">'+notes.map(function(note){return '<li>'+esc(note)+'</li>';}).join('')+'</ul><a class="update-release-link" href="'+esc(release.url)+'" target="_blank" rel="noopener">'+UI.t("Полный список изменений")+'</a><div class="update-actions">'+action+'<button id="updateNever" class="ghost update-action">'+UI.t("Больше не спрашивать")+'</button></div><button id="updateLater" class="ghost wide">'+UI.t("Позже")+'</button><p id="updateStatus" class="muted" role="status"></p><p class="muted">'+UI.t("Проверку можно включить снова в настройках.")+'</p></div>');
+    $("updateLater").onclick=closeModal;
+    if (nativeInstall) $("updateYes").onclick=function(){
+      if (updateBusy) return;
+      window.CaissaUpdateStatus("downloading",0);
+      try { window.AndroidUpdate.install(release.downloadUrl,release.sha256); }
+      catch (e) { window.CaissaUpdateStatus("error",0); }
+    };
     $("updateNever").addEventListener("click",function(){updates.disable();pendingUpdate=null;closeModal();});
   }
   function checkForUpdates(manual) {
@@ -1690,7 +1723,7 @@
   }
 
   window.FisherBack = function () {
-    if (!$("modalRoot").classList.contains("hidden")) { closeModal(); return true; }
+    if (!$("modalRoot").classList.contains("hidden")) { if (!$("updateLater")) closeModal(); return true; }
     if (App.tab === "openings" && openings.view === "detail") { closeOpening(); return true; }
     if (App.tab !== "play") { showTab("play"); return true; }
     return false;
@@ -1730,6 +1763,7 @@
     $("modalRoot").addEventListener("click", function (e) {
       const beganHere = modalPointerTarget === e.target;
       modalPointerTarget = null;
+      if ($("updateLater") && e.target.classList.contains("modal-backdrop")) return;
       if (e.target.getAttribute("data-close") &&
           (!e.target.classList.contains("modal-backdrop") || beganHere)) closeModal();
     });

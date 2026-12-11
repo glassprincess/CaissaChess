@@ -8,7 +8,16 @@
   const originals = new WeakMap();
   const attributes = ["aria-label", "aria-description", "title", "placeholder", "alt"];
   const catalogue = Object.create(null);
-  const entries = `Обучение|Learn
+  const entries = `Обновить|Update
+Позже|Later
+Скачать|Download
+Скачиваю обновление…|Downloading update…
+Разрешите Caissa устанавливать обновления в настройках Android.|Allow Caissa to install updates in Android settings.
+Подтвердите установку в окне Android.|Confirm installation in the Android dialog.
+Разрешение не выдано. Можно попробовать снова.|Permission was not granted. You can try again.
+Установка не завершена. Можно попробовать снова.|Installation did not finish. You can try again.
+Не удалось подготовить обновление. Попробуйте снова.|Could not prepare the update. Try again.
+Обучение|Learn
 Учить дебюты|Learn openings
 Дебют|Opening
 Линия|Line
