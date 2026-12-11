@@ -1,5 +1,13 @@
 # Changes
 
+## 1.5.4.2
+
+- PGN import hides the previous report. You can return to the same move without running the analysis again.
+- The preview stops when the first report opens. Scores in the game list have their own column.
+- Opening lessons roll back wrong moves and show a hint after three mistakes.
+- The trainer gives playable alternatives more accurate grades.
+- Aligned navigation icons and moved the launch logo closer to the title.
+
 ## 1.5.4.1
 
 - Update prompts have an explicit Later action and stay open on backdrop taps and Back.

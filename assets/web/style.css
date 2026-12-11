@@ -226,9 +226,9 @@ input[type="search"] { margin-bottom: 10px; }
   border-radius: 8px; text-align: left;
 }
 .game:active { border-color: var(--accent); }
-.game .players { flex: 1; min-width: 0; }
+.game .players { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 12px; flex: 1; min-width: 0; }
 .game .who { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.game .res { color: var(--muted); font-size: 12px; }
+.game .res { color: var(--muted); font-size: 12px; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .game .cnt { color: var(--muted); font-size: 12px; }
 
 .run-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
@@ -314,10 +314,10 @@ input[type="search"] { margin-bottom: 10px; }
 }
 #tabbar button {
   flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
-  gap: 2px; font-size: 11px; color: var(--muted); height: 64px;
+  gap: 3px; min-width: 0; padding-inline: 0; font-size: 11px; font-weight: 600; color: var(--muted); height: 64px;
 }
 #tabbar button.active { color: var(--accent); }
-.tab-ico { font-size: 20px; line-height: 1; }
+.tab-ico, .tab-ico svg { display: block; width: 28px; height: 28px; }
 
 /* landscape */
 @media (min-aspect-ratio: 1/1) and (min-width: 620px) {
@@ -409,7 +409,8 @@ input[type="search"] { margin-bottom: 10px; }
 
 @media (min-aspect-ratio: 1/1) and (min-width: 620px) {
   #analysisMode { width: 340px; margin-left: auto; }
-  #livePane > .board-column, #pgnResult > .board-column { margin-top: -64px; max-width: min(100%, calc(100vh - 185px)); }
+  #livePane > .board-column { margin-top: -64px; max-width: min(100%, calc(100vh - 185px)); }
+  #pgnResult > .board-column { max-width: min(100%, calc(100vh - 255px)); }
   #playGame .board { max-width: min(100%, calc(100vh - 230px)); }
   #openingDetailView > .board-column { max-width: min(100%, calc(100vh - 230px)); }
   #openingDetailView > .opening-timeline { display: none; }
@@ -419,8 +420,6 @@ input[type="search"] { margin-bottom: 10px; }
 .king-aura { position: absolute; width: 12.5%; height: 12.5%; }
 .king-aura::before { content: ""; position: absolute; inset: -9%; border-radius: 50%; background: radial-gradient(circle, rgba(242,42,42,.95) 5%, rgba(226,36,36,.7) 42%, rgba(221,32,32,.22) 63%, transparent 77%); filter: blur(2px); }
 .pc.sliding { z-index: 9; will-change: transform; }
-.tab-ico.analysis-search { width: 28px; height: 28px; }
-.tab-ico.analysis-search svg { display: block; width: 28px; height: 28px; }
 
 #pgnSides { margin-bottom: 12px; }
 .opening-filters { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
@@ -443,9 +442,14 @@ input[type="search"] { margin-bottom: 10px; }
 .review-note { font-size: 12px; line-height: 1.45; }
 @media (min-aspect-ratio: 1/1) and (min-width: 620px) { #playGame > #playReturn { grid-column: 2; } }
 
-.review-preview { text-align: center; }
-@media (min-width: 760px) and (orientation: landscape) { .review-preview { grid-column: 1 / -1; } }
+.review-preview { text-align: center; margin-top: 12px; }
 .review-preview-board { width: min(100%, 220px); margin: 12px auto 0; }
 @media (prefers-reduced-motion: reduce) { .review-preview-board { display: none; } }
-.lesson-card { display: grid; gap: 10px; }
-#lessonBoard { margin: 12px auto; }
+#lessonSetup .field { display: block; margin: 18px 0; }
+#lessonSetup .field-label { margin-bottom: 10px; }
+#lessonBoard { margin: 0 auto; }
+.lesson-actions { display: flex; gap: 10px; margin: 12px 0; }
+.lesson-actions button { flex: 1; min-height: 44px; }
+.lesson-messages { height: 7em; overflow-y: auto; overscroll-behavior: contain; }
+.lesson-messages p { margin: 0 0 8px; }
+html:has(#screen-learn:not(.hidden) #lessonContent:not(.hidden)) { overflow-anchor: none; }

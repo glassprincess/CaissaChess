@@ -8,7 +8,8 @@
   const originals = new WeakMap();
   const attributes = ["aria-label", "aria-description", "title", "placeholder", "alt"];
   const catalogue = Object.create(null);
-  const entries = `Обновить|Update
+  const entries = `К предыдущему разбору|Back to previous review
+Обновить|Update
 Позже|Later
 Скачать|Download
 Скачиваю обновление…|Downloading update…
@@ -22,6 +23,10 @@
 Дебют|Opening
 Линия|Line
 Начать урок|Start lesson
+К выбору урока|Choose lesson
+Пояснение к ходу|Move explanation
+Показан ход из учебной линии.|The arrow shows the move from the lesson.
+После трёх ошибок показан ход из учебной линии.|After three mistakes, the arrow shows the lesson move.
 Анализ позиции|Analyse position
 Тренировать линию|Practise line
 Пропустить просмотр|Skip replay

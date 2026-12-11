@@ -64,35 +64,92 @@ async function run() {
     await js("window.Files.onPgn('[Event \"prior\"]\\n[White \"Prior\"]\\n\\n1. e4 e5 2. Nf3 Nc6 *','prior.pgn')");
     await until("!document.getElementById('pgnResult').classList.contains('hidden')&&!document.getElementById('pgnDeepen').disabled");
     await click('pgnPrev');const before=await js("[document.getElementById('pgnResultTitle').textContent,document.getElementById('pgnMoves').innerHTML]");
-    await js("window.Files.onPgn('[FEN \"broken\"]\\n\\n1. e4 *','invalid.pgn')");await sleep(250);
-    assert.ok(await js("!document.getElementById('pgnResult').classList.contains('hidden')"),'prior report stays visible after invalid FEN');
+    await cdp('Emulation.setDeviceMetricsOverride',{width:1280,height:800,deviceScaleFactor:1,mobile:false});
+    await click('pgnNew');
+    assert.ok(await js("getComputedStyle(document.getElementById('pgnResult')).display==='none'"),'desktop report must be hidden in the import screen');
+    await js("document.body.dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowRight',bubbles:true}))");
+    await js("window.Files.onPgn('[FEN \"broken\"]\\n\\n1. e4 *','invalid.pgn')");await until("document.getElementById('pgnErrors').textContent.includes('FEN')");
+    assert.ok(await js("document.getElementById('pgnResult').classList.contains('hidden')"),'invalid FEN keeps the import screen open');
+    await click('pgnBackToReport');
     assert.deepStrictEqual(await js("[document.getElementById('pgnResultTitle').textContent,document.getElementById('pgnMoves').innerHTML]"),before);
+    await cdp('Emulation.setDeviceMetricsOverride',{width:900,height:500,deviceScaleFactor:1,mobile:false});
+    const layout=await js(`({
+      modeBottom: document.getElementById('analysisMode').getBoundingClientRect().bottom,
+      boardTop: document.getElementById('pgnBoard').getBoundingClientRect().top,
+      toolsBottom: document.querySelector('#pgnResult .board-tools').getBoundingClientRect().bottom,
+      navTop: document.getElementById('tabbar').getBoundingClientRect().top
+    })`);
+    assert.ok(layout.boardTop>=layout.modeBottom && layout.toolsBottom<=layout.navTop,JSON.stringify(layout));
   });
   await test('1000 game catalogue remains lazy and selecting index999 replays that game',async()=>{
     await js("window.__mainParses=0;window.__parseBefore=FisherPgn.parse;FisherPgn.parse=function(t){window.__mainParses++;return window.__parseBefore(t);};window.Files.onPgn(Array.from({length:1000},function(_,i){return '[Event \"Game '+i+'\"]\\n[White \"Player '+i+'\"]\\n\\n1. d4 d5 *';}).join('\\n\\n'),'1000.pgn')");
     await until("document.querySelectorAll('#pgnGames [data-idx]').length===1000");
+    await cdp('Emulation.setDeviceMetricsOverride',{width:320,height:700,deviceScaleFactor:1,mobile:true});
+    const layout=await js(`(() => {
+      const row=document.querySelector('#pgnGames .game'), names=row.querySelector('.who'), score=row.querySelector('.res');
+      const original=[names.textContent,score.textContent];
+      names.textContent='VeryLongWhitePlayerName'.repeat(6)+' / '+'VeryLongBlackPlayerName'.repeat(6);
+      score.textContent='1/2-1/2';
+      const left=names.getBoundingClientRect(), right=score.getBoundingClientRect(), box=row.getBoundingClientRect();
+      const result={gap:right.left-left.right, truncates:names.scrollWidth>names.clientWidth,
+        scoreFits:right.right<=box.right && score.scrollWidth<=score.clientWidth};
+      names.textContent=original[0];score.textContent=original[1];
+      return result;
+    })()`);
+    assert(layout.gap>=12 && layout.truncates && layout.scoreFits);
     assert.equal(await js("window.__mainParses"),0,'catalogue must not synchronously replay all games');
-    assert.ok(await js("!document.getElementById('pgnResult').classList.contains('hidden')"),'catalogue leaves prior report visible');
+    assert.ok(await js("document.getElementById('pgnResult').classList.contains('hidden')"),'catalogue must hide the previous report');
     await js("document.querySelector('#pgnGames [data-idx=\"999\"]').click()");
     await until("document.getElementById('pgnResultTitle').textContent.includes('Player 999')&&!document.getElementById('pgnDeepen').disabled");
     assert.equal(await js("document.querySelectorAll('#pgnMoves [data-ply]').length"),2);assert.equal(await js("window.__mainParses"),0,'selected game replays in the worker');
   });
+  await test('PGN preview stops as soon as the first report opens, before refinement completes',async()=>{
+    await js(String.raw`window.__pipeline=FisherReviewPipeline.run;
+      FisherReviewPipeline.run=function(rows,options){
+        return new Promise(function(resolve){
+          window.__firstReport=function(){options.onBase([]);};
+          window.__finishReport=function(){resolve([]);};
+        });
+      };
+      window.Files.onPgn('[White "Quick handoff"]\n\n1. e4 e5 2. Nf3 Nc6 *','handoff.pgn')`);
+    try {
+      await until("!!window.__firstReport");
+      assert.ok(await js("!document.getElementById('pgnReplay').classList.contains('hidden')"));
+      await js("window.__firstReport()");
+      assert.ok(await js("!document.getElementById('pgnResult').classList.contains('hidden') && document.getElementById('pgnDeepen').disabled"));
+      assert.ok(await js("document.getElementById('pgnReplay').classList.contains('hidden')"),"preview closes at the initial report");
+      const step=await js("document.getElementById('pgnReplayStep').textContent");
+      await sleep(230);
+      assert.equal(await js("document.getElementById('pgnReplayStep').textContent"),step,"hidden preview timer stops");
+      await click('pgnNew');
+      await js("window.__finishReport()");
+      await sleep(100);
+      assert.ok(await js("!document.getElementById('pgnImport').classList.contains('hidden') && document.getElementById('pgnResult').classList.contains('hidden')"),'late refinement must leave the import screen open');
+      await click('pgnBackToReport');
+      assert.ok(await js("document.getElementById('pgnResultTitle').textContent.includes('Quick handoff')"));
+    } finally {
+      await js("FisherReviewPipeline.run=window.__pipeline;if(window.__finishReport)window.__finishReport()");
+    }
+  });
   await test('failed refinement retains initial report and navigation',async()=>{
     await js("FisherPgn.parse=window.__parseBefore;window.__runBefore=FisherReviewPipeline.run;FisherReviewPipeline.run=function(rows,opts){var before=opts.onBase;opts.onBase=function(evals){before(evals);throw Error('forced refine failure');};return window.__runBefore(rows,opts);};window.Files.onPgn('[Event \"partial\"]\\n[White \"Partial\"]\\n\\n1. e4 e5 *','partial.pgn')");
     await until("document.getElementById('pgnErrors').textContent.includes('forced refine failure')");
+    await click('pgnBackToReport');
     assert.ok(await js("!document.getElementById('pgnResult').classList.contains('hidden')"),'initial report survives refinement error');
     assert.ok(await js("document.getElementById('pgnResultTitle').textContent.includes('Partial')"));
+    assert.ok(await js("document.getElementById('pgnReplay').classList.contains('hidden')"));
     await click('pgnPrev');assert.equal(await js("document.querySelector('#pgnMoves .active').getAttribute('data-ply')"),'0');
     await js("FisherReviewPipeline.run=window.__runBefore");
   });
-  await test('failed deepen restores the prior report and other-PGN keeps it visible',async()=>{
+  await test('failed deepen keeps the prior report available without showing both screens',async()=>{
     const before=await js("[document.getElementById('pgnResultTitle').textContent,document.getElementById('pgnMoves').innerHTML]");
     await js("window.__runBefore=FisherReviewPipeline.run;FisherReviewPipeline.run=function(){return Promise.reject(Error('forced deepen failure'));};document.getElementById('pgnDeepen').click()");
     await until("document.getElementById('pgnErrors').textContent.includes('forced deepen failure')");
+    await click('pgnBackToReport');
     assert.ok(await js("!document.getElementById('pgnResult').classList.contains('hidden')"));
     assert.deepStrictEqual(await js("[document.getElementById('pgnResultTitle').textContent,document.getElementById('pgnMoves').innerHTML]"),before);
     await js("FisherReviewPipeline.run=window.__runBefore;document.getElementById('pgnNew').click()");
-    assert.ok(await js("!document.getElementById('pgnImport').classList.contains('hidden')&&!document.getElementById('pgnResult').classList.contains('hidden')"),'another PGN controls retain current report until a valid selection');
+    assert.ok(await js("!document.getElementById('pgnImport').classList.contains('hidden')&&document.getElementById('pgnResult').classList.contains('hidden')"),'another PGN hides the current report until the user returns');
   });
   await test('last report and an unfinished game survive page restart',async()=>{
     await js("window.Files.onPgn('[White \"Saved report\"]\\n\\n1. e4 e5 *','saved.pgn')");
@@ -122,18 +179,36 @@ async function run() {
     await click('openingAnalyze');
     assert.deepStrictEqual(await js("Array.from(document.querySelectorAll('#liveBoard .pc')).map(p=>p.dataset.sq+p.firstChild.getAttribute('src')).sort()"),snapshot);
   });
-  await test('lesson rejects a different legal move and accepts the opening move',async()=>{
-    await js("document.querySelector('[data-tab=learn]').click();document.getElementById('lessonOpening').value='italian';document.getElementById('lessonOpening').onchange();document.getElementById('lessonStart').click()");
+  await test('lesson rolls wrong moves back, hints on the third and keeps the board steady',async()=>{
+    await js("document.querySelector('[data-tab=learn]').click();document.getElementById('lessonOpening').value='italian';document.getElementById('lessonOpening').onchange()");
+    const layout=await js(`(() => {
+      const field=document.querySelector('#lessonSetup label'), label=field.querySelector('span').getBoundingClientRect();
+      const sizes=Array.from(document.querySelectorAll('#tabbar .tab-ico')).map(icon=>icon.getBoundingClientRect().height);
+      return [field.querySelector('select').getBoundingClientRect().top-label.bottom,sizes];
+    })()`);
+    assert(layout[0]>=9);assert.deepStrictEqual(layout[1],[28,28,28,28,28]);
+    await click('lessonStart');
+    assert.ok(await js("document.getElementById('lessonSetup').classList.contains('hidden')"));
     await until("document.getElementById('lessonFeedback').textContent.includes('lesson line')");
+    await js("window.scrollTo(0,document.documentElement.scrollHeight)");
+    const top=await js("document.getElementById('lessonBoard').getBoundingClientRect().top");
     async function move(from,to){
       await js(`(() => {const b=document.getElementById('lessonBoard'),r=b.getBoundingClientRect();for(const s of [${JSON.stringify(from)},${JSON.stringify(to)}]){const e={clientX:r.left+r.width*(s.charCodeAt(0)-97+.5)/8,clientY:r.top+r.height*(8-Number(s[1])+.5)/8,pointerId:1,button:0,bubbles:true,isPrimary:true};b.dispatchEvent(new PointerEvent('pointerdown',e));window.dispatchEvent(new PointerEvent('pointerup',e));}})()`);
     }
-    await move('d2','d4');
-    assert.ok(await js("document.getElementById('lessonFeedback').textContent.includes('different move')"));
-    await click('lessonHint');
-    assert.ok(await js("!!document.querySelector('#lessonBoard .arrow-layer line')"));
+    const at = square => `!!document.querySelector('#lessonBoard .pc[data-sq="${square}"]')`;
+    const arrow = "!!document.querySelector('#lessonBoard .arrow-layer line')";
+    for(let attempt=1;attempt<=3;attempt++){
+      await move('d2','d4');
+      assert.ok(await js(at(27)),'wrong legal move is shown before rollback');
+      await until(at(11));
+      assert.equal(await js(arrow),attempt===3);
+    }
     await move('e2','e4');
-    await until("!!document.querySelector('#lessonBoard .pc[data-sq=\"36\"]')");
+    await until(at(36));
+    assert.equal(await js("document.getElementById('lessonBoard').getBoundingClientRect().top"),top);
+    assert.equal(await js(arrow),false);
+    await click('lessonExit');
+    assert.ok(await js("!document.getElementById('lessonSetup').classList.contains('hidden')"));
   });
   assert.deepStrictEqual(errors,[]);console.log(count+' PGN import and persistence integration checks passed');
 }

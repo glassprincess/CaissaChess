@@ -31,6 +31,16 @@
     if (best.type === "mate") return attempt.type === "mate" && best.value > 0 && attempt.value > 0 && attempt.value <= best.value + 1;
     return (attempt.type === "mate" && attempt.value > 0) || (attempt.type === "cp" && best.value - attempt.value <= 35 && attempt.value >= 100);
   }
+  function attemptGrade(best, actual) {
+    if (!best || !actual || !Number.isFinite(best.value) || !Number.isFinite(actual.value)) return null;
+    const alreadyMated = best.type === "mate" && best.value < 0;
+    if (actual.type === "mate") return actual.value < 0 && !alreadyMated ? "blunder" : "good";
+    const loss = best.type === "mate" ? (alreadyMated ? 0 : Infinity) : best.value - actual.value;
+    if (actual.value >= 0 || loss <= 35) return "good";
+    if (actual.value <= -150 && loss >= 250) return "blunder";
+    if (actual.value <= -75 && loss >= 100) return "mistake";
+    return "inaccuracy";
+  }
   function invert(score) { return score ? {type:score.type,value:-score.value} : null; }
   function scoreOf(result) { return result && result.lines && result.lines[0] ? result.lines[0].eval : null; }
   function formatScore(score) { return !score ? "?" : score.type === "mate" ? "#" + score.value : (score.value >= 0 ? "+" : "") + (score.value / 100).toFixed(2); }
@@ -48,7 +58,6 @@
     const now = deps.now || (global.performance && global.performance.now ? global.performance.now.bind(global.performance) : Date.now);
     const Provider = deps.PuzzleProvider || global.CaissaPuzzleProvider;
     const provider = Provider ? Provider.create({Chess:Chess,Pgn:Pgn,fetch:global.fetch && global.fetch.bind(global),storage:global.localStorage,isOnline:function () { return !global.navigator || global.navigator.onLine !== false; }}) : null;
-    const Review = deps.MoveReview || global.MoveReview || (typeof require === "function" ? require("./review.js") : null);
     let feedback = "", explanation = "", analysisText = "", best = {}, translations = {};
     try { best = JSON.parse(global.localStorage.getItem("caissa.trainer.best.v1") || "{}"); } catch (e) {}
     if (!best || typeof best !== "object" || Array.isArray(best)) best={};
@@ -300,13 +309,16 @@
         const target=scoreOf(base), actual=invert(scoreOf(result));
         const good=canonical || mate || isEquivalent(target,actual) || !!(base && base.bestmove===uci && target && (target.type==="mate" ? target.value>0 : target.value>=100));
         analysisText=base && (result || mate) ? t("Оценка за вашу сторону: ","Evaluation for your side: ") + (mate ? t("Мат","Checkmate") : formatScore(actual)) : t("Движок недоступен. Ход проверен по исходному решению Lichess.","Engine unavailable. Move checked against the original Lichess solution.");
-        const classified = Review && target && scoreOf(result) ? Review.classify({played:uci,bestmove:base.bestmove,before:target,after:scoreOf(result),lines:base.lines}) : null;
-        let key = good ? "best" : classified ? classified.key : "mistake";
-        if (!good && ["best","great","excellent","brilliant","forced"].indexOf(key) >= 0) key = "good";
-        if (key === "missed") key = "blunder";
-        const labels = {best:["Лучший ход","Best move"],good:["Хороший, но не лучший","Good, but not best"],inaccuracy:["Неточность","Inaccuracy"],mistake:["Ошибка","Mistake"],blunder:["Грубая ошибка","Blunder"]};
-        const label = labels[key] || labels.mistake;
-        annotation={move:uci,key:key,file:key+".svg",color:good?"#81b64c":"#e58f2a",label:t(label[0],label[1])};
+        const key = good ? "best" : attemptGrade(target,actual);
+        const labels = {
+          best:["Лучший ход","Best move"],
+          good:["Хороший ход, но не лучший","Good move, but not the best"],
+          inaccuracy:["Неточность","Inaccuracy"],
+          mistake:["Ошибка","Mistake"],
+          blunder:["Грубая ошибка","Blunder"]
+        };
+        const label = key ? labels[key] : ["Это не ход из решения","This move is outside the solution"];
+        annotation=key ? {move:uci,key:key,file:key+".svg",color:good?"#81b64c":"#e58f2a",label:t(label[0],label[1])} : null;
         if (good) {
           preview=null; index++; if (!canonical) alternative=true;
           if (alternative) branchLine=result && result.lines[0] ? result.lines[0].pv : [];
@@ -383,5 +395,5 @@
       visible=false; stopJobs(); clearInterval(ticker); ticker=null; render();
     },refreshAppearance:function () { render(); },refreshLanguage:language};
   }
-  return {create:create,createClock:createClock,createDeck:createDeck,isEquivalent:isEquivalent};
+  return {create:create,createClock:createClock,createDeck:createDeck,isEquivalent:isEquivalent,attemptGrade:attemptGrade};
 });

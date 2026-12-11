@@ -14,7 +14,7 @@
   let pgnImportGen = 0, pgnImportOpen = false;
   const UI = window.CaissaI18n;
   const Sounds = window.CaissaSounds;
-  const VERSION="1.5.4.1";
+  const VERSION="1.5.4.2";
   let updates=null,pendingUpdate=null;
   const Appearance = window.CaissaAppearance;
   let trainer = null;
@@ -901,6 +901,7 @@
   function reviewPlay() {
     if(!play.outcome || !play.moves.length)return;
     if(play.reportError || !play.reportPromise){play.reportStarted=Game.monotonicNow();runPlayReport(play.gen);}
+    pgnImportOpen=false;
     showPlayBatch(play.gen);
     showTab("analysis");setAnalysisMode("pgn");
   }
@@ -910,7 +911,7 @@
   }
   function showPlayBatch(gen) {
     if(gen!==play.gen)return;
-    pgnImportOpen=false;
+    stopReviewPreview();
     if(batch.running && batch.fromPlayGen!==gen)Eng.cancel("batch");
     Eng.cancel("pgn-view");batch.gen++;batch.viewPendingFen="";batch.fromPlayGen=gen;
     batch.rows=play.moves.map(function(row){return Object.assign({},row);});batch.headers=playHeaders();
@@ -1167,9 +1168,7 @@
     Eng.cancel("pgn-view"); batch.viewPendingFen = "";
     batch.running = true; batch.preview=false; batch.started = Game.monotonicNow(); batch.side = "w"; endSoundState.batch = "";
     for (let i = 0; i < rows.length; i++) { resetRowForBatch(rows[i]); classifyRow(rows[i], i, []); }
-    setHidden("pgnImport", true);
-    setHidden("pgnResult", true);
-    setHidden("pgnRun", false);
+    renderPgnScreen();
     $("pgnRunTitle").textContent = (headers.White || UI.t("Белые")) + " — " + (headers.Black || UI.t("Чёрные")) +
       (headers.Result ? " · " + headers.Result : "");
     $("pgnRunSub").textContent = (batch.depth >= 18 ? "Глубоко · до 18" : "Быстро · до 12, сложные до 18") + " · " + rows.length + " полуходов";
@@ -1198,18 +1197,23 @@
   let pgnReplayTimer;
   function stopReviewPreview() {
     clearTimeout(pgnReplayTimer);
+    pgnReplayTimer = null;
     setHidden("pgnReplay",true);
+  }
+  function canPlayReviewPreview(gen) {
+    return gen === batch.gen && batch.running && !batch.preview && !pgnImportOpen &&
+      !document.hidden && App.tab === "analysis" && currentAnalysisMode === "pgn";
   }
   function playReviewPreview(gen) {
     stopReviewPreview();
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (!canPlayReviewPreview(gen) || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const rows = batch.rows;
     let index = 0;
     setHidden("pgnReplay",false);
     $("pgnReplayStep").textContent="0 / " + rows.length;
     const interval = Math.max(70, Math.min(160, 8000 / rows.length));
     function frame() {
-      if (gen !== batch.gen || document.hidden || App.tab !== "analysis" || currentAnalysisMode !== "pgn") {stopReviewPreview();return;}
+      if (!canPlayReviewPreview(gen)) {stopReviewPreview();return;}
       const row = rows[index++];
       previewBoard.render(Chess.fromFen(row.fenAfter), {lastMove:row.uci, interactive:false, duration:interval});
       $("pgnReplayStep").textContent=index + " / " + rows.length;
@@ -1244,7 +1248,7 @@
     }catch(e){return false;}
     batch.rows=saved.rows;batch.headers=saved.headers || {};batch.depth=saved.depth===18?18:14;batch.deepMs=saved.deepMs;batch.engineThreads=saved.threads;batch.engineHash=saved.hash;
     batch.evals=[];batch.gen++;batch.running=true;batch.preview=false;batch.nav=batch.rows.length-1;batch.started=Game.monotonicNow();batch.resumeId=saved.id;
-    setHidden("pgnImport",true);setHidden("pgnRun",false);setHidden("pgnResult",true);stepBatch(0,batch.gen);return true;
+    pgnImportOpen=false;renderPgnScreen();stepBatch(0,batch.gen);return true;
   }
 
   function stepBatch(i, gen) {
@@ -1258,7 +1262,7 @@
         if(gen!==batch.gen || !batch.running)return;
         batch.evals=evals;batch.preview=true;batch.elapsed=Game.monotonicNow()-batch.started;
         batch.rows.forEach(function(row,j){classifyRow(row,j,evals,false);});
-        setHidden("pgnRun",true);setHidden("pgnResult",false);renderBatchResult();
+        renderPgnScreen();renderBatchResult();
       }, onProgress:updateBatchProgress
     }).then(function (evals) {
       if (gen !== batch.gen || !batch.running) return;
@@ -1284,8 +1288,7 @@
     batch.running = false; batch.elapsed = Game.monotonicNow() - batch.started;
     const last = batch.rows[batch.rows.length - 1];
     notifyEnd(Chess.fromFen(last.fenAfter), historyFor(batch.rows, batch.rows[0].fenBefore), "batch", batch.headers.Result);
-    setHidden("pgnRun", true);
-    setHidden("pgnResult", false);
+    renderPgnScreen();
     if(!preview)batch.nav = batch.rows.length - 1;
     renderBatchResult();
     saveReport();
@@ -1300,9 +1303,8 @@
     Eng.cancel("batch");
     batch.rows = [];
     batch.evals = [];
-    setHidden("pgnRun", true);
-    setHidden("pgnImport", false);
-    setHidden("pgnResult", true);
+    pgnImportOpen=true;
+    renderPgnScreen();
     $("pgnProgressBar").style.width = "0%";
     $("pgnProgressText").textContent = "ход 0 из 0";
     toast("Разбор отменён");
@@ -1395,18 +1397,25 @@
   }
 
   function renderPgnScreen() {
-    if (pgnImportOpen) {
-      setHidden("pgnImport",false);setHidden("pgnRun",true);
-      setHidden("pgnResult",!batch.rows.length || (batch.running && !batch.preview));
-      return;
-    }
-    if (batch.running && !batch.preview) {
-      setHidden("pgnImport", true); setHidden("pgnRun", false); setHidden("pgnResult", true);
-    } else if (batch.rows.length) {
-      setHidden("pgnImport", true); setHidden("pgnRun", true); setHidden("pgnResult", false);
-    } else {
-      setHidden("pgnImport", false); setHidden("pgnRun", true); setHidden("pgnResult", true);
-    }
+    const waitingForReport = batch.running && !batch.preview;
+    const showRun = waitingForReport && !pgnImportOpen;
+    const hasReport = batch.rows.length > 0 && !waitingForReport;
+    const showResult = hasReport && !pgnImportOpen;
+    if (!showRun) stopReviewPreview();
+    setHidden("pgnImport", !pgnImportOpen && (showRun || showResult));
+    setHidden("pgnRun", !showRun);
+    setHidden("pgnResult", !showResult);
+    setHidden("pgnBackToReport", !(pgnImportOpen && (hasReport || waitingForReport)));
+  }
+
+  function backToPgnReport() {
+    if (!pgnImportOpen || !batch.rows.length) return false;
+    pgnImportGen++;
+    pgnImporter.cancel();
+    pgnImportOpen=false;
+    renderPgnScreen();
+    if (!batch.running || batch.preview) renderBatchResult();
+    return true;
   }
 
   function pgnImportError(message) {
@@ -1725,6 +1734,8 @@
   window.FisherBack = function () {
     if (!$("modalRoot").classList.contains("hidden")) { if (!$("updateLater")) closeModal(); return true; }
     if (App.tab === "openings" && openings.view === "detail") { closeOpening(); return true; }
+    if (App.tab === "learn" && lessons.exit()) return true;
+    if (App.tab === "analysis" && currentAnalysisMode === "pgn" && backToPgnReport()) return true;
     if (App.tab !== "play") { showTab("play"); return true; }
     return false;
   };
@@ -1739,7 +1750,7 @@
           const next = e.key === "ArrowRight";
           if (App.tab === "play" && play.active) {setPlayView((viewingPlay() ? play.nav : play.moves.length - 1) + (next ? 1 : -1)); e.preventDefault();}
           else if (App.tab === "analysis" && currentAnalysisMode === "live") { next ? redoLive() : undoLive(); e.preventDefault(); }
-          else if (App.tab === "analysis" && currentAnalysisMode === "pgn" && batch.rows.length) {
+          else if (App.tab === "analysis" && currentAnalysisMode === "pgn" && batch.rows.length && !pgnImportOpen) {
             batch.nav += next ? 1 : -1; renderPgnBoard(); e.preventDefault();
           } else if (App.tab === "openings" && openings.view === "detail") {
             setOpeningStep(openings.step + (next ? 1 : -1)); e.preventDefault();
@@ -1857,6 +1868,7 @@
     });
     $("pgnParse").addEventListener("click", function () { handlePgnText($("pgnText").value, "вставка"); });
     $("pgnCancel").addEventListener("click", cancelBatch);
+    $("pgnBackToReport").addEventListener("click", backToPgnReport);
     $("pgnNew").addEventListener("click", function () {
       pgnImportGen++;pgnImporter.cancel();pgnImportOpen=true;renderPgnScreen();
       setHidden("pgnErrors", true);
@@ -1951,7 +1963,7 @@
     initLive();
     loadData();
     setInterval(tickClock,200);
-    document.addEventListener("visibilitychange",function(){tickClock();if(document.hidden){saveGameNow();if(batch.rows.length && batch.preview)saveReport();}tryShowUpdate();});
+    document.addEventListener("visibilitychange",function(){tickClock();if(document.hidden){stopReviewPreview();saveGameNow();if(batch.rows.length && batch.preview)saveReport();}tryShowUpdate();});
     window.addEventListener("online",function(){if(App.tab==="openings" && openings.view==="detail")requestExplorer();});
     setTimeout(function(){const launch=$("launch");if(launch)launch.remove();},1100);
     Eng.init().then(function (ok) {

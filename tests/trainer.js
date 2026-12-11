@@ -29,6 +29,17 @@ assert(Trainer.isEquivalent({type:"mate",value:3},{type:"mate",value:2}));
 assert(!Trainer.isEquivalent({type:"mate",value:3},{type:"cp",value:900}));
 assert(!Trainer.isEquivalent({type:"cp",value:300},{type:"mate",value:-2}));
 assert(Trainer.isEquivalent({type:"cp",value:300},{type:"mate",value:2}));
+const cp = value => ({type:"cp",value});
+const mateScore = value => ({type:"mate",value});
+assert.equal(Trainer.attemptGrade(cp(400),cp(25)),"good","a playable +0.25 is not a blunder");
+assert.equal(Trainer.attemptGrade(mateScore(3),cp(25)),"good","missing mate does not turn +0.25 into a blunder");
+assert.equal(Trainer.attemptGrade(cp(10),cp(-55)),"inaccuracy");
+assert.equal(Trainer.attemptGrade(cp(100),cp(-100)),"mistake");
+assert.equal(Trainer.attemptGrade(cp(100),cp(-220)),"blunder");
+assert.equal(Trainer.attemptGrade(cp(-380),cp(-400)),"good","a small change in an already lost position is not a blunder");
+assert.equal(Trainer.attemptGrade(cp(25),mateScore(-3)),"blunder");
+assert.equal(Trainer.attemptGrade(mateScore(-3),mateScore(-2)),"good","an existing forced mate is not newly conceded");
+assert.equal(Trainer.attemptGrade(cp(400),null),null);
 console.log("trainer: " + data.puzzles.length + " legal Lichess puzzle lines, unique deck, active thinking clock, score equivalence passed");
 
 async function controllerChecks() {
@@ -65,7 +76,12 @@ async function controllerChecks() {
   elements.start.onclick(); assert(elements.settings.hidden); assert(!elements.summary.hidden); assert(!elements.content.hidden); await delay(0); assert.equal(boardOptions.interactive,false); await delay(480); assert(boardOptions.interactive);
   const initial=Chess.toFen(boardState), entry=solutions[initial];
   const wrong=Chess.legalMoves(boardState).find(m=>Chess.uci(m)!==entry.bestmove && Pgn.gameStatus(Chess.apply(boardState,m))!=="mate");
-  onMove(wrong.from,wrong.to); await delay(10); assert.equal(elements.retry.hidden,true); assert(boardOptions.interactive);
+  override=options=>Promise.resolve(options.fen===initial ? entry : {lines:[{eval:{type:"cp",value:-25},pv:[]}]});
+  onMove(wrong.from,wrong.to); await delay(10);
+  override=null;
+  assert.match(elements.feedback.textContent,/Good move, but not the best/);
+  assert.match(elements.analysis.textContent,/\+0\.25/);
+   assert.equal(elements.retry.hidden,true); assert(boardOptions.interactive);
   assert.equal(Chess.toFen(boardState),initial,"wrong attempt returns directly to actual position");
   assert(!/Best move:|Line:/.test(elements.analysis.textContent+elements.explanation.textContent),"wrong attempts cannot leak a solution");
   elements.back.onclick(); assert(!boardOptions.interactive); assert.notEqual(Chess.toFen(boardState),initial,"setup move appears in history");

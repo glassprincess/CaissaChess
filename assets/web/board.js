@@ -79,7 +79,7 @@
       return motions;
     }
 
-    function prepareMotion(next) {
+    function prepareMotion(next, reversePromotion) {
       if (!state) return [];
       const changed = [], sources = [], targets = [];
       for (let sq = 0; sq < 64; sq++) if (state.board[sq] !== next.board[sq]) changed.push(sq);
@@ -95,7 +95,9 @@
       });
       const motions = [];
       targets.forEach(function (target) {
-        let source = sources.filter(function (candidate) { return !candidate.used && candidate.piece === target.piece; })[0];
+        let source = reversePromotion && target.sq === reversePromotion.to &&
+          sources.find(function(candidate){return !candidate.used && candidate.sq === reversePromotion.from;});
+        if (!source) source = sources.filter(function (candidate) { return !candidate.used && candidate.piece === target.piece; })[0];
         if (!source) source = sources.filter(function (candidate) {
           return !candidate.used && candidate.piece.toLowerCase() === "p" &&
             (candidate.piece === "P") === (target.piece === target.piece.toUpperCase()) &&
@@ -414,7 +416,7 @@
           (inputState || state).board[dragFrom] === heldPiece &&
           (heldPiece === heldPiece.toUpperCase() ? "w" : "b") === (nextInputState || st).turn;
         const motions = previewKey(nextPremove) !== previewKey(premove) ? previewMotions(st, nextPremove) : [];
-        const actualMotions = positionFen !== fen ? prepareMotion(st) : [];
+        const actualMotions = positionFen !== fen ? prepareMotion(st, o.reversePromotion) : [];
         actualMotions.forEach(function (motion) {
           if (!motions.some(function (saved) { return saved.node === motion.node; })) motions.push(motion);
         });

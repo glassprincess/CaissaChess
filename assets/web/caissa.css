@@ -1,8 +1,8 @@
 .brand{display:flex;align-items:center;gap:4px}.brand img,#launch img{display:none}
 .brand::before,#launch::before{content:"";display:block;background:var(--accent);-webkit-mask:url("caissa-queen.svg") center/contain no-repeat;mask:url("caissa-queen.svg") center/contain no-repeat}
 .brand::before{width:28px;height:32px;margin-right:-2px;transform:translateY(-1px)}
-#launch{position:fixed;inset:0;background:#262421;z-index:1000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;pointer-events:none;animation:launch-out .2s ease .85s forwards}
-#launch::before{width:120px;height:140px;animation:knight-arrive .65s ease both}#launch strong{font-size:30px;letter-spacing:1px}
+#launch{position:fixed;inset:0;background:#262421;z-index:1000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;pointer-events:none;animation:launch-out .2s ease .85s forwards}
+#launch::before{width:120px;height:120px;animation:knight-arrive .65s ease both}#launch strong{font-size:30px;letter-spacing:1px}
 @keyframes launch-out{to{opacity:0;visibility:hidden}}@keyframes knight-arrive{from{opacity:0;transform:translateY(14px) scale(.9)}to{opacity:1;transform:none}}
 #levelSeg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}#levelSeg button{border-radius:5px;min-width:0}
 .small-note{font-size:12px;line-height:1.45;margin:8px 0 0}.player .clock{margin-left:auto;font-variant-numeric:tabular-nums;background:#34322e;padding:5px 9px;border-radius:5px;min-width:68px;text-align:center;font-weight:700}.player .clock.ticking{background:#81b64c;color:#17220d}.player .clock.low{color:#ff9797;background:#472e2d}
