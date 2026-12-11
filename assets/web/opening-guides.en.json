@@ -4717,10 +4717,12 @@
       "mainline": "1. e4 e5 2. Nf3 Nc6 3. Bc4 Nf6 4. Ng5 Bc5",
       "idea": "Instead of defending f7, Black play ...Bc5 and prepare a bishop sacrifice on f2 with check.",
       "white": [
-        "White should compare Bxf7+ and Nxf7, taking ...Bxf2+ into account."
+        "White should compare Bxf7+ and Nxf7, taking ...Bxf2+ into account.",
+        "After 5.Nxf7 Bxf2+, Stockfish moved the king to f1. Taking the rook on h8 leaves Black with checks on the h4–e1 diagonal."
       ],
       "black": [
-        "Black need forcing play: losing a queen or rook without checks is dangerous."
+        "Black need forcing play: losing a queen or rook without checks is dangerous.",
+        "In the reference game, the queen alternates Qh4+ and Qf4+ after the lines open. The same position occurred five times and the game ended in a draw."
       ],
       "mistakes": [
         "Capturing the bishop with Kxf2 allows further checks; declining the sacrifice must also be calculated."
@@ -4849,6 +4851,60 @@
           ],
           "tags": [],
           "source": "Caissa teaching continuation"
+        },
+        {
+          "name": "Full Stockfish game: perpetual check",
+          "line": "[Event \"Caissa Traxler reference\"]\n[Site \"Fisher\"]\n[Date \"????.??.??\"]\n[Round \"-\"]\n[White \"Stockfish\"]\n[Black \"Stockfish\"]\n[Result \"1/2-1/2\"]\n\n1. e4 e5 2. Nf3 Nc6 3. Bc4 Nf6 4. Ng5 Bc5 5. Nxf7 Bxf2+ 6. Kf1 Qe7 7. Nxh8 d5 8. exd5 Nd4 9. d6 Qxd6 10. Nf7 Qe7 11. c3 Bg4 12. Qa4+ Nd7 13. Kxf2 Qh4+ 14. Kf1 Bh5 15. cxd4 Qf4+ 16. Ke1 Qh4+ 17. Kf1 Qf4+ 18. Ke1 Qh4+ 19. Kf1 Qf4+ 20. Ke1 Qh4+ 21. Kf1 Qf4+ 22. Ke1 Qh4+ 23. Kf1 1/2-1/2",
+          "tags": [
+            "counter"
+          ],
+          "notes": [
+            "White moves the pawn from e2 to e4. The move occupies the central square e4. From e4, it controls d5. It opens a diagonal for the bishop on f1.",
+            "Black moves the pawn from e7 to e5. The move occupies the central square e5. From e5, it controls d4. It opens a diagonal for the bishop on f8.",
+            "White moves the knight from g1 to f3. This develops a piece from its starting rank. From f3, it controls d4, e5. It attacks enemy pieces or pawns on e5; whether a capture is possible depends on the reply and any pins.",
+            "Black moves the knight from b8 to c6. This develops a piece from its starting rank. From c6, it controls d4, e5.",
+            "White moves the bishop from f1 to c4. This develops a piece from its starting rank. From c4, it controls d5. It attacks enemy pieces or pawns on f7; whether a capture is possible depends on the reply and any pins.",
+            "Black moves the knight from g8 to f6. This develops a piece from its starting rank. From f6, it controls e4, d5. It attacks enemy pieces or pawns on e4; whether a capture is possible depends on the reply and any pins.",
+            "White moves the knight from f3 to g5. From g5, it controls e4. It attacks enemy pieces or pawns on f7, h7; whether a capture is possible depends on the reply and any pins.",
+            "4...Bc5 allows the attack on f7. Black is counting on the check on f2.",
+            "White moves the knight from g5 to f7 and captures the pawn. From f7, it controls e5. It attacks enemy pieces or pawns on e5, d8, h8; whether a capture is possible depends on the reply and any pins.",
+            "5...Bxf2+ forces White to address king safety first. The rook on h8 has to wait.",
+            "White moves the king from e1 to f1. From its new square, it controls e1, g1, e2, f2 and other squares. It attacks enemy pieces or pawns on f2; whether a capture is possible depends on the reply and any pins.",
+            "Black moves the queen from d8 to e7. From e7, it controls e5. It attacks enemy pieces or pawns on f7; whether a capture is possible depends on the reply and any pins.",
+            "7.Nxh8 wins a rook, but the knight is far from its king. Black opens the centre with ...d5.",
+            "Black moves the pawn from d7 to d5. The move occupies the central square d5. From d5, it controls e4. It attacks enemy pieces or pawns on c4, e4; whether a capture is possible depends on the reply and any pins. It opens a diagonal for the bishop on c8.",
+            "White moves the pawn from e4 to d5 and captures the pawn. The move occupies the central square d5. From its new square, it controls c6, e6. It attacks enemy pieces or pawns on c6; whether a capture is possible depends on the reply and any pins.",
+            "Black moves the knight from c6 to d4. The move occupies the central square d4. From its new square, it controls c2, e2, b3, f3 and other squares. It attacks enemy pieces or pawns on c2; whether a capture is possible depends on the reply and any pins.",
+            "White moves the pawn from d5 to d6. From its new square, it controls c7, e7. It attacks enemy pieces or pawns on c7, e7; whether a capture is possible depends on the reply and any pins.",
+            "Black moves the queen from e7 to d6 and captures the pawn. From d6, it controls d4, d5, e5.",
+            "White moves the knight from h8 to f7. From f7, it controls e5. It attacks enemy pieces or pawns on e5, d6; whether a capture is possible depends on the reply and any pins.",
+            "Black moves the queen from d6 to e7. From e7, it controls e5. It attacks enemy pieces or pawns on f7; whether a capture is possible depends on the reply and any pins.",
+            "White moves the pawn from c2 to c3. From c3, it controls d4. It attacks enemy pieces or pawns on d4; whether a capture is possible depends on the reply and any pins.",
+            "Black moves the bishop from c8 to g4. This develops a piece from its starting rank. From its new square, it controls d1, e2, f3, h3 and other squares. It attacks enemy pieces or pawns on d1; whether a capture is possible depends on the reply and any pins.",
+            "White moves the queen from d1 to a4. From its new square, it controls d1, a2, c2, a3 and other squares. It attacks enemy pieces or pawns on a7; whether a capture is possible depends on the reply and any pins. Check: the opponent must make the king safe.",
+            "Black moves the knight from f6 to d7. From d7, it controls e5.",
+            "White moves the king from f1 to f2 and captures the bishop. From its new square, it controls e1, f1, g1, e2 and other squares.",
+            "Black moves the queen from e7 to h4. From its new square, it controls f2, h2, g3, h3 and other squares. It attacks enemy pieces or pawns on h2; whether a capture is possible depends on the reply and any pins. Check: the opponent must make the king safe.",
+            "White moves the king from f2 to f1. From its new square, it controls e1, g1, e2, f2 and other squares.",
+            "Black moves the bishop from g4 to h5. From its new square, it controls d1, e2, f3, g4 and other squares. It attacks enemy pieces or pawns on f7; whether a capture is possible depends on the reply and any pins.",
+            "White moves the pawn from c3 to d4 and captures the knight. The move occupies the central square d4. From d4, it controls e5. It attacks enemy pieces or pawns on e5; whether a capture is possible depends on the reply and any pins.",
+            "15...Qf4+ begins the series of checks on f1 and e1. White has no time to use the extra material.",
+            "White moves the king from f1 to e1. From its new square, it controls d1, f1, d2, e2 and other squares.",
+            "Black moves the queen from f4 to h4. From h4, it controls d4, e4. It attacks enemy pieces or pawns on h2, d4; whether a capture is possible depends on the reply and any pins. Check: the opponent must make the king safe.",
+            "White moves the king from e1 to f1. From its new square, it controls e1, g1, e2, f2 and other squares.",
+            "Black moves the queen from h4 to f4. From f4, it controls d4, e4, e5. It attacks enemy pieces or pawns on d2, h2, d4, f7; whether a capture is possible depends on the reply and any pins. Check: the opponent must make the king safe.",
+            "White moves the king from f1 to e1. From its new square, it controls d1, f1, d2, e2 and other squares.",
+            "Black moves the queen from f4 to h4. From h4, it controls d4, e4. It attacks enemy pieces or pawns on h2, d4; whether a capture is possible depends on the reply and any pins. Check: the opponent must make the king safe.",
+            "White moves the king from e1 to f1. From its new square, it controls e1, g1, e2, f2 and other squares.",
+            "Black moves the queen from h4 to f4. From f4, it controls d4, e4, e5. It attacks enemy pieces or pawns on d2, h2, d4, f7; whether a capture is possible depends on the reply and any pins. Check: the opponent must make the king safe.",
+            "White moves the king from f1 to e1. From its new square, it controls d1, f1, d2, e2 and other squares.",
+            "Black moves the queen from f4 to h4. From h4, it controls d4, e4. It attacks enemy pieces or pawns on h2, d4; whether a capture is possible depends on the reply and any pins. Check: the opponent must make the king safe.",
+            "White moves the king from e1 to f1. From its new square, it controls e1, g1, e2, f2 and other squares.",
+            "Black moves the queen from h4 to f4. From f4, it controls d4, e4, e5. It attacks enemy pieces or pawns on d2, h2, d4, f7; whether a capture is possible depends on the reply and any pins. Check: the opponent must make the king safe.",
+            "White moves the king from f1 to e1. From its new square, it controls d1, f1, d2, e2 and other squares.",
+            "Black moves the queen from f4 to h4. From h4, it controls d4, e4. It attacks enemy pieces or pawns on h2, d4; whether a capture is possible depends on the reply and any pins. Check: the opponent must make the king safe.",
+            "After 23.Kf1 the position has occurred five times. The game ends in a draw."
+          ]
         }
       ],
       "notes": [

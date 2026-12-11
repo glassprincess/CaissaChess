@@ -442,3 +442,10 @@ input[type="search"] { margin-bottom: 10px; }
 
 .review-note { font-size: 12px; line-height: 1.45; }
 @media (min-aspect-ratio: 1/1) and (min-width: 620px) { #playGame > #playReturn { grid-column: 2; } }
+
+.review-preview { text-align: center; }
+@media (min-width: 760px) and (orientation: landscape) { .review-preview { grid-column: 1 / -1; } }
+.review-preview-board { width: min(100%, 220px); margin: 12px auto 0; }
+@media (prefers-reduced-motion: reduce) { .review-preview-board { display: none; } }
+.lesson-card { display: grid; gap: 10px; }
+#lessonBoard { margin: 12px auto; }

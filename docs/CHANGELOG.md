@@ -1,5 +1,12 @@
 # Changes
 
+## 1.5.4
+
+- Added interactive opening lessons for either color and a full Traxler reference game. Opening analysis now starts at the displayed position.
+- Expanded the offline puzzle set to 1,028 and added persistent unique solved counts.
+- Added a board preview during PGN calculation and held exceptional grades until refinement. Tightened great moves and independent verification of sacrifices.
+- Separated Android checkmate pulses and removed redundant engine progress and opening grading work.
+
 ## 1.5.3
 
 - Collected a week of usage reports. Fixed large material blunders being softened in lost positions, tightened great-move conditions, refined sound-sacrifice detection and separated missed chances from newly losing moves.

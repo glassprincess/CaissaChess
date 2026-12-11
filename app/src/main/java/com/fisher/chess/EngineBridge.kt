@@ -138,12 +138,13 @@ class EngineBridge(
     fun vibrate(event: String) {
         val pattern = when (event) {
             "check" -> longArrayOf(0, 90)
-            "mate" -> longArrayOf(0, 90, 110, 90)
+            "mate" -> longArrayOf(0, 72, 155, 72)
             else -> return
         }
         main.post {
             val vibrator = webView.context.getSystemService(Context.VIBRATOR_SERVICE) as? Vibrator
             if (vibrator?.hasVibrator() == true) {
+                if (event == "mate") vibrator.cancel()
                 if (Build.VERSION.SDK_INT >= 26) {
                     vibrator.vibrate(VibrationEffect.createWaveform(pattern, -1))
                 } else {

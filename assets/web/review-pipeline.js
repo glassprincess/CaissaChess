@@ -12,13 +12,15 @@
   function runBatch(rows, options) {
     const deep=(options.depth || 14)>=18, cancelled=options.isCancelled || function(){return false;};
     const evals=new Array(rows.length+1), needed=new Set(), plan=[], queries=[];
-    let baseCount=0, baseReady=false;
+    let baseCount=0, receivedBase=0, baseReady=false;
+    const history=rows.length?[rows[0].fenBefore].concat(rows.map(function(row){return row.fenAfter;})):[];
+    const terminals=new Map();
     rows.forEach(function(row,i){if(!row.book && row.legalCount!==1){needed.add(i);needed.add(i+1);}});
     if(rows.length)needed.add(rows.length);
     function add(i,multipv,depth,movetime,stage){
       const fen=i===rows.length?rows[i-1].fenAfter:rows[i].fenBefore;
-      const history=[rows[0].fenBefore].concat(rows.slice(0,i).map(function(row){return row.fenAfter;}));
-      const terminal=Classification.terminal(fen,history);
+      if(!terminals.has(i))terminals.set(i,Classification.terminal(fen,history.slice(0,i+1)));
+      const terminal=terminals.get(i);
       if(terminal){evals[i]=terminal;if(options.onPosition)options.onPosition(i,terminal);return;}
       plan.push({position:i,stage:stage});queries.push({fen:fen,multipv:multipv,depth:depth,movetime:movetime});
     }
@@ -47,7 +49,8 @@
       if(!result.lines || !result.lines[0] || !result.lines[0].eval)throw new Error("Движок не вернул оценку позиции");
       received.add(index);evals[plan[index].position]=result;
       if(options.onPosition)options.onPosition(plan[index].position,result);
-      if(!baseReady && Array.from({length:baseCount},function(_,i){return i;}).every(function(i){return received.has(i);})){baseReady=true;if(options.onBase)options.onBase(evals.slice());}
+      if(index<baseCount)receivedBase++;
+      if(!baseReady && receivedBase===baseCount){baseReady=true;if(options.onBase)options.onBase(evals.slice());}
       if(options.onProgress)options.onProgress(received.size,plan.length,plan[index].stage);
     }
     if(cancelled())return Promise.resolve(null);

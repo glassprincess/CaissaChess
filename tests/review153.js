@@ -75,6 +75,12 @@ test("ordinary winning sacrifices and unsound offers are not overflagged", funct
   assert.notStrictEqual(grade({played:"b1b2",before:cp(650),after:cp(-650),sacrifice:2}),"brilliant");
   assert.notStrictEqual(grade({before:cp(0),after:cp(40),sacrifice:3}),"brilliant");
 });
+test("a contradictory follow-up score vetoes a brilliant badge", function () {
+  assert.notStrictEqual(grade({played:"b1b2",before:cp(0),after:cp(350),sacrifice:3,
+    lines:[line("b1b2",0),line("a1a2",-300)]}),"brilliant");
+  assert.notStrictEqual(grade({played:"b1b2",before:cp(0),after:cp(0),sacrifice:3,
+    allowSpecial:false}),"brilliant");
+});
 test("stale alternatives cannot turn an unavoidable trapped piece into a brilliant sacrifice", function () {
   const trapped = row("4k3/8/8/8/8/8/Pp5B/RN2K3 w - - 0 1","h2g3");
   assert.strictEqual(Classification.effectiveSacrifice(trapped,[line(trapped.uci,0,18),line("b1c3",-300,12)]),0);

@@ -6,6 +6,7 @@
   "use strict";
   const KEY = "caissa.trainer.puzzles.v1";
   const RECENT_KEY = "caissa.trainer.recent.v1";
+  const SOLVED_KEY = "caissa.trainer.solved.v1";
   function matches(p, range) { return range === "easy" ? p.rating < 1400 : range === "medium" ? p.rating >= 1400 && p.rating < 1900 : range === "hard" ? p.rating >= 1900 : true; }
   function valid(p, Chess) {
     try {
@@ -32,12 +33,25 @@
     const Chess = options.Chess, Pgn = options.Pgn, now = options.now || Date.now;
     let cache = [], blockedUntil = 0, pending = null, ready = null, recent = {}, generation = 0;
     const random = options.random || Math.random;
+    const solved = new Set();
+    try {
+      const ids = JSON.parse(options.storage.getItem(SOLVED_KEY) || "[]");
+      if (Array.isArray(ids)) ids.forEach(function(id){if (/^[a-zA-Z0-9]{5}$/.test(id)) solved.add(id);});
+    } catch (e) {}
+    function markSolved(id) {
+      if (!/^[a-zA-Z0-9]{5}$/.test(id) || solved.has(id)) return;
+      solved.add(id);
+      try { options.storage.setItem(SOLVED_KEY,JSON.stringify(Array.from(solved))); } catch (e) {}
+    }
+    function stats(offline) {
+      return {total:solved.size, offline:(offline || []).filter(function(p){return solved.has(p.id);}).length};
+    }
     try { const saved=JSON.parse(options.storage.getItem(KEY) || "[]"); if (Array.isArray(saved)) cache=saved.slice(0,100).filter(function (p) { return valid(p,Chess); }); } catch (e) {}
     try { const saved=JSON.parse(options.storage.getItem(RECENT_KEY) || "{}"); if (saved && typeof saved === "object" && !Array.isArray(saved)) recent=saved; } catch (e) {}
     function seen(range) { if (!Array.isArray(recent[range])) recent[range]=[]; return recent[range]; }
     function selected(item, range) {
       if (!item) return null;
-      const used=seen(range); used.push(item.id); recent[range]=used.slice(-1000);
+      const used=seen(range); used.push(item.id); recent[range]=used.slice(-4096);
       try { options.storage.setItem(RECENT_KEY,JSON.stringify(recent)); } catch (e) {}
       return item;
     }
@@ -47,10 +61,13 @@
         if (p.id === exclude || !matches(p,range) || ids[p.id]) return false;
         ids[p.id]=true; return true;
       });
-      let available=pool.filter(function (p) { return used.indexOf(p.id)<0; });
-      if (!available.length && pool.length) {
+      const fresh = pool.filter(function(p){return !solved.has(p.id);});
+      const candidates = fresh.length ? fresh : pool;
+      const usedIds = new Set(used);
+      let available=candidates.filter(function(p){return !usedIds.has(p.id);});
+      if (!available.length && candidates.length) {
         const previous=used[used.length-1]; recent[range]=[];
-        available=pool.filter(function (p) { return pool.length===1 || p.id!==previous; });
+        available=candidates.filter(function (p) { return candidates.length===1 || p.id!==previous; });
       }
       return selected(available[Math.floor(random()*available.length)] || null,range);
     }
@@ -84,7 +101,7 @@
       });
       job = {range:range,cancel:function () { clearTimeout(timeout); if (abort) abort.abort(); cancelRequest(null); }};
       job.promise=Promise.race([request,expired,cancelled]).then(function (item) {
-        if (pending !== job) return null;
+        if (pending !== job || !item || solved.has(item.id)) return null;
         remember(item); ready={range:range,item:item}; return item;
       }).catch(function () {
         if (pending === job) blockedUntil=Math.max(blockedUntil,now()+30000);
@@ -93,11 +110,11 @@
       pending=job;
       return job.promise;
     }
-    return {prefetch:prefetch,cancel:function () { generation++; },next:function (range, offline) {
+    return {markSolved:markSolved,stats:stats,prefetch:prefetch,cancel:function () { generation++; },next:function (range, offline) {
       const gen=generation;
       function choose(item) {
         if (gen !== generation) return null;
-        if (item && matches(item,range) && seen(range).indexOf(item.id)<0) {
+        if (item && !solved.has(item.id) && matches(item,range) && seen(range).indexOf(item.id)<0) {
           if (ready && ready.item === item) ready=null;
           return selected(item,range);
         }

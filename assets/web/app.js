@@ -14,7 +14,7 @@
   let pgnImportGen = 0, pgnImportOpen = false;
   const UI = window.CaissaI18n;
   const Sounds = window.CaissaSounds;
-  const VERSION="1.5.3";
+  const VERSION="1.5.4";
   let updates=null,pendingUpdate=null;
   const Appearance = window.CaissaAppearance;
   let trainer = null;
@@ -80,6 +80,7 @@
     filter: "all", explorerFen: "", explorerGen: 0, explorerController: null, custom: null
   };
 
+  let previewBoard, lessons;
   let playBoard = null, liveBoard = null, pgnBoard = null, openingBoard = null;
   let toastTimer = null;
   let toastNode = null;
@@ -144,7 +145,7 @@
     if(!App.settings.vibration)return;
     try {
       if (window.AndroidEngine && window.AndroidEngine.vibrate) window.AndroidEngine.vibrate(kind);
-      else if (navigator.vibrate) navigator.vibrate(kind === "mate" ? [90,110,90] : 90);
+      else if (navigator.vibrate) navigator.vibrate(kind === "mate" ? [72,155,72] : 90);
     } catch (e) {}
   }
   function notifyCheck(state, history) {
@@ -482,12 +483,15 @@
   // ---------- tabs ----------
 
   function showTab(name) {
-    if(name!=="analysis"){pgnImportGen++;pgnImporter.cancel();}
+    if(name==="openings" && App.tab==="openings" && openings.view==="detail")closeOpening();
+    if(App.tab==="learn" && name!=="learn")lessons.pause();
+    if(name!=="analysis"){stopReviewPreview();pgnImportGen++;pgnImporter.cancel();}
     if(App.tab==="training" && name!=="training" && trainer)trainer.hide();
     if(App.tab==="openings" && name!=="openings"){cancelExplorer();openings.gen++;Eng.cancel("openings");openings.pendingFen=null;}
     App.tab = name;
-    const screens = ["play", "analysis", "openings", "training"];
+    const screens = ["play", "analysis", "openings", "training", "learn"];
     for (let i = 0; i < screens.length; i++) setHidden("screen-" + screens[i], screens[i] !== name);
+    if(name==="learn")lessons.show();
     const btns = $("tabbar").querySelectorAll("button");
     for (let i = 0; i < btns.length; i++) btns[i].classList.toggle("active", btns[i].getAttribute("data-tab") === name);
     if(name==="training" && trainer){Eng.cancel("live");live.gen++;live.analyzing=false;Eng.cancel("openings");Eng.cancel("pgn-view");trainer.show();}
@@ -499,7 +503,7 @@
 
   let currentAnalysisMode = "live";
   function setAnalysisMode(mode) {
-    if(mode!=="pgn"){pgnImportGen++;pgnImporter.cancel();}
+    if(mode!=="pgn"){stopReviewPreview();pgnImportGen++;pgnImporter.cancel();}
     currentAnalysisMode = mode;
     setHidden("livePane", mode !== "live");
     setHidden("pgnPane", mode !== "pgn");
@@ -969,7 +973,7 @@
     startLiveAnalysis();
   }
 
-  function classifyRow(row, i, evals) { return window.FisherMoveClassification.classifyRow(row, i, evals); }
+  function classifyRow(row, i, evals, allowSpecial) { return window.FisherMoveClassification.classifyRow(row, i, evals, allowSpecial); }
 
   function classifyLiveRows() {
     for (let i = 0; i < live.moves.length; i++) classifyRow(live.moves[i], i, live.evals);
@@ -990,7 +994,7 @@
     }
     if (idx < 0) { live.analyzing = false; return; }
     live.analyzing = true;
-    search({ fen: live.fens[idx], multipv: 3, depth: 12, movetime: 500 }, "live").then(function (res) {
+    search({ fen: live.fens[idx], multipv: 3, depth: 16, movetime: 500 }, "live").then(function (res) {
       if (gen !== live.gen) return;
       if (!res) { live.analyzing = false; return; }
       live.evals[idx] = res;
@@ -1076,10 +1080,10 @@
     }
   }
 
-  function loadLineToLive(lineText) {
+  function loadLineToLive(lineText, step) {
     const parsed = Pgn.parse(lineText);
     if (!parsed.games.length || !parsed.games[0].ok) { toast("Не удалось разобрать линию"); return; }
-    const rows = rowsFromParsed(parsed.games[0]);
+    const rows = rowsFromParsed(parsed.games[0]).slice(0,step === undefined ? parsed.games[0].moves.length : step);
     live.future = [];live.nav=null; live.evalByFen = Object.create(null);
     live.gen++;
     Eng.cancel("live");
@@ -1139,6 +1143,7 @@
     setDepthButtons(batch.depth);
     updateBatchProgress(0, rows.length);
     setHidden("pgnErrors", true);
+    playReviewPreview(gen);
     stepBatch(0, gen);
   }
 
@@ -1157,12 +1162,31 @@
     $("pgnProgressBar").style.width = Math.max(0, Math.min(100, pct)) + "%";
   }
 
-  function batchSearch(opts) { return search(opts, "batch"); }
-  let batchRenderTimer=null;
-  function scheduleBatchRender(){
-    if(batchRenderTimer!==null)return;
-    batchRenderTimer=setTimeout(function(){batchRenderTimer=null;if(batch.rows.length && App.tab==="analysis" && !document.hidden)renderBatchResult();},100);
+  let pgnReplayTimer;
+  function stopReviewPreview() {
+    clearTimeout(pgnReplayTimer);
+    setHidden("pgnReplay",true);
   }
+  function playReviewPreview(gen) {
+    stopReviewPreview();
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const rows = batch.rows;
+    let index = 0;
+    setHidden("pgnReplay",false);
+    $("pgnReplayStep").textContent="0 / " + rows.length;
+    const interval = Math.max(70, Math.min(160, 8000 / rows.length));
+    function frame() {
+      if (gen !== batch.gen || document.hidden || App.tab !== "analysis" || currentAnalysisMode !== "pgn") {stopReviewPreview();return;}
+      const row = rows[index++];
+      previewBoard.render(Chess.fromFen(row.fenAfter), {lastMove:row.uci, interactive:false, duration:interval});
+      $("pgnReplayStep").textContent=index + " / " + rows.length;
+      pgnReplayTimer=setTimeout(index < rows.length ? frame : stopReviewPreview, interval);
+    }
+    previewBoard.render(Chess.fromFen(rows[0].fenBefore), {interactive:false,lastMove:null});
+    pgnReplayTimer=setTimeout(frame, interval);
+  }
+
+  function batchSearch(opts) { return search(opts, "batch"); }
   function runReviewBatch(queries,progress){
     let activeId=null;
     const config={threads:batch.engineThreads===undefined?App.settings.engineThreads:batch.engineThreads,hash:batch.engineHash===undefined?App.settings.engineHash:batch.engineHash,resumeId:batch.resumeId};
@@ -1196,12 +1220,11 @@
       onPosition:function (index, res) {
         if (gen !== batch.gen) return;
         batch.evals[index] = res;
-        for (let j = Math.max(0, index - 1); j <= index && j < batch.rows.length; j++) classifyRow(batch.rows[j], j, batch.evals);
-        if(batch.preview){batch.elapsed=Game.monotonicNow()-batch.started;scheduleBatchRender();}
+
       }, onBase:function(evals){
         if(gen!==batch.gen || !batch.running)return;
         batch.evals=evals;batch.preview=true;batch.elapsed=Game.monotonicNow()-batch.started;
-        batch.rows.forEach(function(row,j){classifyRow(row,j,evals);});
+        batch.rows.forEach(function(row,j){classifyRow(row,j,evals,false);});
         setHidden("pgnRun",true);setHidden("pgnResult",false);renderBatchResult();
       }, onProgress:updateBatchProgress
     }).then(function (evals) {
@@ -1236,6 +1259,7 @@
   }
 
   function cancelBatch() {
+    stopReviewPreview();
     batch.preview=false;
     batch.fromPlayGen=null;
     batch.gen++;
@@ -1428,6 +1452,13 @@
     setHidden("openingListView", true); setHidden("openingDetailView", false);
     $("openingTitle").textContent = g.name; $("openingEco").textContent = g.tags && g.tags.indexOf("mates")>=0 ? UI.t("Матовые схемы") : "ECO " + g.eco;
     $("openingIdea").textContent = g.idea;
+    $("openingStudy").onclick = function(){
+      showTab("learn");
+      $("lessonOpening").value = g.id;
+      $("lessonOpening").onchange();
+      $("lessonLine").value = String(Math.max(0, openings.variant + 1));
+      $("lessonStart").click();
+    };
     [ ["openingWhite", g.white], ["openingBlack", g.black], ["openingMistakes", g.mistakes] ].forEach(function (pair) {
       $(pair[0]).innerHTML = pair[1].map(function (text) { return "<li>" + esc(text) + "</li>"; }).join("");
     });
@@ -1528,13 +1559,14 @@
     const fen = openingFen(), st = Chess.fromFen(fen);
     resetExplorerPosition(fen);
     const row = openings.step > 0 ? line.moves[openings.step - 1] : null;
+    const graded=openingGrade(row);
+    const status=Pgn.gameStatus(st);
     const ev = openings.evals[fen];
     const best = ev && ev.lines && ev.lines[0];
     openingBoard.render(st, { lastMove: row ? row.uci : null, interactive: false,
       arrow: best ? best.move : null, showArrow: App.settings.showArrow,
-      annotation: Pgn.gameStatus(st)!=="play" ? boardAnnotation(null,st,Pgn.gameStatus(st)) : openingGrade(row) ? moveAnnotation(openingGrade(row)) : null });
+      annotation: status!=="play" ? boardAnnotation(null,st,status) : moveAnnotation(graded) });
     renderEvalBar("openingEval", best ? best.eval : null, st.turn, st);
-    const graded=openingGrade(row);
     $("openingEvalText").textContent = best ? UI.t("Оценка: ")+MR.formatEval(best.eval,st.turn)+(" · "+UI.t("за белых"))+(graded && An.category(graded.key)?" · "+UI.t(An.category(graded.key).label):"") : "Расчёт позиции…";
     $("openingStep").textContent = openings.step + " / " + line.moves.length;
     $("openingCurrentMove").textContent = row ? moveLabel(row) : "Начальная позиция";
@@ -1543,7 +1575,7 @@
     $("openingNext").disabled = $("openingLast").disabled = openings.step >= line.moves.length;
     $("openingTimeline").max = String(line.moves.length); $("openingTimeline").value = String(openings.step);
     $("openingLine").textContent = pgnPreview(openings.lineText);
-    const rows = line.moves.map(function(move){return openingGrade(move) || Object.assign({},move,{key:null});});
+    const rows = line.moves.map(function(move){return move===row ? graded || move : openingGrade(move) || move;});
     $("openingMoves").innerHTML = movesHtml(rows, {active:openings.step - 1});
     renderArrowControls();
   }
@@ -1632,12 +1664,13 @@
           });
         });
       });
-      App.guides=App.guideSets[App.settings.lang];App.index=OL.buildIndex(App.lines);renderOpeningList();renderLive();
+      App.guides=App.guideSets[App.settings.lang];App.index=OL.buildIndex(App.lines);renderOpeningList();lessons.refresh();renderLive();
     }).catch(function(err){toast("Не загрузились данные дебютов");console.error(err);});
   }
   function applyLanguage() {
     UI.setLanguage(App.settings.lang);
     if(trainer)trainer.refreshLanguage();
+    lessons.refresh();
     const oldGuide=openings.guide,variant=openings.variant,step=openings.step,custom=openings.custom;
     if(App.guideSets){
       App.guides=App.guideSets[App.settings.lang];
@@ -1766,6 +1799,7 @@
   }
 
   function bindPgn() {
+    $("pgnStopReplay").onclick=stopReviewPreview;
     $("pgnDeepen").addEventListener("click",function(){if(batch.running)return;App.settings.depth=18;saveSettings();startBatch(batch.rows,batch.headers);});
     $("pgnSides").addEventListener("click", function(e){const button=e.target.closest("[data-side]");if(button){batch.side=button.getAttribute("data-side");renderBatchResult();}});
     $("pgnArrow").addEventListener("click", toggleArrows);
@@ -1834,10 +1868,13 @@
       const button = e.target.closest("[data-ply]");
       if (button) setOpeningStep(Number(button.getAttribute("data-ply")) + 1);
     });
-    $("openingAnalyze").addEventListener("click", function () { loadLineToLive(openings.lineText); });
+    $("openingAnalyze").addEventListener("click", function () { loadLineToLive(openings.lineText, openings.step); });
   }
 
   function createBoards() {
+    previewBoard=window.FisherBoard.create($("pgnPreviewBoard"),{});
+    lessons=window.CaissaLessons.create({guideList:function(){return App.guides;}, translate:UI.t,
+      language:function(){return App.settings.lang;}, onSound:moveSound, promotion:showPromotion});
     playBoard = window.FisherBoard.create($("playBoard"), { onMove: onPlayBoardMove, onCancelPremove:cancelPremoves });
     liveBoard = window.FisherBoard.create($("liveBoard"), { onMove: onLiveBoardMove });
     pgnBoard = window.FisherBoard.create($("pgnBoard"), {});

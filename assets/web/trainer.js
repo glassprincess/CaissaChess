@@ -66,7 +66,7 @@
     root.innerHTML = '<div class="trainer-head"><h2 data-trainer="title"></h2><p class="muted" data-trainer="intro"></p></div>' +
       '<div class="trainer-settings" data-trainer="settings"><label><span data-trainer="modeLabel"></span><select class="select" data-trainer="mode"><option value="practice"></option><option value="sprint"></option><option value="survival"></option></select></label>' +
       '<label><span data-trainer="ratingLabel"></span><select class="select" data-trainer="rating"><option value="all">600–2400</option><option value="easy">600–1400</option><option value="medium">1400–1900</option><option value="hard">1900–2400</option></select></label>' +
-      '<button class="btn primary" data-trainer="start"></button></div><p class="trainer-summary muted" data-trainer="summary" hidden></p><div data-trainer="content" hidden><p class="trainer-rules muted" data-trainer="rules"></p>' +
+      '<button class="btn primary" data-trainer="start"></button></div><p class="muted" data-trainer="solvedCount"></p><p class="trainer-summary muted" data-trainer="summary" hidden></p><div data-trainer="content" hidden><p class="trainer-rules muted" data-trainer="rules"></p>' +
       '<div class="trainer-stats" aria-live="off" data-trainer="stats"></div><div class="trainer-position" data-trainer="position"></div>' +
       '<div class="trainer-board" data-trainer="board"></div><div class="trainer-promotion" data-trainer="promotion" hidden></div>' +
       '<div class="trainer-history"><button class="btn" data-trainer="backTen">«</button><button class="btn" data-trainer="back">‹</button><span class="muted" data-trainer="historyStatus"></span><button class="btn" data-trainer="forward">›</button><button class="btn" data-trainer="forwardTen">»</button><button class="btn trainer-current" data-trainer="current" hidden></button></div>' +
@@ -98,6 +98,10 @@
       s += t(" · Рекорд: ", " · Best: ") + (best[session.mode] || 0); text("stats", s);
     }
     function render() {
+      if (provider && provider.stats) {
+        const progress = provider.stats(data);
+        text("solvedCount", t("Решено: ","Solved: ") + progress.total + t(" · офлайн: "," · offline: ") + progress.offline + " / " + (data ? data.length : 0));
+      }
       root.setAttribute("data-trainer-active",active() ? "true" : "false");
       const viewing = history.length && viewIndex < history.length - 1;
       node("settings").hidden = active(); node("summary").hidden = !active(); node("content").hidden = !session;
@@ -254,7 +258,10 @@
     }
     function solved() {
       clockPause(); phase = "solved"; notifyMate();
-      if (!assisted) { session.score++; session.streak++; saveBest(); }
+      if (!assisted) {
+        session.score++; session.streak++; saveBest();
+        if (provider && provider.markSolved) provider.markSolved(puzzle.id);
+      }
       feedback = assisted ? t("Комбинация найдена с помощью.","Combination completed with help.") : t("Задача решена!", "Puzzle solved!");
       if (!alternative) explanation = explain(lineOrigin,puzzle.solution);
       render();

@@ -110,7 +110,7 @@
    * after — оценка после хода (от лица соперника), book — позиция есть в теории,
    * sacrifice — сколько пешек отдаёт ход (0 — не жертва), lines — MultiPV
    * позиции до хода. Книга важнее оценки: её можно определить без движка. */
-  function classify({ played, bestmove, before, after, book, sacrifice = 0, lines = [], nonObvious = false }) {
+  function classify({ played, bestmove, before, after, book, sacrifice = 0, lines = [], nonObvious = false, allowSpecial = true }) {
     if (book) return { key: "book" };
     if (!before || !after) return null;
     const beforeCp = scoreToCp(before);
@@ -133,14 +133,16 @@
     const secondWin = winPercent(secondCp);
     const unique = comparable && beforeWin - secondWin >= GREAT_MIN_GAP_WIN && beforeCp - secondCp >= 180;
 
-    if (sacrifice >= BRILLIANT_MIN_SACRIFICE && lossWin <= BRILLIANT_MAX_LOSS_WIN && lossCp <= 50 &&
+    const independentCp = -scoreToCp(after);
+    const independentLoss = beforeCp - independentCp;
+    if (allowSpecial && sacrifice >= BRILLIANT_MIN_SACRIFICE && independentLoss <= 105 && independentCp >= -100 && lossWin <= BRILLIANT_MAX_LOSS_WIN && lossCp <= 50 &&
         (beforeWin < BRILLIANT_MAX_BEFORE_WIN || (isBest && unique && beforeWin < 95)) &&
         afterWin >= BRILLIANT_MIN_AFTER_WIN) {
       return { key: "brilliant" };
     }
     // Quiet, non-obvious choice that alone saves the game or establishes a clear edge.
-    if (isBest && nonObvious && unique && beforeWin >= 40 && beforeWin < BRILLIANT_MAX_BEFORE_WIN &&
-        ((secondWin < 40) || (beforeWin >= 65 && secondWin <= 55))) {
+    if (allowSpecial && isBest && nonObvious && unique && top.depth >= 16 && beforeWin >= 42 && beforeWin <= 72 &&
+        secondWin < 36 && independentLoss <= 85) {
       return { key: "great" };
     }
     if (isBest) return { key: "best" };

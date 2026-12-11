@@ -8,7 +8,18 @@
   const originals = new WeakMap();
   const attributes = ["aria-label", "aria-description", "title", "placeholder", "alt"];
   const catalogue = Object.create(null);
-  const entries = `Неполный ответ движка|Incomplete engine response
+  const entries = `Обучение|Learn
+Учить дебюты|Learn openings
+Дебют|Opening
+Линия|Line
+Начать урок|Start lesson
+Анализ позиции|Analyse position
+Тренировать линию|Practise line
+Пропустить просмотр|Skip replay
+Выберите ход из учебной линии.|Play the move from the lesson line.
+В этой линии другой ход. Попробуйте ещё раз или откройте подсказку.|This line uses a different move. Try again or request a hint.
+Линия пройдена.|Line complete.
+Неполный ответ движка|Incomplete engine response
 Предыдущий разбор ещё завершается|The previous review is still stopping
 Движок не вернул оценку позиции|Engine returned no position evaluation
 Разбор отменён|Review canceled

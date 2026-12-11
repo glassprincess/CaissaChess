@@ -12,11 +12,11 @@ const rows = require("../tools/benchmark-review.js").rows();
 assert.strictEqual(rows.length,73);
 assert.strictEqual(rows.filter(r=>r.color==="w").length,37);
 assert.strictEqual(Classification.effectiveSacrifice(rows[50]),2,"Rc6 newly offers the exchange");
-assert.strictEqual(Classification.effectiveSacrifice(rows[54]),2,"Qd4 deliberately keeps an avoidable exchange offer");
+assert.strictEqual(Classification.effectiveSacrifice(rows[54]),0,"Qd4 keeps the earlier exchange offer");
 assert.strictEqual(Classification.effectiveSacrifice(rows[54],[
   {move:rows[54].uci,eval:{type:"cp",value:100}},
   {move:"a1a2",eval:{type:"cp",value:-300}}
-]),2,"a uniquely necessary quiet continuation may deliberately maintain a sacrifice");
+]),0,"maintaining the same offer does not create another sacrifice");
 const trapped = require("../assets/web/pgn.js").parse('[FEN "4k3/8/8/8/8/8/Pp5B/RN2K3 w - - 0 1"]\n\n1. Bg3 *').games[0].moves[0];
 const Chess = require("../assets/web/chess.js");
 trapped.sacrifice = Chess.sacrificeLoss(Chess.fromFen(trapped.fenBefore),Chess.fromFen(trapped.fenAfter),trapped.uci);

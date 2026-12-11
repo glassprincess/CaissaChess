@@ -14,9 +14,9 @@
 
   function reviewTint(annotation) {
     if (!annotation || REVIEW_KEYS.indexOf(annotation.key) < 0) return "";
-    const color = annotation.key === "great" ? "#5d91b2" : annotation.color;
+    const color = annotation.key === "great" ? "#288f9a" : annotation.color;
     if (!/^#[0-9a-f]{6}$/i.test(color || "")) return "";
-    return "rgba(" + [1, 3, 5].map(function (offset) { return parseInt(color.slice(offset, offset + 2), 16); }).join(", ") + ", 0.26)";
+    return "rgba(" + [1, 3, 5].map(function (offset) { return parseInt(color.slice(offset, offset + 2), 16); }).join(", ") + (annotation.key === "great" || annotation.key === "brilliant" ? ", 0.33)" : ", 0.26)");
   }
 
   function sqIndex(file, rank) { return rank * 8 + file; }
@@ -109,7 +109,7 @@
       return motions;
     }
 
-    function animateMotions(motions) {
+    function animateMotions(motions, duration) {
       if (root.matchMedia && root.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
       motions.forEach(function (motion) {
         const node = motion.node, end = node.getBoundingClientRect();
@@ -117,7 +117,7 @@
         if (!node.animate || Math.abs(dx) + Math.abs(dy) < 1 || !end.width) return;
         node.classList.add("sliding");
         const animation = node.animate([{transform:"translate(" + dx + "px," + dy + "px)"}, {transform:"translate(0,0)"}],
-          {duration:200, easing:"cubic-bezier(.2,.75,.25,1)"});
+          {duration:duration || 200, easing:"cubic-bezier(.2,.75,.25,1)"});
         node._fisherMotion = animation;
         animation.onfinish = function () {
           if (node._fisherMotion === animation) { node._fisherMotion = null; node.classList.remove("sliding"); }
@@ -432,7 +432,7 @@
         if (o.annotations !== undefined) annotations = o.annotations || [];
         else if (o.annotation !== undefined) annotations = Array.isArray(o.annotation) ? o.annotation : o.annotation ? [o.annotation] : [];
         render();
-        animateMotions(motions);
+        animateMotions(motions, o.duration);
       },
       setOrientation: function (o) { pieces.forEach(cancelMotion); clearDrag(); selected = null; orientation = o; render(); },
       getOrientation: function () { return orientation; },

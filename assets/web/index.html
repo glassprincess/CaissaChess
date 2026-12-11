@@ -150,6 +150,12 @@
           </div>
         </div>
 
+        <div id="pgnReplay" class="card hidden review-preview">
+          <div class="muted" id="pgnReplayStep"></div>
+          <div class="board review-preview-board" id="pgnPreviewBoard" aria-hidden="true"></div>
+          <button id="pgnStopReplay" class="ghost">Пропустить просмотр</button>
+        </div>
+
         <div id="pgnResult" class="hidden">
           <div class="card">
             <div class="run-head">
@@ -236,7 +242,23 @@
           <h3>Варианты</h3>
           <div id="openingVariations" class="variations"></div>
         </div>
-        <button id="openingAnalyze" class="primary wide">Разобрать на доске</button>
+        <button id="openingAnalyze" class="primary wide">Анализ позиции</button>
+        <button id="openingStudy" class="ghost wide">Тренировать линию</button>
+      </div>
+    </section>
+    <section id="screen-learn" class="screen hidden">
+      <div class="card lesson-card">
+        <h2>Учить дебюты</h2>
+        <label class="field"><span>Дебют</span><select id="lessonOpening" class="select"></select></label>
+        <label class="field"><span>Линия</span><select id="lessonLine" class="select"></select></label>
+        <label class="field"><span>Ваш цвет</span><select id="lessonSide" class="select"><option value="w">Белые</option><option value="b">Чёрные</option></select></label>
+        <button id="lessonStart" class="primary">Начать урок</button>
+        <div id="lessonContent" class="hidden">
+          <div id="lessonBoard" class="board"></div>
+          <p id="lessonFeedback" role="status"></p>
+          <p id="lessonNote" class="muted"></p>
+          <button id="lessonHint" class="ghost">Подсказка</button>
+        </div>
       </div>
     </section>
     <section id="screen-training" class="screen hidden"><div id="trainerRoot"></div></section>
@@ -247,6 +269,7 @@
     <button data-tab="analysis"><span class="tab-ico analysis-search" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><circle cx="13" cy="13" r="8"/><path d="M19 19L28 28"/></svg></span>Анализ</button>
     <button data-tab="openings"><span class="tab-ico analysis-search" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M16 8C12 4 6 4 2 6v21c5-2 10-2 14 1 4-3 9-3 14-1V6c-4-2-10-2-14 2Zm0 0v20M6 11h5m-5 5h5m10-5h5m-5 5h5"/></svg></span>Дебюты</button>
     <button data-tab="training"><span class="tab-ico analysis-search" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="16" cy="16" r="12"/><circle cx="16" cy="16" r="6"/><path d="M16 1v6m0 18v6M1 16h6m18 0h6"/></svg></span>Тренажёр</button>
+    <button data-tab="learn"><span class="tab-ico" aria-hidden="true">♞</span>Обучение</button>
   </nav>
 </div>
 
@@ -278,6 +301,7 @@
 <script src="puzzle-provider.js"></script>
 <script src="trainer.js"></script>
 <script src="updates.js"></script>
+<script src="lessons.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

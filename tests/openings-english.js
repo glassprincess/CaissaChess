@@ -34,8 +34,8 @@ assert(/Checkmate:/.test(notes("1. f3 e5 2. g4 Qh4#")[3]));
 assert(/en passant/.test(notes("1. e4 a6 2. e5 d5 3. exd6")[4]));
 assert(/promotes to a queen/.test(notes('[FEN "7k/P7/8/8/8/8/8/7K w - - 0 1"]\n1. a8=Q+')[0]));
 assert(!/[А-Яа-яЁё]/.test(Lessons.notes(Pgn.parse("1. e4").games[0], ["Русская заметка"], "en")[0]));
-assert.strictEqual(lines, 627);
-assert.strictEqual(moves, 5166);
+assert.strictEqual(lines, 628);
+assert.strictEqual(moves, 5211);
 const mates = english.guides.find(g => g.id === "basic-mates");
 assert(Lessons.matchesFilter(mates, "mates"));
 assert.strictEqual(mates.variations.length, 10);
@@ -43,4 +43,4 @@ mates.variations.forEach(function (variation) {
   assert.strictEqual(Pgn.parse(variation.line).games[0].status, "mate");
   assert(Lessons.matchesFilter(variation, "mates"));
 });
-console.log("ok English opening guides: 71 families, 627 legal lines, 5166 English notes; 11 basic mating patterns");
+console.log("ok English opening guides: 71 families, 628 legal lines, 5211 English notes; 11 basic mating patterns");

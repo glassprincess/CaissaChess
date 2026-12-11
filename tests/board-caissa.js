@@ -53,14 +53,14 @@ async function run() {
   await js('board.setOrientation("w");var hintState=ChessLogic.startState(),hintFen=ChessLogic.toFen(hintState),hint={move:"e2e4",key:"best",file:"best.svg",color:"#81b64c",animate:true};board.render(hintState,{annotation:hint});var hintSquare=document.querySelector(\'.sq[data-sq="28"]\'),hintBadge=document.querySelector(".move-badge")');
   assert.deepStrictEqual(await js('[ChessLogic.toFen(hintState)===hintFen,hintState.board[28],hintSquare.style.getPropertyValue("--review-tint"),getComputedStyle(hintSquare).backgroundColor,getComputedStyle(hintSquare).backgroundImage,hintBadge.firstChild.className]'), [true, '.', 'rgba(129, 182, 76, 0.26)', 'rgb(235, 236, 208)', 'linear-gradient(rgba(129, 182, 76, 0.26), rgba(129, 182, 76, 0.26))', ''], 'Hint marks the empty future target with subtle tint and corner star without moving');
   await js('board.render(hintState,{annotation:{move:"e2e4",key:"great",file:"great_find.svg",color:"#1bada6"}});var great=document.querySelector(".move-badge"),greatIcon=great.firstChild');
-  assert.deepStrictEqual(await js('[hintSquare.style.getPropertyValue("--review-tint"),greatIcon.className,getComputedStyle(greatIcon).animationName,greatIcon.getAttribute("src")]'), ['rgba(93, 145, 178, 0.26)', 'brilliant-enter', 'brilliant-reveal', 'analysis-icons/great_find.svg'], 'Great uses muted slate blue and the existing full-piece-to-corner animation');
+  assert.deepStrictEqual(await js('[hintSquare.style.getPropertyValue("--review-tint"),greatIcon.className,getComputedStyle(greatIcon).animationName,greatIcon.getAttribute("src")]'), ['rgba(40, 143, 154, 0.33)', 'brilliant-enter', 'brilliant-reveal', 'analysis-icons/great_find.svg'], 'Great uses muted teal and the existing full-piece-to-corner animation');
   await js('board.render(hintState);board.setOrientation("b")');
   assert.strictEqual(await js('great===document.querySelector(".move-badge") && greatIcon===great.firstChild'), true, 'Great marker survives rerender and flip without restarting');
   await cdp('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
   assert.strictEqual(await js('getComputedStyle(greatIcon).animationName'), 'none', 'Great respects reduced motion');
   await cdp('Emulation.setEmulatedMedia', { features: [] });
   await js('board.setOrientation("w");board.render(hintState,{annotation:{move:"e2e4",key:"brilliant",file:"brilliant.svg",color:"#1bada6"}})');
-  assert.strictEqual(await js('hintSquare.style.getPropertyValue("--review-tint")'), 'rgba(27, 173, 166, 0.26)', 'Brilliant keeps a distinct teal tint');
+  assert.strictEqual(await js('hintSquare.style.getPropertyValue("--review-tint")'), 'rgba(27, 173, 166, 0.33)', 'Brilliant keeps a distinct teal tint');
   for (const [key, color, expected] of [['inaccuracy', '#f7c045', 'rgba(247, 192, 69, 0.26)'], ['blunder', '#fa412d', 'rgba(250, 65, 45, 0.26)']]) {
     await js('board.render(hintState,{annotation:{move:"e2e4",key:' + JSON.stringify(key) + ',color:' + JSON.stringify(color) + '}})');
     assert.strictEqual(await js('hintSquare.style.getPropertyValue("--review-tint")'), expected, key + ' preserves RGB at low alpha');

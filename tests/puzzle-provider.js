@@ -48,9 +48,20 @@ async function run(){
  const allCycle=new Set();
  for(let i=0;i<offlineData.length+1;i++) {
    const item=await mixed.next('all',offlineData);
-   assert(!allCycle.has(item.id),'all 600 offline puzzles participate before a repeat'); allCycle.add(item.id);
+   assert(!allCycle.has(item.id),'all offline puzzles participate before a repeat'); allCycle.add(item.id);
  }
- assert.equal(allCycle.size,601,'all 600 offline items and the distinct cached puzzle participate');
+ assert.equal(allCycle.size,offlineData.length+1,'all offline items and the distinct cached puzzle participate');
+ const progressStorage = {};
+ const progressOptions = {Chess,Pgn,isOnline:()=>false,storage:{
+   getItem:key=>progressStorage[key],setItem:(key,value)=>{progressStorage[key]=value;}
+ }};
+ const progress = Provider.create(progressOptions), two = offlineData.slice(0,2);
+ progress.markSolved(two[0].id);
+ const restored = Provider.create(progressOptions);
+ assert.deepStrictEqual(restored.stats(two),{total:1,offline:1});
+ assert.strictEqual((await restored.next('all',two)).id,two[1].id);
+ restored.markSolved(two[1].id);
+ assert(await restored.next('all',two),'exhausted offline pool allows replays');
  let repeatedCalls=0;
  const repeated=Provider.create({Chess,Pgn,storage:{getItem:()=>null,setItem:()=>{}},fetch:async()=>{repeatedCalls++;return {ok:true,status:200,json:async()=>fixture};}});
  const firstOnline=await repeated.next('medium',offlineData), secondOnline=await repeated.next('medium',offlineData);

@@ -114,6 +114,27 @@ async function run() {
     await cdp('Emulation.setDeviceMetricsOverride',{width:320,height:640,deviceScaleFactor:1,mobile:true});
     assert.ok(await js("document.documentElement.scrollWidth<=320"));
   });
+  await test('opening returns to list and opens the exact position in analysis',async()=>{
+    await js("document.querySelector('[data-tab=openings]').click()");
+    assert.ok(await js("!document.getElementById('openingListView').classList.contains('hidden')"));
+    await js("document.querySelector('.opening-card').click();document.getElementById('openingNext').click()");
+    const snapshot=await js("Array.from(document.querySelectorAll('#openingBoard .pc')).map(p=>p.dataset.sq+p.firstChild.getAttribute('src')).sort()");
+    await click('openingAnalyze');
+    assert.deepStrictEqual(await js("Array.from(document.querySelectorAll('#liveBoard .pc')).map(p=>p.dataset.sq+p.firstChild.getAttribute('src')).sort()"),snapshot);
+  });
+  await test('lesson rejects a different legal move and accepts the opening move',async()=>{
+    await js("document.querySelector('[data-tab=learn]').click();document.getElementById('lessonOpening').value='italian';document.getElementById('lessonOpening').onchange();document.getElementById('lessonStart').click()");
+    await until("document.getElementById('lessonFeedback').textContent.includes('lesson line')");
+    async function move(from,to){
+      await js(`(() => {const b=document.getElementById('lessonBoard'),r=b.getBoundingClientRect();for(const s of [${JSON.stringify(from)},${JSON.stringify(to)}]){const e={clientX:r.left+r.width*(s.charCodeAt(0)-97+.5)/8,clientY:r.top+r.height*(8-Number(s[1])+.5)/8,pointerId:1,button:0,bubbles:true,isPrimary:true};b.dispatchEvent(new PointerEvent('pointerdown',e));window.dispatchEvent(new PointerEvent('pointerup',e));}})()`);
+    }
+    await move('d2','d4');
+    assert.ok(await js("document.getElementById('lessonFeedback').textContent.includes('different move')"));
+    await click('lessonHint');
+    assert.ok(await js("!!document.querySelector('#lessonBoard .arrow-layer line')"));
+    await move('e2','e4');
+    await until("!!document.querySelector('#lessonBoard .pc[data-sq=\"36\"]')");
+  });
   assert.deepStrictEqual(errors,[]);console.log(count+' PGN import and persistence integration checks passed');
 }
 run().catch(e=>{console.error(e);process.exitCode=1;}).finally(async()=>{

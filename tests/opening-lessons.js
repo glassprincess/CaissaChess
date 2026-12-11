@@ -50,7 +50,7 @@ const promotion = Lessons.notes(game('[FEN "7k/P7/8/8/8/8/8/7K w - - 0 1"]\n1. a
 assert(/превращается: ферзь/.test(promotion[0]));
 assert.strictEqual(Lessons.notes({ moves: [] }).length, 0);
 assert.strictEqual(guides.length, 71);
-assert.strictEqual(lines, 627);
+assert.strictEqual(lines, 628);
 assert.strictEqual(new Set(guides.map(g => g.id)).size, guides.length);
 const grob = guides.find(g => g.id === "grob");
 assert(/^1\. g4 /.test(grob.mainline));

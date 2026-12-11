@@ -29,7 +29,7 @@ assert(Trainer.isEquivalent({type:"mate",value:3},{type:"mate",value:2}));
 assert(!Trainer.isEquivalent({type:"mate",value:3},{type:"cp",value:900}));
 assert(!Trainer.isEquivalent({type:"cp",value:300},{type:"mate",value:-2}));
 assert(Trainer.isEquivalent({type:"cp",value:300},{type:"mate",value:2}));
-console.log("trainer: 600 legal Lichess puzzle lines, unique deck, active thinking clock, score equivalence passed");
+console.log("trainer: " + data.puzzles.length + " legal Lichess puzzle lines, unique deck, active thinking clock, score equivalence passed");
 
 async function controllerChecks() {
   const Pgn = require("../assets/web/pgn.js"), elements = {}, requests = [], pending = [];
