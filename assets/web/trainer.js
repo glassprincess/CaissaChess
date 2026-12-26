@@ -71,10 +71,10 @@
       return message;
     }
     function node(name) { return root.querySelector('[data-trainer="' + name + '"]'); }
-    function text(name, value) { node(name).textContent = value; }
+    function text(name, value) { const el=node(name); if (el.textContent !== value) el.textContent = value; }
     root.innerHTML = '<div class="trainer-head"><h2 data-trainer="title"></h2><p class="muted" data-trainer="intro"></p></div>' +
       '<div class="trainer-settings" data-trainer="settings"><label><span data-trainer="modeLabel"></span><select class="select" data-trainer="mode"><option value="practice"></option><option value="sprint"></option><option value="survival"></option></select></label>' +
-      '<label><span data-trainer="ratingLabel"></span><select class="select" data-trainer="rating"><option value="all">600–2400</option><option value="easy">600–1400</option><option value="medium">1400–1900</option><option value="hard">1900–2400</option></select></label>' +
+      '<label><span data-trainer="ratingLabel"></span><select class="select" data-trainer="rating"><option value="all">600–2400</option><option value="easy">600–1399</option><option value="medium">1400–1899</option><option value="hard">1900–2400</option></select></label>' +
       '<button class="btn primary" data-trainer="start"></button></div><p class="muted" data-trainer="solvedCount"></p><p class="trainer-summary muted" data-trainer="summary" hidden></p><div data-trainer="content" hidden><p class="trainer-rules muted" data-trainer="rules"></p>' +
       '<div class="trainer-stats" aria-live="off" data-trainer="stats"></div><div class="trainer-position" data-trainer="position"></div>' +
       '<div class="trainer-board" data-trainer="board"></div><div class="trainer-promotion" data-trainer="promotion" hidden></div>' +
@@ -125,7 +125,7 @@
       text("feedback", feedback); text("explanation", explanation); text("analysis", analysisText);
       node("retry").hidden = phase !== "replyError";
       text("retry",phase === "replyError" ? t("Повторить ответ", "Retry reply") : t("Попробовать ещё", "Try again"));
-      node("hint").disabled = !active() || !thinking() || viewing; node("solution").disabled = !active() || !thinking() || viewing;
+      node("hint").disabled = !active() || !thinking() || viewing || hintSquare !== null; node("solution").disabled = !active() || !thinking() || viewing;
       node("next").hidden = phase !== "solved" && phase !== "revealed";
       node("skip").disabled = !active() || !thinking() || viewing;
       node("end").disabled = !active();
@@ -154,18 +154,13 @@
       loading = true; node("start").disabled = true; feedback = t("Загружаем задачи…", "Loading puzzles…"); render();
       fetch("puzzles.json").then(function (response) { if (!response.ok) throw new Error("puzzles"); return response.json(); }).then(function (json) {
         if (!json.puzzles || !json.puzzles.length) throw new Error("puzzles");
-        data = json.puzzles.filter(function (p) {
-          try {
-            let s = Chess.fromFen(p.fen);
-            return [p.setup].concat(p.solution).every(function (uci) { const m = legal(s, uci); if (!m) return false; s = Chess.apply(s, m); return true; });
-          } catch (e) { return false; }
-        });
+        data = json.puzzles.filter(p => p && p.fen && p.setup && Array.isArray(p.solution) && p.solution.length);
         if (!data.length) throw new Error("puzzles");
         if (provider && provider.prefetch) provider.prefetch(node("rating").value);
         loading = false; node("start").disabled = false; feedback = t("Выберите режим и начните серию.","Choose a mode and start a mix."); render();
       }).catch(function () { loading = false; node("start").disabled = false; feedback = t("Не удалось загрузить задачи. Нажмите «Новая серия», чтобы повторить.","Could not load puzzles. Tap New mix to retry."); render(); });
     }
-    function legal(s, uci) { return Chess.legalMoves(s).filter(function (m) { return Chess.uci(m) === uci; })[0] || null; }
+    function legal(s, uci) { return Chess.legalMoves(s).find(function (m) { return Chess.uci(m) === uci; }) || null; }
     function settings() { return deps.getSettings ? deps.getSettings() || {} : {}; }
     function showArrow() { return deps.showArrow ? deps.showArrow() === true : settings().showArrow === true; }
     function mateMarks() {
@@ -180,16 +175,28 @@
       if (Sounds && Sounds.play) moveAudio=Promise.resolve(Sounds.play(Sounds.eventForMove({san:san}))).catch(function () {});
       return san;
     }
+    function validLine(item) {
+      try {
+        let position = Chess.fromFen(item.fen);
+        for (const uci of [item.setup].concat(item.solution)) {
+          const move = legal(position, uci);
+          if (!move) return false;
+          position = Chess.apply(position, move);
+        }
+        return true;
+      } catch (error) { return false; }
+    }
+    function inRange(p, range) { return range === "easy" ? p.rating < 1400 : range === "medium" ? p.rating >= 1400 && p.rating < 1900 : range === "hard" ? p.rating >= 1900 : true; }
     function start() {
       if (active()) return;
       if (!data) { load(); return; }
       stopJobs(); clockPause(); clearInterval(ticker);
       const range = node("rating").value;
-      const chosen = data.filter(function (p) { return range === "easy" ? p.rating < 1400 : range === "medium" ? p.rating >= 1400 && p.rating < 1900 : range === "hard" ? p.rating >= 1900 : true; });
+      const chosen = data.filter(p => inRange(p,range));
       if (!chosen.length) { feedback=t("Нет задач в этом диапазоне.","No puzzles in this range."); render(); return; }
       deck = decks[range] || (decks[range]=createDeck(chosen)); session = {mode:node("mode").value,score:0,streak:0,lives:3,range:range,rating:node("rating").options ? node("rating").options[node("rating").selectedIndex].textContent : range};
       clock = session.mode === "practice" ? null : createClock(session.mode === "sprint" ? 180000 : 300000);
-      ticker = setInterval(tick,200); node("result").hidden = true; next();
+      ticker = clock ? setInterval(tick,200) : null; node("result").hidden = true; next();
     }
     function next() {
       if (!session || !visible) return;
@@ -199,7 +206,17 @@
       request.then(function (online) {
       if (gen !== generation || !visible) return;
       if (provider && provider.prefetch) provider.prefetch(session.range);
-      puzzle = online || deck.next(); index = 0; wrongAttempts = 0; assisted = false; alternative = false; branchLine = []; preview = null; annotation = null; hintArrow = null; hintSquare = null;
+      puzzle = online || deck.next();
+      if (!validLine(puzzle)) {
+        data = data.filter(item => item.id !== puzzle.id);
+        Object.keys(decks).forEach(key => delete decks[key]);
+        const remaining = data.filter(item => inRange(item,session.range));
+        if (!remaining.length) { end(t("Нет доступных задач.", "No puzzles available.")); return; }
+        deck = decks[session.range] = createDeck(remaining);
+        next();
+        return;
+      }
+      index = 0; wrongAttempts = 0; assisted = false; alternative = false; branchLine = []; preview = null; annotation = null; hintArrow = null; hintSquare = null;
       mateNotified=false; mateAnimated=false;
       feedback = t("Последний ход соперника…", "Opponent's last move…"); explanation = ""; analysisText = ""; phase = "setup";
       state = Chess.fromFen(puzzle.fen); history = [{state:state,move:null}]; viewIndex = 0; const setup = legal(state,puzzle.setup);
@@ -307,7 +324,9 @@
       search(before,gen,3).then(function (r) { base=r; if (gen !== generation || !visible) return null; return search(after,gen,1); }).then(function (result) {
         if (gen !== generation || !visible) return;
         const target=scoreOf(base), actual=invert(scoreOf(result));
-        const good=canonical || mate || isEquivalent(target,actual) || !!(base && base.bestmove===uci && target && (target.type==="mate" ? target.value>0 : target.value>=100));
+        const engineChoice = base && base.bestmove===uci && target &&
+          (target.type==="mate" ? target.value>0 : target.value>=100);
+        const good = canonical || mate || isEquivalent(target,actual) || (engineChoice && !actual);
         analysisText=base && (result || mate) ? t("Оценка за вашу сторону: ","Evaluation for your side: ") + (mate ? t("Мат","Checkmate") : formatScore(actual)) : t("Движок недоступен. Ход проверен по исходному решению Lichess.","Engine unavailable. Move checked against the original Lichess solution.");
         const key = good ? "best" : attemptGrade(target,actual);
         const labels = {
@@ -351,17 +370,24 @@
     }
     function hint() {
       if (!active() || !thinking() || viewIndex < history.length - 1) return;
+      const uci=alternative ? branchLine[0] : puzzle.solution[index];
+      const move = uci && legal(state,uci);
+      if (!move) { feedback=t("Подсказка недоступна. Сделайте ход для проверки движком.","Hint unavailable. Make a move for engine assessment."); render(); return; }
+      if (hintSquare === move.from) return;
       if (mistake(true)) return;
       if (phase === "promotion" && deps.closePromotion) deps.closePromotion();
       node("promotion").hidden=true; phase="thinking"; preview=null;
-      const uci=alternative ? branchLine[0] : puzzle.solution[index];
-      if (!uci || !legal(state,uci)) { feedback=t("Подсказка недоступна. Сделайте ход для проверки движком.","Hint unavailable. Make a move for engine assessment."); render(); return; }
       feedback=t("Начните фигурой с поля ","Start with the piece on ")+uci.slice(0,2)+".";
       // Only the origin is highlighted; the solution button reveals the full line.
-      hintArrow=null; hintSquare=legal(state,uci).from; render();
+      hintArrow=null; hintSquare=move.from; render();
     }
     function reveal() {
       if (!active() || !thinking() || viewIndex < history.length - 1) return;
+      if (alternative && !branchLine.length) {
+        feedback=t("Продолжение недоступно. Попробуйте другой ход.","No continuation available. Try another move.");
+        render();
+        return;
+      }
       if (mistake(true)) return;
       stopJobs(); clockPause(); preview=null; phase="replay"; annotation=null; hintArrow=null; hintSquare=null;
       const moves=alternative?branchLine:puzzle.solution.slice(index), origin=state, gen=generation;

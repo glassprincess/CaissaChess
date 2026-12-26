@@ -49,12 +49,12 @@ assert(/на проходе/.test(ep[4]));
 const promotion = Lessons.notes(game('[FEN "7k/P7/8/8/8/8/8/7K w - - 0 1"]\n1. a8=Q+'));
 assert(/превращается: ферзь/.test(promotion[0]));
 assert.strictEqual(Lessons.notes({ moves: [] }).length, 0);
-assert.strictEqual(guides.length, 71);
-assert.strictEqual(lines, 628);
+assert.strictEqual(guides.length, 78);
+assert.strictEqual(lines, 704);
 assert.strictEqual(new Set(guides.map(g => g.id)).size, guides.length);
 const grob = guides.find(g => g.id === "grob");
 assert(/^1\. g4 /.test(grob.mainline));
-guides.slice(-20).forEach(function (guide) {
+guides.slice(51,71).forEach(function (guide) {
   assert(game(guide.mainline).moves.length >= 6, guide.id + ": main teaching line is too short");
   assert.deepStrictEqual(guide.notes, guide.variations.find(v => v.line === guide.mainline).notes);
 });

@@ -185,11 +185,11 @@
           if (premove.some(function (move) { return move.to === sq; })) cls += " premove-to";
           if (premove.some(function (move) { return move.from === sq; })) cls += " premove-from";
           if (marked && sq === marked.to && tint) cls += " review-square";
-          d.className = cls;
+          if (d.className !== cls) d.className = cls;
           d.style.setProperty("--review-tint", marked && sq === marked.to ? tint : "");
           d.style.backgroundColor = marked && sq === marked.to && !tint ? annotation.color || "" : "";
           d.style.backgroundImage = marked && sq === marked.to && !tint && sq !== checkSq ? "none" : "";
-          d.dataset.sq = String(sq);
+          if (d.dataset.sq !== String(sq)) d.dataset.sq = String(sq);
           const fileLabel = row === 7 ? FILES[f] : "";
           const rankLabel = col === 0 ? String(r + 1) : "";
           const labels = (fileLabel ? '<span class="coord file">' + fileLabel + "</span>" : "") +
@@ -204,7 +204,7 @@
           if (pieces[sq]) { pcLayer.removeChild(pieces[sq]); pieces[sq] = null; }
           continue;
         }
-        const placement = preview.filter(function (candidate) { return candidate.from === sq; })[0];
+        const placement = preview.find(function (candidate) { return candidate.from === sq; });
         const hidden = placement ? !!placement.hidden : preview.some(function (candidate) { return candidate.to === sq; });
         const visibleSq = placement && !hidden ? placement.to : sq, pos = display(visibleSq);
         let d = pieces[sq];
@@ -219,7 +219,7 @@
           pieces[sq] = d;
         }
         if (hidden) d.removeAttribute("data-sq");
-        else d.dataset.sq = String(visibleSq);
+        else if (d.dataset.sq !== String(visibleSq)) d.dataset.sq = String(visibleSq);
         d.classList.toggle("premove-piece", !!placement);
         d.classList.toggle("premove-hidden", hidden);
         d.style.visibility = hidden ? "hidden" : "";
@@ -289,7 +289,11 @@
       return { from: sqIndex(FILES.indexOf(u[0]), Number(u[1]) - 1), to: sqIndex(FILES.indexOf(u[2]), Number(u[3]) - 1) };
     }
 
+    let lastArrow = null;
     function drawArrow() {
+      const key = showArrow && arrow ? orientation + arrow : "";
+      if (lastArrow === key) return;
+      lastArrow = key;
       if (!showArrow || !arrow) { arrowLayer.innerHTML = ""; return; }
       const mv = parseUci(arrow);
       if (!mv) { arrowLayer.innerHTML = ""; return; }
@@ -436,7 +440,7 @@
         render();
         animateMotions(motions, o.duration);
       },
-      setOrientation: function (o) { pieces.forEach(cancelMotion); clearDrag(); selected = null; orientation = o; render(); },
+      setOrientation: function (o) { if (o === orientation) return; pieces.forEach(cancelMotion); clearDrag(); selected = null; orientation = o; render(); },
       getOrientation: function () { return orientation; },
       clearSelection: function () { selected = null; render(); }
     };

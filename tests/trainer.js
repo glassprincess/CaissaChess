@@ -119,7 +119,10 @@ async function controllerChecks() {
   assert.equal(requests.length,count,"hiding must prevent the second engine job"); assert(cancelled>=3); assert(!boardOptions.interactive);
   assert(/left training/.test(elements.feedback.textContent));
   controller.show(); elements.mode.value="survival"; elements.start.onclick(); await delay(480);
-  elements.hint.onclick(); elements.hint.onclick(); elements.hint.onclick(); assert(!elements.result.hidden);
+  elements.hint.onclick(); elements.hint.onclick(); elements.hint.onclick();
+  assert(/Lives: 2/.test(elements.stats.textContent),"repeating the same hint costs one life");
+  elements.skip.onclick(); await delay(480);
+  elements.hint.onclick(); assert(!elements.result.hidden);
   assert(/Lives: 0/.test(elements.stats.textContent));
   language="ru"; controller.refreshLanguage(); assert.equal(elements.title.textContent,"Найдите лучший ход");
   controller.hide();

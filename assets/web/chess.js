@@ -172,11 +172,11 @@
   const SEE_VALUE = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 0 };
 
   /** Максимальный чистый выигрыш материала взятиями на поле target (в пешках). */
-  function see(state, target) {
+  function see(state, target, legal) {
     const victim = state.board[target];
     if (victim === "." || victim.toLowerCase() === "k") return 0;
     let best = 0;
-    for (const m of legalMoves(state)) {
+    for (const m of legal || legalMoves(state)) {
       if (m.to !== target) continue;
       const gain = SEE_VALUE[victim.toLowerCase()] + (m.promo ? SEE_VALUE[m.promo] - 1 : 0);
       const reply = see(apply(state, m), target);
@@ -190,12 +190,13 @@
   function maxCaptureGain(state) {
     let best = 0;
     const seen = new Set();
-    for (const m of legalMoves(state)) {
+    const legal = legalMoves(state);
+    for (const m of legal) {
       if (seen.has(m.to)) continue;
       const victim = state.board[m.to];
       if (victim === "." || victim.toLowerCase() === "k") continue;
       seen.add(m.to);
-      const gain = see(state, m.to);
+      const gain = see(state, m.to, legal);
       if (gain > best) best = gain;
     }
     return best;
@@ -207,7 +208,9 @@
     if (!before || !after || !move || move.length < 4) return 0;
     const to = FILES.indexOf(move[2]) + (Number(move[3]) - 1) * 8;
     const captured = before.board[to];
-    const gained = captured === "." ? 0 : SEE_VALUE[captured.toLowerCase()] || 0;
+    const from = FILES.indexOf(move[0]) + (Number(move[1]) - 1) * 8;
+    const enPassant = to === before.ep && before.board[from].toLowerCase() === "p" && captured === ".";
+    const gained = enPassant ? 1 : SEE_VALUE[captured.toLowerCase()] || 0;
     const promoGain = move[4] ? (SEE_VALUE[move[4]] || 0) - 1 : 0;
     return Math.max(0, maxCaptureGain(after) - gained - promoGain);
   }
@@ -242,9 +245,9 @@
   }
 
   /** Находит единственный легальный ход по SAN или возвращает null. */
-  function findMove(state, sanRaw) {
+  function findMove(state, sanRaw, available) {
     const san = cleanSan(sanRaw);
-    const legal = legalMoves(state);
+    const legal = available || legalMoves(state);
     if (san === "O-O" || san === "O-O-O") {
       const want = san === "O-O" ? "K" : "Q";
       const c = legal.filter((m) => m.castle === want);

@@ -103,11 +103,12 @@
       render("Показан ход из учебной линии.");
     };
     $("lessonExit").onclick = exit;
-    $("lessonStart").onclick = function(){
+    $("lessonStart").onclick = function(){ start(); };
+    function start(custom) {
       const current = guide();
       if (!current) return;
       const selected = Number(lineSelect.value);
-      const line = selected ? current.variations[selected - 1] : {line:current.mainline,notes:current.notes};
+      const line = custom || (selected ? current.variations[selected - 1] : {line:current.mainline,notes:current.notes});
       const game = Pgn.parse(line.line).games[0];
       if (!game || !game.ok || !game.moves.length) return;
       lesson = {game:game,index:0,errors:0,hint:false,side:sideSelect.value,idea:current.idea,
@@ -117,7 +118,7 @@
       board.setOrientation(lesson.side);
       advance();
     };
-    return {exit:exit,refresh:refresh,show:function(){visible=true;refresh();advance();},
+    return {start:start,exit:exit,refresh:refresh,show:function(){visible=true;refresh();advance();},
       pause:function(){visible=false;clearTimeout(timer);}};
   }};
 })();

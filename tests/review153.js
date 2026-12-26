@@ -111,5 +111,21 @@ test("mundane opening pawn move cannot become great from a score gap", function 
   const r = row(Chess.toFen(Chess.startState()),"e2e4");
   assert.strictEqual(Opening.grade(r,search([line("e2e4",0),line("d2d4",-300)]),search([line("e7e5",0)])).key,"best");
 });
+test("quiet rook defence in Lichess 00aG8 wins only with Rb6", function () {
+  const r = row("1r3k2/p4ppp/2r5/5N2/P2P4/8/2P2PPP/3Q2K1 b - - 4 23","c6b6");
+  const after = search([line("g1f1",-236,12)]);
+  const best = line("c6b6",225,12);
+  function classify(second,reply) {
+    return Classification.classifyRow({...r},0,[search([best,second]),reply || after]).key;
+  }
+  assert.strictEqual(classify(line("g7g6",-526,12)),"great");
+  assert.strictEqual(classify(line("g7g6",-526,11)),"best");
+  assert.strictEqual(classify(line("g7g6",190,12)),"best");
+  assert.strictEqual(classify(line("g7g6",-526,12),search([line("g1f1",80,12)])),"best");
+});
+test("only quiet move converting equality into an advantage", function () {
+  assert.strictEqual(grade({played:"b1b2",nonObvious:true,before:cp(210),after:cp(-205),
+    lines:[line("b1b2",210,15),line("a1a2",0,15)]}),"great");
+});
 console.log(passed + " passed, " + failed + " failed");
 if (failed) process.exitCode = 1;

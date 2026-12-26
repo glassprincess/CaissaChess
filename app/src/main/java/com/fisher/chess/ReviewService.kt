@@ -77,6 +77,7 @@ class ReviewService : Service() {
             val settings = deviceSettings(this, request.optInt("threads"), request.optInt("hash"))
             val threads = minOf(settings.threads, (Runtime.getRuntime().availableProcessors() - 1).coerceAtLeast(1))
             val queries = request.getJSONArray("queries")
+            var lastNotification = 0L
             for (i in 0 until queries.length()) {
                 if (canceled) break
                 val q = queries.getJSONObject(i)
@@ -86,7 +87,11 @@ class ReviewService : Service() {
                 if (canceled) break
                 check(result != null) { "Engine did not answer at position ${i + 1}" }
                 ReviewStore.append(request.getString("id"), i, result.toJson(q.optString("id", i.toString())))
-                getSystemService(NotificationManager::class.java).notify(NOTIFICATION, notification(i + 1, queries.length()))
+                val now = android.os.SystemClock.elapsedRealtime()
+                if (now - lastNotification >= 500 || i + 1 == queries.length()) {
+                    getSystemService(NotificationManager::class.java).notify(NOTIFICATION, notification(i + 1, queries.length()))
+                    lastNotification = now
+                }
             }
             if (!canceled) succeeded = true
         } catch (e: Exception) {

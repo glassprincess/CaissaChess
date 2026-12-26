@@ -43,8 +43,15 @@
       solved.add(id);
       try { options.storage.setItem(SOLVED_KEY,JSON.stringify(Array.from(solved))); } catch (e) {}
     }
+    let countedPool, countedTotal = -1, offlineSolved = 0;
     function stats(offline) {
-      return {total:solved.size, offline:(offline || []).filter(function(p){return solved.has(p.id);}).length};
+      if (countedPool !== offline || countedTotal !== solved.size) {
+        countedPool = offline;
+        countedTotal = solved.size;
+        offlineSolved = 0;
+        for (const puzzle of offline || []) if (solved.has(puzzle.id)) offlineSolved++;
+      }
+      return {total:solved.size, offline:offlineSolved};
     }
     try { const saved=JSON.parse(options.storage.getItem(KEY) || "[]"); if (Array.isArray(saved)) cache=saved.slice(0,100).filter(function (p) { return valid(p,Chess); }); } catch (e) {}
     try { const saved=JSON.parse(options.storage.getItem(RECENT_KEY) || "{}"); if (saved && typeof saved === "object" && !Array.isArray(saved)) recent=saved; } catch (e) {}
@@ -55,14 +62,22 @@
       try { options.storage.setItem(RECENT_KEY,JSON.stringify(recent)); } catch (e) {}
       return item;
     }
+    const pools = new Map();
     function fallback(range, offline, exclude) {
-      const ids=Object.create(null), used=seen(range);
-      const pool=(offline || []).concat(cache).filter(function (p) {
-        if (p.id === exclude || !matches(p,range) || ids[p.id]) return false;
-        ids[p.id]=true; return true;
-      });
-      const fresh = pool.filter(function(p){return !solved.has(p.id);});
-      const candidates = fresh.length ? fresh : pool;
+      const used = seen(range);
+      let entry = pools.get(range);
+      if (!entry || entry.offline !== offline || entry.cache !== cache || entry.total !== solved.size) {
+        const ids = new Set();
+        const pool = (offline || []).concat(cache).filter(function(p) {
+          if (!matches(p,range) || ids.has(p.id)) return false;
+          ids.add(p.id);
+          return true;
+        });
+        const fresh = pool.filter(p => !solved.has(p.id));
+        entry = {offline,cache,total:solved.size,items:fresh.length ? fresh : pool};
+        pools.set(range,entry);
+      }
+      const candidates = exclude ? entry.items.filter(p => p.id !== exclude) : entry.items;
       const usedIds = new Set(used);
       let available=candidates.filter(function(p){return !usedIds.has(p.id);});
       if (!available.length && candidates.length) {

@@ -37,7 +37,7 @@
     return An.normalize(row);
   }
   function nonObvious(row) {
-    if (row.legalCount < 6 || row.uci.length !== 4) return false;
+    if (!row.uci || row.legalCount < 6 || row.uci.length !== 4) return false;
     const before = Chess.fromFen(row.fenBefore), after = Chess.fromFen(row.fenAfter);
     const from = "abcdefgh".indexOf(row.uci[0]) + (Number(row.uci[1]) - 1) * 8;
     const to = "abcdefgh".indexOf(row.uci[2]) + (Number(row.uci[3]) - 1) * 8;
@@ -54,17 +54,20 @@
       to = "abcdefgh".indexOf(row.uci[2]) + (Number(row.uci[3])-1)*8;
     let freshGain = 0;
     const visited = new Set();
-    Chess.legalMoves(after).forEach(function(move){
+    const replies = Chess.legalMoves(after);
+    let previousReplies;
+    replies.forEach(function(move){
       const target = move.to;
       if (visited.has(target) || after.board[target] === ".") return;
       visited.add(target);
-      const gain = Chess.see(after,target);
+      const gain = Chess.see(after,target,replies);
       if (gain < 2) return;
       const previousSquare = target === to ? from : target;
-      const oldGain = before.board[previousSquare] === after.board[target] ? Chess.see(opponentBefore,previousSquare) : 0;
+      if (!previousReplies) previousReplies = Chess.legalMoves(opponentBefore);
+      const oldGain = before.board[previousSquare] === after.board[target] ? Chess.see(opponentBefore,previousSquare,previousReplies) : 0;
       freshGain = Math.max(freshGain,gain - oldGain);
     });
     return Math.min(row.sacrifice,freshGain);
   }
-  return {classifyRow, terminal, effectiveSacrifice};
+  return {classifyRow, terminal, effectiveSacrifice, nonObvious};
 });

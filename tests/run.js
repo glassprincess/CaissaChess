@@ -188,10 +188,14 @@ test("openings: индекс и поиск после 1. e4", function () {
   const hit = OL.lookup(index, Chess.toFen(afterE4));
   assert.ok(hit && hit.name);
   assert.strictEqual(OL.fenKey("a b c d e f"), "a b c -");
+  const ep = "7k/8/8/3pP3/8/8/8/7K w - d6 0 1";
+  assert.notStrictEqual(OL.fenKey(ep), OL.fenKey(ep.replace("d6","-")));
+  const pinned = "4r2k/8/8/3pP3/8/8/8/4K3 w - d6 0 1";
+  assert.strictEqual(OL.fenKey(pinned), OL.fenKey(pinned.replace("d6","-")));
   assert.strictEqual(OL.lookup(index, "8/8/8/8/8/8/8/8 w - - 0 1"), null);
 });
 
-test("openings: 50 семейств и их линии разбираются", function () {
+test("openings: все семейства и их линии разбираются", function () {
   assert.ok(guides.length >= 50);
   for (const g of guides) {
     assert.ok(g.name && g.idea && g.white.length && g.black.length && g.mistakes.length, g.id);
@@ -208,8 +212,9 @@ test("openings: 50 семейств и их линии разбираются", 
 test("openings: семейство и подпись", function () {
   const g = guides.find(function (x) { return x.id === "italian"; });
   const line = { name: "Italian Game: Giuoco Piano" };
-  assert.strictEqual(OL.family(line, guides), g);
-  assert.strictEqual(OL.label(line, guides), "Итальянская партия: Giuoco Piano");
+  assert.strictEqual(OL.family({name:"Italian Game"}, guides), g);
+  assert.strictEqual(OL.family(line, guides).id, "giuoco");
+  assert.strictEqual(OL.label(line, guides), "Джуоко пиано");
   assert.strictEqual(OL.label({ name: "Unknown Line" }, guides), "Unknown Line");
 });
 

@@ -1,6 +1,7 @@
 "use strict";
 const fs=require("fs"),path=require("path"),Engine=require("../assets/web/engine");
 const {createClient}=require("./stockfish-client"),{rows}=require("./benchmark-review");
+const version=fs.readFileSync(path.resolve(__dirname,"../app/build.gradle.kts"),"utf8").match(/versionName\s*=\s*"([^"]+)"/)[1];
 const previous=process.argv.indexOf("--previous"),old=previous>=0?require(path.resolve(process.argv[previous+1])):null;
 async function measure(mode,pipeline,batch){
   const client=createClient(process.env.STOCKFISH || "stockfish");
@@ -15,4 +16,4 @@ async function measure(mode,pipeline,batch){
     return {mode,initialMs:initial===null?null:Math.round(initial),completeMs:Math.round(elapsed),queries,white:list.filter(row=>row.color==="w").reduce((out,row)=>{out[row.key]=(out[row.key] || 0)+1;return out;},{})};
   }finally{client.quit();}
 }
-(async()=>{const output=[];for(const mode of process.argv.includes("--fast-only")?["fast"]:["fast","deep"]){if(old){const result=await measure(mode,old,false);output.push(Object.assign({version:"1.5.2.2"},result));console.log(JSON.stringify(output[output.length-1]));}const result=await measure(mode,require("../assets/web/review-pipeline"),true);output.push(Object.assign({version:"1.5.3"},result));console.log(JSON.stringify(output[output.length-1]));}if(process.env.BENCH_OUTPUT)fs.writeFileSync(process.env.BENCH_OUTPUT,JSON.stringify(output,null,2)+"\n");})().catch(error=>{console.error(error);process.exitCode=1;});
+(async()=>{const output=[];for(const mode of process.argv.includes("--fast-only")?["fast"]:["fast","deep"]){if(old){const result=await measure(mode,old,false);output.push(Object.assign({version:process.env.PREVIOUS_VERSION || "previous"},result));console.log(JSON.stringify(output[output.length-1]));}const result=await measure(mode,require("../assets/web/review-pipeline"),true);output.push(Object.assign({version},result));console.log(JSON.stringify(output[output.length-1]));}if(process.env.BENCH_OUTPUT)fs.writeFileSync(process.env.BENCH_OUTPUT,JSON.stringify(output,null,2)+"\n");})().catch(error=>{console.error(error);process.exitCode=1;});

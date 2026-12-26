@@ -1,15 +1,15 @@
 /* Индекс дебютов: ключ позиции (первые 4 поля FEN) -> линия. */
 (function (root, factory) {
-  const api = factory();
+  const api = factory(typeof module === "object" && module.exports ? require("./pgn.js") : root.FisherPgn);
   if (typeof module === "object" && module.exports) module.exports = api;
   else root.OpeningsLookup = api;
-})(typeof globalThis !== "undefined" ? globalThis : this, function () {
+})(typeof globalThis !== "undefined" ? globalThis : this, function (Pgn) {
   "use strict";
 
-  // Поле взятия на проходе в ключ не входит: lichess пишет там "-",
-  // хотя после двойного хода пешки движок мог бы указать поле.
+  // Only a legal en passant capture changes which moves are available.
   function fenKey(fen) {
     const p = String(fen).trim().split(/\s+/);
+    if (Pgn && /^[a-h][36]$/.test(p[3])) return Pgn.repetitionKey(fen);
     return p.slice(0, 3).join(" ") + " -";
   }
 
@@ -52,6 +52,11 @@
     if (!line) return "";
     const g = family(line, guides || []);
     if (!g) return line.name;
+    const prefix = g.match.find(name => name.includes(":") && line.name.startsWith(name));
+    if (prefix) {
+      const variation = line.name.slice(prefix.length).replace(/^[,: ]+/, "");
+      return variation ? g.name + ": " + variation : g.name;
+    }
     const sub = line.name.indexOf(":") >= 0 ? line.name.split(":").slice(1).join(":").trim() : "";
     return sub ? g.name + ": " + sub : g.name;
   }

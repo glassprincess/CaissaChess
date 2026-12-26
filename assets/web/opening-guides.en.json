@@ -7672,6 +7672,1554 @@
         "White moves the queen from d1 to f3. From f3, it controls e4. It attacks enemy pieces or pawns on e4, f7; whether a capture is possible depends on the reply and any pins.",
         "Black moves the pawn from f7 to f5. From f5, it controls e4."
       ]
+    },
+    {
+      "id": "najdorf",
+      "name": "Sicilian Defense: Najdorf Variation",
+      "eco": "B90",
+      "match": [
+        "Sicilian Defense: Najdorf Variation"
+      ],
+      "mainline": "1. e4 c5 2. Nf3 d6 3. d4 cxd4 4. Nxd4 Nf6 5. Nc3 a6 6. h3",
+      "idea": "The a6 pawn guards b5 and prepares queenside expansion.",
+      "white": [
+        "Support e4 before castling long."
+      ],
+      "black": [
+        "Watch d5 after playing e5."
+      ],
+      "mistakes": [
+        "Avoid a pawn storm while your king is in the centre."
+      ],
+      "tags": [],
+      "variations": [
+        {
+          "name": "Sicilian Defense: Najdorf Variation, Dekker Gambit",
+          "line": "1. e4 c5 2. Nf3 d6 3. d4 cxd4 4. Nxd4 Nf6 5. Nc3 a6 6. g4",
+          "notes": [
+            "White moves the pawn from e2 to e4. The move occupies the central square e4. From e4, it controls d5. It opens a diagonal for the bishop on f1.",
+            "Black moves the pawn from c7 to c5. From c5, it controls d4.",
+            "White moves the knight from g1 to f3. This develops a piece from its starting rank. From f3, it controls d4, e5.",
+            "Black moves the pawn from d7 to d6. From d6, it controls e5. It opens a diagonal for the bishop on c8.",
+            "White moves the pawn from d2 to d4. The move occupies the central square d4. From d4, it controls e5. It attacks enemy pieces or pawns on c5; whether a capture is possible depends on the reply and any pins. It opens a diagonal for the bishop on c1.",
+            "Black moves the pawn from c5 to d4 and captures the pawn. The move occupies the central square d4. From its new square, it controls c3, e3.",
+            "White moves the knight from f3 to d4 and captures the pawn. The move occupies the central square d4. From its new square, it controls c2, e2, b3, f3 and other squares.",
+            "Black moves the knight from g8 to f6. This develops a piece from its starting rank. From f6, it controls e4, d5. It attacks enemy pieces or pawns on e4; whether a capture is possible depends on the reply and any pins.",
+            "White moves the knight from b1 to c3. This develops a piece from its starting rank. From c3, it controls e4, d5.",
+            "Black moves the pawn from a7 to a6. From its new square, it controls b5.",
+            "White moves the pawn from g2 to g4. From its new square, it controls f5, h5."
+          ],
+          "tags": [
+            "gambit"
+          ],
+          "source": "lichess-org/chess-openings (CC0)"
+        },
+        {
+          "name": "Sicilian Defense: Najdorf Variation, Zagreb Variation",
+          "line": "1. e4 c5 2. Nf3 d6 3. d4 cxd4 4. Nxd4 Nf6 5. Nc3 a6 6. g3",
+          "notes": [
+            "White moves the pawn from e2 to e4. The move occupies the central square e4. From e4, it controls d5. It opens a diagonal for the bishop on f1.",
+            "Black moves the pawn from c7 to c5. From c5, it controls d4.",
+            "White moves the knight from g1 to f3. This develops a piece from its starting rank. From f3, it controls d4, e5.",
+            "Black moves the pawn from d7 to d6. From d6, it controls e5. It opens a diagonal for the bishop on c8.",
+            "White moves the pawn from d2 to d4. The move occupies the central square d4. From d4, it controls e5. It attacks enemy pieces or pawns on c5; whether a capture is possible depends on the reply and any pins. It opens a diagonal for the bishop on c1.",
+            "Black moves the pawn from c5 to d4 and captures the pawn. The move occupies the central square d4. From its new square, it controls c3, e3.",
+            "White moves the knight from f3 to d4 and captures the pawn. The move occupies the central square d4. From its new square, it controls c2, e2, b3, f3 and other squares.",
+            "Black moves the knight from g8 to f6. This develops a piece from its starting rank. From f6, it controls e4, d5. It attacks enemy pieces or pawns on e4; whether a capture is possible depends on the reply and any pins.",
+            "White moves the knight from b1 to c3. This develops a piece from its starting rank. From c3, it controls e4, d5.",
+            "Black moves the pawn from a7 to a6. From its new square, it controls b5.",
+            "White moves the pawn from g2 to g3. From its new square, it controls f4, h4."
+          ],
+          "tags": [],
+          "source": "lichess-org/chess-openings (CC0)"
+        },
+        {
+          "name": "Sicilian Defense: Najdorf Variation, Amsterdam Variation",
+          "line": "1. e4 c5 2. Nf3 d6 3. d4 cxd4 4. Nxd4 Nf6 5. Nc3 a6 6. f4",
+          "notes": [
+            "White moves the pawn from e2 to e4. The move occupies the central square e4. From e4, it controls d5. It opens a diagonal for the bishop on f1.",
+            "Black moves the pawn from c7 to c5. From c5, it controls d4.",
+            "White moves the knight from g1 to f3. This develops a piece from its starting rank. From f3, it controls d4, e5.",
+            "Black moves the pawn from d7 to d6. From d6, it controls e5. It opens a diagonal for the bishop on c8.",
+            "White moves the pawn from d2 to d4. The move occupies the central square d4. From d4, it controls e5. It attacks enemy pieces or pawns on c5; whether a capture is possible depends on the reply and any pins. It opens a diagonal for the bishop on c1.",
+            "Black moves the pawn from c5 to d4 and captures the pawn. The move occupies the central square d4. From its new square, it controls c3, e3.",
+            "White moves the knight from f3 to d4 and captures the pawn. The move occupies the central square d4. From its new square, it controls c2, e2, b3, f3 and other squares.",
+            "Black moves the knight from g8 to f6. This develops a piece from its starting rank. From f6, it controls e4, d5. It attacks enemy pieces or pawns on e4; whether a capture is possible depends on the reply and any pins.",
+            "White moves the knight from b1 to c3. This develops a piece from its starting rank. From c3, it controls e4, d5.",
+            "Black moves the pawn from a7 to a6. From its new square, it controls b5.",
+            "White moves the pawn from f2 to f4. From f4, it controls e5."
+          ],
+          "tags": [],
+          "source": "lichess-org/chess-openings (CC0)"
+        },
+        {
+          "name": "Sicilian Defense: Najdorf Variation, English Attack",
+          "line": "1. e4 c5 2. Nf3 d6 3. d4 cxd4 4. Nxd4 Nf6 5. Nc3 a6 6. Be3",
+          "notes": [
+            "White moves the pawn from e2 to e4. The move occupies the central square e4. From e4, it controls d5. It opens a diagonal for the bishop on f1.",
+            "Black moves the pawn from c7 to c5. From c5, it controls d4.",
+            "White moves the knight from g1 to f3. This develops a piece from its starting rank. From f3, it controls d4, e5.",
+            "Black moves the pawn from d7 to d6. From d6, it controls e5. It opens a diagonal for the bishop on c8.",
+            "White moves the pawn from d2 to d4. The move occupies the central square d4. From d4, it controls e5. It attacks enemy pieces or pawns on c5; whether a capture is possible depends on the reply and any pins. It opens a diagonal for the bishop on c1.",
+            "Black moves the pawn from c5 to d4 and captures the pawn. The move occupies the central square d4. From its new square, it controls c3, e3.",
+            "White moves the knight from f3 to d4 and captures the pawn. The move occupies the central square d4. From its new square, it controls c2, e2, b3, f3 and other squares.",
+            "Black moves the knight from g8 to f6. This develops a piece from its starting rank. From f6, it controls e4, d5. It attacks enemy pieces or pawns on e4; whether a capture is possible depends on the reply and any pins.",
+            "White moves the knight from b1 to c3. This develops a piece from its starting rank. From c3, it controls e4, d5.",
+            "Black moves the pawn from a7 to a6. From its new square, it controls b5.",
+            "White moves the bishop from c1 to e3. This develops a piece from its starting rank. From e3, it controls d4."
+          ],
+          "tags": [
+            "attack"
+          ],
+          "source": "lichess-org/chess-openings (CC0)"
+        },
+        {
+          "name": "Sicilian Defense: Najdorf Variation, Lipnitsky Attack",
+          "line": "1. e4 c5 2. Nf3 d6 3. d4 cxd4 4. Nxd4 Nf6 5. Nc3 a6 6. Bc4",
+          "notes": [
+            "White moves the pawn from e2 to e4. The move occupies the central square e4. From e4, it controls d5. It opens a diagonal for the bishop on f1.",
+            "Black moves the pawn from c7 to c5. From c5, it controls d4.",
+            "White moves the knight from g1 to f3. This develops a piece from its starting rank. From f3, it controls d4, e5.",
+            "Black moves the pawn from d7 to d6. From d6, it controls e5. It opens a diagonal for the bishop on c8.",
+            "White moves the pawn from d2 to d4. The move occupies the central square d4. From d4, it controls e5. It attacks enemy pieces or pawns on c5; whether a capture is possible depends on the reply and any pins. It opens a diagonal for the bishop on c1.",
+            "Black moves the pawn from c5 to d4 and captures the pawn. The move occupies the central square d4. From its new square, it controls c3, e3.",
+            "White moves the knight from f3 to d4 and captures the pawn. The move occupies the central square d4. From its new square, it controls c2, e2, b3, f3 and other squares.",
+            "Black moves the knight from g8 to f6. This develops a piece from its starting rank. From f6, it controls e4, d5. It attacks enemy pieces or pawns on e4; whether a capture is possible depends on the reply and any pins.",
+            "White moves the knight from b1 to c3. This develops a piece from its starting rank. From c3, it controls e4, d5.",
+            "Black moves the pawn from a7 to a6. From its new square, it controls b5.",
+            "White moves the bishop from f1 to c4. This develops a piece from its starting rank. From c4, it controls d5. It attacks enemy pieces or pawns on a6, f7; whether a capture is possible depends on the reply and any pins."
+          ],
+          "tags": [
+            "attack"
+          ],
+          "source": "lichess-org/chess-openings (CC0)"
+        },
+        {
+          "name": "Sicilian Defense: Najdorf Variation, Petronić Attack",
+          "line": "1. e4 c5 2. Nf3 d6 3. d4 cxd4 4. Nxd4 Nf6 5. Nc3 a6 6. Rg1",
+          "notes": [
+            "White moves the pawn from e2 to e4. The move occupies the central square e4. From e4, it controls d5. It opens a diagonal for the bishop on f1.",
+            "Black moves the pawn from c7 to c5. From c5, it controls d4.",
+            "White moves the knight from g1 to f3. This develops a piece from its starting rank. From f3, it controls d4, e5.",
+            "Black moves the pawn from d7 to d6. From d6, it controls e5. It opens a diagonal for the bishop on c8.",
+            "White moves the pawn from d2 to d4. The move occupies the central square d4. From d4, it controls e5. It attacks enemy pieces or pawns on c5; whether a capture is possible depends on the reply and any pins. It opens a diagonal for the bishop on c1.",
+            "Black moves the pawn from c5 to d4 and captures the pawn. The move occupies the central square d4. From its new square, it controls c3, e3.",
+            "White moves the knight from f3 to d4 and captures the pawn. The move occupies the central square d4. From its new square, it controls c2, e2, b3, f3 and other squares.",
+            "Black moves the knight from g8 to f6. This develops a piece from its starting rank. From f6, it controls e4, d5. It attacks enemy pieces or pawns on e4; whether a capture is possible depends on the reply and any pins.",
+            "White moves the knight from b1 to c3. This develops a piece from its starting rank. From c3, it controls e4, d5.",
+            "Black moves the pawn from a7 to a6. From its new square, it controls b5.",
+            "White moves the rook from h1 to g1. From its new square, it controls f1, h1, g2."
+          ],
+          "tags": [
+            "attack"
+          ],
+          "source": "lichess-org/chess-openings (CC0)"
+        },
+        {
+          "name": "Sicilian Defense: Najdorf Variation, Yates Variation",
+          "line": "1. e4 c5 2. Nf3 d6 3. d4 cxd4 4. Nxd4 Nf6 5. Nc3 a6 6. Bd3",
+          "notes": [
+            "White moves the pawn from e2 to e4. The move occupies the central square e4. From e4, it controls d5. It opens a diagonal for the bishop on f1.",
+            "Black moves the pawn from c7 to c5. From c5, it controls d4.",
+            "White moves the knight from g1 to f3. This develops a piece from its starting rank. From f3, it controls d4, e5.",
+            "Black moves the pawn from d7 to d6. From d6, it controls e5. It opens a diagonal for the bishop on c8.",
+            "White moves the pawn from d2 to d4. The move occupies the central square d4. From d4, it controls e5. It attacks enemy pieces or pawns on c5; whether a capture is possible depends on the reply and any pins. It opens a diagonal for the bishop on c1.",
+            "Black moves the pawn from c5 to d4 and captures the pawn. The move occupies the central square d4. From its new square, it controls c3, e3.",
+            "White moves the knight from f3 to d4 and captures the pawn. The move occupies the central square d4. From its new square, it controls c2, e2, b3, f3 and other squares.",
+            "Black moves the knight from g8 to f6. This develops a piece from its starting rank. From f6, it controls e4, d5. It attacks enemy pieces or pawns on e4; whether a capture is possible depends on the reply and any pins.",
+            "White moves the knight from b1 to c3. This develops a piece from its starting rank. From c3, it controls e4, d5.",
+            "Black moves the pawn from a7 to a6. From its new square, it controls b5.",
+            "White moves the bishop from f1 to d3. This develops a piece from its starting rank. From d3, it controls e4. It attacks enemy pieces or pawns on a6; whether a capture is possible depends on the reply and any pins."
+          ],
+          "tags": [],
+          "source": "lichess-org/chess-openings (CC0)"
+        },
+        {
+          "name": "Sicilian Defense: Najdorf Variation, Opocensky Variation",
+          "line": "1. e4 c5 2. Nf3 d6 3. d4 cxd4 4. Nxd4 Nf6 5. Nc3 a6 6. Be2",
+          "notes": [
+            "White moves the pawn from e2 to e4. The move occupies the central square e4. From e4, it controls d5. It opens a diagonal for the bishop on f1.",
+            "Black moves the pawn from c7 to c5. From c5, it controls d4.",
+            "White moves the knight from g1 to f3. This develops a piece from its starting rank. From f3, it controls d4, e5.",
+            "Black moves the pawn from d7 to d6. From d6, it controls e5. It opens a diagonal for the bishop on c8.",
+            "White moves the pawn from d2 to d4. The move occupies the central square d4. From d4, it controls e5. It attacks enemy pieces or pawns on c5; whether a capture is possible depends on the reply and any pins. It opens a diagonal for the bishop on c1.",
+            "Black moves the pawn from c5 to d4 and captures the pawn. The move occupies the central square d4. From its new square, it controls c3, e3.",
+            "White moves the knight from f3 to d4 and captures the pawn. The move occupies the central square d4. From its new square, it controls c2, e2, b3, f3 and other squares.",
+            "Black moves the knight from g8 to f6. This develops a piece from its starting rank. From f6, it controls e4, d5. It attacks enemy pieces or pawns on e4; whether a capture is possible depends on the reply and any pins.",
+            "White moves the knight from b1 to c3. This develops a piece from its starting rank. From c3, it controls e4, d5.",
+            "Black moves the pawn from a7 to a6. From its new square, it controls b5.",
+            "White moves the bishop from f1 to e2. This develops a piece from its starting rank. From its new square, it controls d1, f1, d3, f3 and other squares. It attacks enemy pieces or pawns on a6; whether a capture is possible depends on the reply and any pins."
+          ],
+          "tags": [],
+          "source": "lichess-org/chess-openings (CC0)"
+        },
+        {
+          "name": "Sicilian Defense: Najdorf Variation",
+          "line": "1. e4 c5 2. Nf3 d6 3. d4 cxd4 4. Nxd4 Nf6 5. Nc3 a6 6. Bg5",
+          "notes": [
+            "White moves the pawn from e2 to e4. The move occupies the central square e4. From e4, it controls d5. It opens a diagonal for the bishop on f1.",
+            "Black moves the pawn from c7 to c5. From c5, it controls d4.",
+            "White moves the knight from g1 to f3. This develops a piece from its starting rank. From f3, it controls d4, e5.",
+            "Black moves the pawn from d7 to d6. From d6, it controls e5. It opens a diagonal for the bishop on c8.",
+            "White moves the pawn from d2 to d4. The move occupies the central square d4. From d4, it controls e5. It attacks enemy pieces or pawns on c5; whether a capture is possible depends on the reply and any pins. It opens a diagonal for the bishop on c1.",
+            "Black moves the pawn from c5 to d4 and captures the pawn. The move occupies the central square d4. From its new square, it controls c3, e3.",
+            "White moves the knight from f3 to d4 and captures the pawn. The move occupies the central square d4. From its new square, it controls c2, e2, b3, f3 and other squares.",
+            "Black moves the knight from g8 to f6. This develops a piece from its starting rank. From f6, it controls e4, d5. It attacks enemy pieces or pawns on e4; whether a capture is possible depends on the reply and any pins.",
+            "White moves the knight from b1 to c3. This develops a piece from its starting rank. From c3, it controls e4, d5.",
+            "Black moves the pawn from a7 to a6. From its new square, it controls b5.",
+            "White moves the bishop from c1 to g5. This develops a piece from its starting rank. From its new square, it controls c1, d2, e3, f4 and other squares. It attacks enemy pieces or pawns on f6; whether a capture is possible depends on the reply and any pins."
+          ],
+          "tags": [],
+          "source": "lichess-org/chess-openings (CC0)"
+        },
+        {
+          "name": "Sicilian Defense: Najdorf Variation, English Attack, Anti-English",
+          "line": "1. e4 c5 2. Nf3 d6 3. d4 cxd4 4. Nxd4 Nf6 5. Nc3 a6 6. Be3 Ng4",
+          "notes": [
+            "White moves the pawn from e2 to e4. The move occupies the central square e4. From e4, it controls d5. It opens a diagonal for the bishop on f1.",
+            "Black moves the pawn from c7 to c5. From c5, it controls d4.",
+            "White moves the knight from g1 to f3. This develops a piece from its starting rank. From f3, it controls d4, e5.",
+            "Black moves the pawn from d7 to d6. From d6, it controls e5. It opens a diagonal for the bishop on c8.",
+            "White moves the pawn from d2 to d4. The move occupies the central square d4. From d4, it controls e5. It attacks enemy pieces or pawns on c5; whether a capture is possible depends on the reply and any pins. It opens a diagonal for the bishop on c1.",
+            "Black moves the pawn from c5 to d4 and captures the pawn. The move occupies the central square d4. From its new square, it controls c3, e3.",
+            "White moves the knight from f3 to d4 and captures the pawn. The move occupies the central square d4. From its new square, it controls c2, e2, b3, f3 and other squares.",
+            "Black moves the knight from g8 to f6. This develops a piece from its starting rank. From f6, it controls e4, d5. It attacks enemy pieces or pawns on e4; whether a capture is possible depends on the reply and any pins.",
+            "White moves the knight from b1 to c3. This develops a piece from its starting rank. From c3, it controls e4, d5.",
+            "Black moves the pawn from a7 to a6. From its new square, it controls b5.",
+            "White moves the bishop from c1 to e3. This develops a piece from its starting rank. From e3, it controls d4.",
+            "Black moves the knight from f6 to g4. From g4, it controls e5. It attacks enemy pieces or pawns on f2, h2, e3; whether a capture is possible depends on the reply and any pins."
+          ],
+          "tags": [
+            "attack"
+          ],
+          "source": "lichess-org/chess-openings (CC0)"
+        },
+        {
+          "name": "Sicilian Defense: Najdorf Variation, Polugaevsky Variation",
+          "line": "1. e4 c5 2. Nf3 d6 3. d4 cxd4 4. Nxd4 Nf6 5. Nc3 a6 6. Bg5 e6 7. f4 b5",
+          "notes": [
+            "White moves the pawn from e2 to e4. The move occupies the central square e4. From e4, it controls d5. It opens a diagonal for the bishop on f1.",
+            "Black moves the pawn from c7 to c5. From c5, it controls d4.",
+            "White moves the knight from g1 to f3. This develops a piece from its starting rank. From f3, it controls d4, e5.",
+            "Black moves the pawn from d7 to d6. From d6, it controls e5. It opens a diagonal for the bishop on c8.",
+            "White moves the pawn from d2 to d4. The move occupies the central square d4. From d4, it controls e5. It attacks enemy pieces or pawns on c5; whether a capture is possible depends on the reply and any pins. It opens a diagonal for the bishop on c1.",
+            "Black moves the pawn from c5 to d4 and captures the pawn. The move occupies the central square d4. From its new square, it controls c3, e3.",
+            "White moves the knight from f3 to d4 and captures the pawn. The move occupies the central square d4. From its new square, it controls c2, e2, b3, f3 and other squares.",
+            "Black moves the knight from g8 to f6. This develops a piece from its starting rank. From f6, it controls e4, d5. It attacks enemy pieces or pawns on e4; whether a capture is possible depends on the reply and any pins.",
+            "White moves the knight from b1 to c3. This develops a piece from its starting rank. From c3, it controls e4, d5.",
+            "Black moves the pawn from a7 to a6. From its new square, it controls b5.",
+            "White moves the bishop from c1 to g5. This develops a piece from its starting rank. From its new square, it controls c1, d2, e3, f4 and other squares. It attacks enemy pieces or pawns on f6; whether a capture is possible depends on the reply and any pins.",
+            "Black moves the pawn from e7 to e6. From e6, it controls d5. It opens a diagonal for the bishop on f8.",
+            "White moves the pawn from f2 to f4. From f4, it controls e5.",
+            "Black moves the pawn from b7 to b5. From its new square, it controls a4, c4."
+          ],
+          "tags": [],
+          "source": "lichess-org/chess-openings (CC0)"
+        },
+        {
+          "name": "Sicilian Defense: Najdorf Variation, Neo-Classical Defense",
+          "line": "1. e4 c5 2. Nf3 d6 3. d4 cxd4 4. Nxd4 Nf6 5. Nc3 a6 6. Bg5 e6 7. f4 Nc6",
+          "notes": [
+            "White moves the pawn from e2 to e4. The move occupies the central square e4. From e4, it controls d5. It opens a diagonal for the bishop on f1.",
+            "Black moves the pawn from c7 to c5. From c5, it controls d4.",
+            "White moves the knight from g1 to f3. This develops a piece from its starting rank. From f3, it controls d4, e5.",
+            "Black moves the pawn from d7 to d6. From d6, it controls e5. It opens a diagonal for the bishop on c8.",
+            "White moves the pawn from d2 to d4. The move occupies the central square d4. From d4, it controls e5. It attacks enemy pieces or pawns on c5; whether a capture is possible depends on the reply and any pins. It opens a diagonal for the bishop on c1.",
+            "Black moves the pawn from c5 to d4 and captures the pawn. The move occupies the central square d4. From its new square, it controls c3, e3.",
+            "White moves the knight from f3 to d4 and captures the pawn. The move occupies the central square d4. From its new square, it controls c2, e2, b3, f3 and other squares.",
+            "Black moves the knight from g8 to f6. This develops a piece from its starting rank. From f6, it controls e4, d5. It attacks enemy pieces or pawns on e4; whether a capture is possible depends on the reply and any pins.",
+            "White moves the knight from b1 to c3. This develops a piece from its starting rank. From c3, it controls e4, d5.",
+            "Black moves the pawn from a7 to a6. From its new square, it controls b5.",
+            "White moves the bishop from c1 to g5. This develops a piece from its starting rank. From its new square, it controls c1, d2, e3, f4 and other squares. It attacks enemy pieces or pawns on f6; whether a capture is possible depends on the reply and any pins.",
+            "Black moves the pawn from e7 to e6. From e6, it controls d5. It opens a diagonal for the bishop on f8.",
+            "White moves the pawn from f2 to f4. From f4, it controls e5.",
+            "Black moves the knight from b8 to c6. This develops a piece from its starting rank. From c6, it controls d4, e5. It attacks enemy pieces or pawns on d4; whether a capture is possible depends on the reply and any pins."
+          ],
+          "tags": [],
+          "source": "lichess-org/chess-openings (CC0)"
+        }
+      ],
+      "notes": [
+        "White moves the pawn from e2 to e4. The move occupies the central square e4. From e4, it controls d5. It opens a diagonal for the bishop on f1.",
+        "Black moves the pawn from c7 to c5. From c5, it controls d4.",
+        "White moves the knight from g1 to f3. This develops a piece from its starting rank. From f3, it controls d4, e5.",
+        "Black moves the pawn from d7 to d6. From d6, it controls e5. It opens a diagonal for the bishop on c8.",
+        "White moves the pawn from d2 to d4. The move occupies the central square d4. From d4, it controls e5. It attacks enemy pieces or pawns on c5; whether a capture is possible depends on the reply and any pins. It opens a diagonal for the bishop on c1.",
+        "Black moves the pawn from c5 to d4 and captures the pawn. The move occupies the central square d4. From its new square, it controls c3, e3.",
+        "White moves the knight from f3 to d4 and captures the pawn. The move occupies the central square d4. From its new square, it controls c2, e2, b3, f3 and other squares.",
+        "Black moves the knight from g8 to f6. This develops a piece from its starting rank. From f6, it controls e4, d5. It attacks enemy pieces or pawns on e4; whether a capture is possible depends on the reply and any pins.",
+        "White moves the knight from b1 to c3. This develops a piece from its starting rank. From c3, it controls e4, d5.",
+        "Black moves the pawn from a7 to a6. From its new square, it controls b5.",
+        "White moves the pawn from h2 to h3. From its new square, it controls g4."
+      ]
+    },
+    {
+      "id": "accelerated-dragon",
+      "name": "Sicilian Defense: Accelerated Dragon",
+      "eco": "B36",
+      "match": [
+        "Sicilian Defense: Accelerated Dragon"
+      ],
+      "mainline": "1. e4 c5 2. Nf3 Nc6 3. d4 cxd4 4. Nxd4 g6 5. c4",
+      "idea": "Black keeps the pawn on d7 to play d5 in one move.",
+      "white": [
+        "Play c4 to restrain d5."
+      ],
+      "black": [
+        "Look for d5 before White secures the centre."
+      ],
+      "mistakes": [
+        "An early d6 costs a tempo on the way to d5."
+      ],
+      "tags": [],
+      "variations": [
+        {
+          "name": "Sicilian Defense: Accelerated Dragon, Modern Variation",
+          "line": "1. e4 c5 2. Nf3 Nc6 3. d4 cxd4 4. Nxd4 g6 5. Nc3",
+          "notes": [
+            "White moves the pawn from e2 to e4. The move occupies the central square e4. From e4, it controls d5. It opens a diagonal for the bishop on f1.",
+            "Black moves the pawn from c7 to c5. From c5, it controls d4.",
+            "White moves the knight from g1 to f3. This develops a piece from its starting rank. From f3, it controls d4, e5.",
+            "Black moves the knight from b8 to c6. This develops a piece from its starting rank. From c6, it controls d4, e5.",
+            "White moves the pawn from d2 to d4. The move occupies the central square d4. From d4, it controls e5. It attacks enemy pieces or pawns on c5; whether a capture is possible depends on the reply and any pins. It opens a diagonal for the bishop on c1.",
+            "Black moves the pawn from c5 to d4 and captures the pawn. The move occupies the central square d4. From its new square, it controls c3, e3.",
+            "White moves the knight from f3 to d4 and captures the pawn. The move occupies the central square d4. From its new square, it controls c2, e2, b3, f3 and other squares. It attacks enemy pieces or pawns on c6; whether a capture is possible depends on the reply and any pins.",
+            "Black moves the pawn from g7 to g6. From its new square, it controls f5, h5.",
+            "White moves the knight from b1 to c3. This develops a piece from its starting rank. From c3, it controls e4, d5."
+          ],
+          "tags": [],
+          "source": "lichess-org/chess-openings (CC0)"
+        },
+        {
+          "name": "Sicilian Defense: Accelerated Dragon, Exchange Variation",
+          "line": "1. e4 c5 2. Nf3 Nc6 3. d4 cxd4 4. Nxd4 g6 5. Nxc6",
+          "notes": [
+            "White moves the pawn from e2 to e4. The move occupies the central square e4. From e4, it controls d5. It opens a diagonal for the bishop on f1.",
+            "Black moves the pawn from c7 to c5. From c5, it controls d4.",
+            "White moves the knight from g1 to f3. This develops a piece from its starting rank. From f3, it controls d4, e5.",
+            "Black moves the knight from b8 to c6. This develops a piece from its starting rank. From c6, it controls d4, e5.",
+            "White moves the pawn from d2 to d4. The move occupies the central square d4. From d4, it controls e5. It attacks enemy pieces or pawns on c5; whether a capture is possible depends on the reply and any pins. It opens a diagonal for the bishop on c1.",
+            "Black moves the pawn from c5 to d4 and captures the pawn. The move occupies the central square d4. From its new square, it controls c3, e3.",
+            "White moves the knight from f3 to d4 and captures the pawn. The move occupies the central square d4. From its new square, it controls c2, e2, b3, f3 and other squares. It attacks enemy pieces or pawns on c6; whether a capture is possible depends on the reply and any pins.",
+            "Black moves the pawn from g7 to g6. From its new square, it controls f5, h5.",
+            "White moves the knight from d4 to c6 and captures the knight. From c6, it controls d4, e5. It attacks enemy pieces or pawns on a7, e7, d8; whether a capture is possible depends on the reply and any pins."
+          ],
+          "tags": [],
+          "source": "lichess-org/chess-openings (CC0)"
+        },
+        {
+          "name": "Sicilian Defense: Accelerated Dragon, Modern Bc4 Variation",
+          "line": "1. e4 c5 2. Nf3 Nc6 3. d4 cxd4 4. Nxd4 g6 5. Nc3 Bg7 6. Be3 Nf6 7. Bc4",
+          "notes": [
+            "White moves the pawn from e2 to e4. The move occupies the central square e4. From e4, it controls d5. It opens a diagonal for the bishop on f1.",
+            "Black moves the pawn from c7 to c5. From c5, it controls d4.",
+            "White moves the knight from g1 to f3. This develops a piece from its starting rank. From f3, it controls d4, e5.",
+            "Black moves the knight from b8 to c6. This develops a piece from its starting rank. From c6, it controls d4, e5.",
+            "White moves the pawn from d2 to d4. The move occupies the central square d4. From d4, it controls e5. It attacks enemy pieces or pawns on c5; whether a capture is possible depends on the reply and any pins. It opens a diagonal for the bishop on c1.",
+            "Black moves the pawn from c5 to d4 and captures the pawn. The move occupies the central square d4. From its new square, it controls c3, e3.",
+            "White moves the knight from f3 to d4 and captures the pawn. The move occupies the central square d4. From its new square, it controls c2, e2, b3, f3 and other squares. It attacks enemy pieces or pawns on c6; whether a capture is possible depends on the reply and any pins.",
+            "Black moves the pawn from g7 to g6. From its new square, it controls f5, h5.",
+            "White moves the knight from b1 to c3. This develops a piece from its starting rank. From c3, it controls e4, d5.",
+            "Black moves the bishop from f8 to g7. This develops a piece from its starting rank. From g7, it controls d4, e5. It attacks enemy pieces or pawns on d4; whether a capture is possible depends on the reply and any pins.",
+            "White moves the bishop from c1 to e3. This develops a piece from its starting rank. From e3, it controls d4.",
+            "Black moves the knight from g8 to f6. This develops a piece from its starting rank. From f6, it controls e4, d5. It attacks enemy pieces or pawns on e4; whether a capture is possible depends on the reply and any pins.",
+            "White moves the bishop from f1 to c4. This develops a piece from its starting rank. From c4, it controls d5. It attacks enemy pieces or pawns on f7; whether a capture is possible depends on the reply and any pins."
+          ],
+          "tags": [],
+          "source": "lichess-org/chess-openings (CC0)"
+        },
+        {
+          "name": "Sicilian Defense: Accelerated Dragon, Simagin Variation",
+          "line": "1. e4 c5 2. Nf3 Nc6 3. d4 cxd4 4. Nxd4 g6 5. c4 Bg7 6. Nc2 d6 7. Be2 Nh6",
+          "notes": [
+            "White moves the pawn from e2 to e4. The move occupies the central square e4. From e4, it controls d5. It opens a diagonal for the bishop on f1.",
+            "Black moves the pawn from c7 to c5. From c5, it controls d4.",
+            "White moves the knight from g1 to f3. This develops a piece from its starting rank. From f3, it controls d4, e5.",
+            "Black moves the knight from b8 to c6. This develops a piece from its starting rank. From c6, it controls d4, e5.",
+            "White moves the pawn from d2 to d4. The move occupies the central square d4. From d4, it controls e5. It attacks enemy pieces or pawns on c5; whether a capture is possible depends on the reply and any pins. It opens a diagonal for the bishop on c1.",
+            "Black moves the pawn from c5 to d4 and captures the pawn. The move occupies the central square d4. From its new square, it controls c3, e3.",
+            "White moves the knight from f3 to d4 and captures the pawn. The move occupies the central square d4. From its new square, it controls c2, e2, b3, f3 and other squares. It attacks enemy pieces or pawns on c6; whether a capture is possible depends on the reply and any pins.",
+            "Black moves the pawn from g7 to g6. From its new square, it controls f5, h5.",
+            "White moves the pawn from c2 to c4. From c4, it controls d5.",
+            "Black moves the bishop from f8 to g7. This develops a piece from its starting rank. From g7, it controls d4, e5. It attacks enemy pieces or pawns on d4; whether a capture is possible depends on the reply and any pins.",
+            "White moves the knight from d4 to c2. From c2, it controls d4.",
+            "Black moves the pawn from d7 to d6. From d6, it controls e5. It opens a diagonal for the bishop on c8.",
+            "White moves the bishop from f1 to e2. This develops a piece from its starting rank. From its new square, it controls d1, f1, d3, f3 and other squares.",
+            "Black moves the knight from g8 to h6. This develops a piece from its starting rank. From its new square, it controls g4, f5, f7, g8."
+          ],
+          "tags": [],
+          "source": "lichess-org/chess-openings (CC0)"
+        },
+        {
+          "name": "Sicilian Defense: Accelerated Dragon, Maróczy Bind, Breyer Variation",
+          "line": "1. e4 c5 2. Nf3 Nc6 3. d4 cxd4 4. Nxd4 g6 5. c4 Bg7 6. Be3 Nf6 7. Nc3 Ng4",
+          "notes": [
+            "White moves the pawn from e2 to e4. The move occupies the central square e4. From e4, it controls d5. It opens a diagonal for the bishop on f1.",
+            "Black moves the pawn from c7 to c5. From c5, it controls d4.",
+            "White moves the knight from g1 to f3. This develops a piece from its starting rank. From f3, it controls d4, e5.",
+            "Black moves the knight from b8 to c6. This develops a piece from its starting rank. From c6, it controls d4, e5.",
+            "White moves the pawn from d2 to d4. The move occupies the central square d4. From d4, it controls e5. It attacks enemy pieces or pawns on c5; whether a capture is possible depends on the reply and any pins. It opens a diagonal for the bishop on c1.",
+            "Black moves the pawn from c5 to d4 and captures the pawn. The move occupies the central square d4. From its new square, it controls c3, e3.",
+            "White moves the knight from f3 to d4 and captures the pawn. The move occupies the central square d4. From its new square, it controls c2, e2, b3, f3 and other squares. It attacks enemy pieces or pawns on c6; whether a capture is possible depends on the reply and any pins.",
+            "Black moves the pawn from g7 to g6. From its new square, it controls f5, h5.",
+            "White moves the pawn from c2 to c4. From c4, it controls d5.",
+            "Black moves the bishop from f8 to g7. This develops a piece from its starting rank. From g7, it controls d4, e5. It attacks enemy pieces or pawns on d4; whether a capture is possible depends on the reply and any pins.",
+            "White moves the bishop from c1 to e3. This develops a piece from its starting rank. From e3, it controls d4.",
+            "Black moves the knight from g8 to f6. This develops a piece from its starting rank. From f6, it controls e4, d5. It attacks enemy pieces or pawns on e4; whether a capture is possible depends on the reply and any pins.",
+            "White moves the knight from b1 to c3. This develops a piece from its starting rank. From c3, it controls e4, d5.",
+            "Black moves the knight from f6 to g4. From g4, it controls e5. It attacks enemy pieces or pawns on f2, h2, e3; whether a capture is possible depends on the reply and any pins."
+          ],
+          "tags": [],
+          "source": "lichess-org/chess-openings (CC0)"
+        },
+        {
+          "name": "Sicilian Defense: Accelerated Dragon, Maróczy Bind, Gurgenidze Variation",
+          "line": "1. e4 c5 2. Nf3 Nc6 3. d4 cxd4 4. Nxd4 g6 5. c4 Nf6 6. Nc3 Nxd4 7. Qxd4 d6",
+          "notes": [
+            "White moves the pawn from e2 to e4. The move occupies the central square e4. From e4, it controls d5. It opens a diagonal for the bishop on f1.",
+            "Black moves the pawn from c7 to c5. From c5, it controls d4.",
+            "White moves the knight from g1 to f3. This develops a piece from its starting rank. From f3, it controls d4, e5.",
+            "Black moves the knight from b8 to c6. This develops a piece from its starting rank. From c6, it controls d4, e5.",
+            "White moves the pawn from d2 to d4. The move occupies the central square d4. From d4, it controls e5. It attacks enemy pieces or pawns on c5; whether a capture is possible depends on the reply and any pins. It opens a diagonal for the bishop on c1.",
+            "Black moves the pawn from c5 to d4 and captures the pawn. The move occupies the central square d4. From its new square, it controls c3, e3.",
+            "White moves the knight from f3 to d4 and captures the pawn. The move occupies the central square d4. From its new square, it controls c2, e2, b3, f3 and other squares. It attacks enemy pieces or pawns on c6; whether a capture is possible depends on the reply and any pins.",
+            "Black moves the pawn from g7 to g6. From its new square, it controls f5, h5.",
+            "White moves the pawn from c2 to c4. From c4, it controls d5.",
+            "Black moves the knight from g8 to f6. This develops a piece from its starting rank. From f6, it controls e4, d5. It attacks enemy pieces or pawns on e4; whether a capture is possible depends on the reply and any pins.",
+            "White moves the knight from b1 to c3. This develops a piece from its starting rank. From c3, it controls e4, d5.",
+            "Black moves the knight from c6 to d4 and captures the knight. The move occupies the central square d4. From its new square, it controls c2, e2, b3, f3 and other squares.",
+            "White moves the queen from d1 to d4 and captures the knight. The move occupies the central square d4. From d4, it controls e4, d5, e5. It attacks enemy pieces or pawns on f6, a7, d7; whether a capture is possible depends on the reply and any pins.",
+            "Black moves the pawn from d7 to d6. From d6, it controls e5. It opens a diagonal for the bishop on c8."
+          ],
+          "tags": [],
+          "source": "lichess-org/chess-openings (CC0)"
+        }
+      ],
+      "notes": [
+        "White moves the pawn from e2 to e4. The move occupies the central square e4. From e4, it controls d5. It opens a diagonal for the bishop on f1.",
+        "Black moves the pawn from c7 to c5. From c5, it controls d4.",
+        "White moves the knight from g1 to f3. This develops a piece from its starting rank. From f3, it controls d4, e5.",
+        "Black moves the knight from b8 to c6. This develops a piece from its starting rank. From c6, it controls d4, e5.",
+        "White moves the pawn from d2 to d4. The move occupies the central square d4. From d4, it controls e5. It attacks enemy pieces or pawns on c5; whether a capture is possible depends on the reply and any pins. It opens a diagonal for the bishop on c1.",
+        "Black moves the pawn from c5 to d4 and captures the pawn. The move occupies the central square d4. From its new square, it controls c3, e3.",
+        "White moves the knight from f3 to d4 and captures the pawn. The move occupies the central square d4. From its new square, it controls c2, e2, b3, f3 and other squares. It attacks enemy pieces or pawns on c6; whether a capture is possible depends on the reply and any pins.",
+        "Black moves the pawn from g7 to g6. From its new square, it controls f5, h5.",
+        "White moves the pawn from c2 to c4. From c4, it controls d5."
+      ]
+    },
+    {
+      "id": "winawer",
+      "name": "French Defense: Winawer Variation",
+      "eco": "C16",
+      "match": [
+        "French Defense: Winawer Variation"
+      ],
+      "mainline": "1. e4 e6 2. d4 d5 3. Nc3 Bb4 4. e5",
+      "idea": "The bishop pins the c3 knight and increases pressure on e4.",
+      "white": [
+        "Use the bishop pair after an exchange on c3."
+      ],
+      "black": [
+        "Challenge the pawn chain with c5."
+      ],
+      "mistakes": [
+        "Check the reply on c3 before taking on g7."
+      ],
+      "tags": [],
+      "variations": [
+        {
+          "name": "French Defense: Winawer Variation, Alekhine-Maróczy Gambit",
+          "line": "1. e4 e6 2. d4 d5 3. Nc3 Bb4 4. Ne2",
+          "notes": [
+            "White moves the pawn from e2 to e4. The move occupies the central square e4. From e4, it controls d5. It opens a diagonal for the bishop on f1.",
+            "Black moves the pawn from e7 to e6. From e6, it controls d5. It opens a diagonal for the bishop on f8.",
+            "White moves the pawn from d2 to d4. The move occupies the central square d4. From d4, it controls e5. It opens a diagonal for the bishop on c1.",
+            "Black moves the pawn from d7 to d5. The move occupies the central square d5. From d5, it controls e4. It attacks enemy pieces or pawns on e4; whether a capture is possible depends on the reply and any pins. It opens a diagonal for the bishop on c8.",
+            "White moves the knight from b1 to c3. This develops a piece from its starting rank. From c3, it controls e4, d5. It attacks enemy pieces or pawns on d5; whether a capture is possible depends on the reply and any pins.",
+            "Black moves the bishop from f8 to b4. This develops a piece from its starting rank. From its new square, it controls a3, c3, a5, c5 and other squares. It attacks enemy pieces or pawns on c3; whether a capture is possible depends on the reply and any pins.",
+            "White moves the knight from g1 to e2. This develops a piece from its starting rank. From e2, it controls d4."
+          ],
+          "tags": [
+            "gambit"
+          ],
+          "source": "lichess-org/chess-openings (CC0)"
+        },
+        {
+          "name": "French Defense: Winawer Variation, Fingerslip Variation",
+          "line": "1. e4 e6 2. d4 d5 3. Nc3 Bb4 4. Bd2",
+          "notes": [
+            "White moves the pawn from e2 to e4. The move occupies the central square e4. From e4, it controls d5. It opens a diagonal for the bishop on f1.",
+            "Black moves the pawn from e7 to e6. From e6, it controls d5. It opens a diagonal for the bishop on f8.",
+            "White moves the pawn from d2 to d4. The move occupies the central square d4. From d4, it controls e5. It opens a diagonal for the bishop on c1.",
+            "Black moves the pawn from d7 to d5. The move occupies the central square d5. From d5, it controls e4. It attacks enemy pieces or pawns on e4; whether a capture is possible depends on the reply and any pins. It opens a diagonal for the bishop on c8.",
+            "White moves the knight from b1 to c3. This develops a piece from its starting rank. From c3, it controls e4, d5. It attacks enemy pieces or pawns on d5; whether a capture is possible depends on the reply and any pins.",
+            "Black moves the bishop from f8 to b4. This develops a piece from its starting rank. From its new square, it controls a3, c3, a5, c5 and other squares. It attacks enemy pieces or pawns on c3; whether a capture is possible depends on the reply and any pins.",
+            "White moves the bishop from c1 to d2. This develops a piece from its starting rank. From its new square, it controls c1, e1, c3, e3 and other squares."
+          ],
+          "tags": [],
+          "source": "lichess-org/chess-openings (CC0)"
+        },
+        {
+          "name": "French Defense: Winawer Variation, Delayed Exchange Variation",
+          "line": "1. e4 e6 2. d4 d5 3. Nc3 Bb4 4. exd5",
+          "notes": [
+            "White moves the pawn from e2 to e4. The move occupies the central square e4. From e4, it controls d5. It opens a diagonal for the bishop on f1.",
+            "Black moves the pawn from e7 to e6. From e6, it controls d5. It opens a diagonal for the bishop on f8.",
+            "White moves the pawn from d2 to d4. The move occupies the central square d4. From d4, it controls e5. It opens a diagonal for the bishop on c1.",
+            "Black moves the pawn from d7 to d5. The move occupies the central square d5. From d5, it controls e4. It attacks enemy pieces or pawns on e4; whether a capture is possible depends on the reply and any pins. It opens a diagonal for the bishop on c8.",
+            "White moves the knight from b1 to c3. This develops a piece from its starting rank. From c3, it controls e4, d5. It attacks enemy pieces or pawns on d5; whether a capture is possible depends on the reply and any pins.",
+            "Black moves the bishop from f8 to b4. This develops a piece from its starting rank. From its new square, it controls a3, c3, a5, c5 and other squares. It attacks enemy pieces or pawns on c3; whether a capture is possible depends on the reply and any pins.",
+            "White moves the pawn from e4 to d5 and captures the pawn. The move occupies the central square d5. From its new square, it controls c6, e6. It attacks enemy pieces or pawns on e6; whether a capture is possible depends on the reply and any pins."
+          ],
+          "tags": [],
+          "source": "lichess-org/chess-openings (CC0)"
+        },
+        {
+          "name": "French Defense: Winawer Variation, Petrosian Variation",
+          "line": "1. e4 e6 2. d4 d5 3. Nc3 Bb4 4. e5 Qd7",
+          "notes": [
+            "White moves the pawn from e2 to e4. The move occupies the central square e4. From e4, it controls d5. It opens a diagonal for the bishop on f1.",
+            "Black moves the pawn from e7 to e6. From e6, it controls d5. It opens a diagonal for the bishop on f8.",
+            "White moves the pawn from d2 to d4. The move occupies the central square d4. From d4, it controls e5. It opens a diagonal for the bishop on c1.",
+            "Black moves the pawn from d7 to d5. The move occupies the central square d5. From d5, it controls e4. It attacks enemy pieces or pawns on e4; whether a capture is possible depends on the reply and any pins. It opens a diagonal for the bishop on c8.",
+            "White moves the knight from b1 to c3. This develops a piece from its starting rank. From c3, it controls e4, d5. It attacks enemy pieces or pawns on d5; whether a capture is possible depends on the reply and any pins.",
+            "Black moves the bishop from f8 to b4. This develops a piece from its starting rank. From its new square, it controls a3, c3, a5, c5 and other squares. It attacks enemy pieces or pawns on c3; whether a capture is possible depends on the reply and any pins.",
+            "White moves the pawn from e4 to e5. The move occupies the central square e5. From its new square, it controls d6, f6.",
+            "Black moves the queen from d8 to d7. From d7, it controls d5."
+          ],
+          "tags": [],
+          "source": "lichess-org/chess-openings (CC0)"
+        },
+        {
+          "name": "French Defense: Winawer Variation, Advance Variation, Moscow Variation",
+          "line": "1. e4 e6 2. d4 d5 3. Nc3 Bb4 4. e5 c5 5. Qg4",
+          "notes": [
+            "White moves the pawn from e2 to e4. The move occupies the central square e4. From e4, it controls d5. It opens a diagonal for the bishop on f1.",
+            "Black moves the pawn from e7 to e6. From e6, it controls d5. It opens a diagonal for the bishop on f8.",
+            "White moves the pawn from d2 to d4. The move occupies the central square d4. From d4, it controls e5. It opens a diagonal for the bishop on c1.",
+            "Black moves the pawn from d7 to d5. The move occupies the central square d5. From d5, it controls e4. It attacks enemy pieces or pawns on e4; whether a capture is possible depends on the reply and any pins. It opens a diagonal for the bishop on c8.",
+            "White moves the knight from b1 to c3. This develops a piece from its starting rank. From c3, it controls e4, d5. It attacks enemy pieces or pawns on d5; whether a capture is possible depends on the reply and any pins.",
+            "Black moves the bishop from f8 to b4. This develops a piece from its starting rank. From its new square, it controls a3, c3, a5, c5 and other squares. It attacks enemy pieces or pawns on c3; whether a capture is possible depends on the reply and any pins.",
+            "White moves the pawn from e4 to e5. The move occupies the central square e5. From its new square, it controls d6, f6.",
+            "Black moves the pawn from c7 to c5. From c5, it controls d4. It attacks enemy pieces or pawns on d4; whether a capture is possible depends on the reply and any pins.",
+            "White moves the queen from d1 to g4. From g4, it controls d4, e4. It attacks enemy pieces or pawns on e6, g7; whether a capture is possible depends on the reply and any pins."
+          ],
+          "tags": [],
+          "source": "lichess-org/chess-openings (CC0)"
+        },
+        {
+          "name": "French Defense: Winawer Variation, Bogoljubow Variation",
+          "line": "1. e4 e6 2. d4 d5 3. Nc3 Bb4 4. e5 c5 5. Bd2",
+          "notes": [
+            "White moves the pawn from e2 to e4. The move occupies the central square e4. From e4, it controls d5. It opens a diagonal for the bishop on f1.",
+            "Black moves the pawn from e7 to e6. From e6, it controls d5. It opens a diagonal for the bishop on f8.",
+            "White moves the pawn from d2 to d4. The move occupies the central square d4. From d4, it controls e5. It opens a diagonal for the bishop on c1.",
+            "Black moves the pawn from d7 to d5. The move occupies the central square d5. From d5, it controls e4. It attacks enemy pieces or pawns on e4; whether a capture is possible depends on the reply and any pins. It opens a diagonal for the bishop on c8.",
+            "White moves the knight from b1 to c3. This develops a piece from its starting rank. From c3, it controls e4, d5. It attacks enemy pieces or pawns on d5; whether a capture is possible depends on the reply and any pins.",
+            "Black moves the bishop from f8 to b4. This develops a piece from its starting rank. From its new square, it controls a3, c3, a5, c5 and other squares. It attacks enemy pieces or pawns on c3; whether a capture is possible depends on the reply and any pins.",
+            "White moves the pawn from e4 to e5. The move occupies the central square e5. From its new square, it controls d6, f6.",
+            "Black moves the pawn from c7 to c5. From c5, it controls d4. It attacks enemy pieces or pawns on d4; whether a capture is possible depends on the reply and any pins.",
+            "White moves the bishop from c1 to d2. This develops a piece from its starting rank. From its new square, it controls c1, e1, c3, e3 and other squares."
+          ],
+          "tags": [],
+          "source": "lichess-org/chess-openings (CC0)"
+        },
+        {
+          "name": "French Defense: Winawer Variation, Fingerslip Variation, Schwarz's Line",
+          "line": "1. e4 e6 2. d4 d5 3. Nc3 Bb4 4. Bd2 Ne7 5. Nb1",
+          "notes": [
+            "White moves the pawn from e2 to e4. The move occupies the central square e4. From e4, it controls d5. It opens a diagonal for the bishop on f1.",
+            "Black moves the pawn from e7 to e6. From e6, it controls d5. It opens a diagonal for the bishop on f8.",
+            "White moves the pawn from d2 to d4. The move occupies the central square d4. From d4, it controls e5. It opens a diagonal for the bishop on c1.",
+            "Black moves the pawn from d7 to d5. The move occupies the central square d5. From d5, it controls e4. It attacks enemy pieces or pawns on e4; whether a capture is possible depends on the reply and any pins. It opens a diagonal for the bishop on c8.",
+            "White moves the knight from b1 to c3. This develops a piece from its starting rank. From c3, it controls e4, d5. It attacks enemy pieces or pawns on d5; whether a capture is possible depends on the reply and any pins.",
+            "Black moves the bishop from f8 to b4. This develops a piece from its starting rank. From its new square, it controls a3, c3, a5, c5 and other squares. It attacks enemy pieces or pawns on c3; whether a capture is possible depends on the reply and any pins.",
+            "White moves the bishop from c1 to d2. This develops a piece from its starting rank. From its new square, it controls c1, e1, c3, e3 and other squares.",
+            "Black moves the knight from g8 to e7. This develops a piece from its starting rank. From e7, it controls d5.",
+            "White moves the knight from c3 to b1. From its new square, it controls d2, a3, c3."
+          ],
+          "tags": [],
+          "source": "lichess-org/chess-openings (CC0)"
+        },
+        {
+          "name": "French Defense: Winawer Variation, Retreat Variation",
+          "line": "1. e4 e6 2. d4 d5 3. Nc3 Bb4 4. e5 c5 5. a3 Ba5",
+          "notes": [
+            "White moves the pawn from e2 to e4. The move occupies the central square e4. From e4, it controls d5. It opens a diagonal for the bishop on f1.",
+            "Black moves the pawn from e7 to e6. From e6, it controls d5. It opens a diagonal for the bishop on f8.",
+            "White moves the pawn from d2 to d4. The move occupies the central square d4. From d4, it controls e5. It opens a diagonal for the bishop on c1.",
+            "Black moves the pawn from d7 to d5. The move occupies the central square d5. From d5, it controls e4. It attacks enemy pieces or pawns on e4; whether a capture is possible depends on the reply and any pins. It opens a diagonal for the bishop on c8.",
+            "White moves the knight from b1 to c3. This develops a piece from its starting rank. From c3, it controls e4, d5. It attacks enemy pieces or pawns on d5; whether a capture is possible depends on the reply and any pins.",
+            "Black moves the bishop from f8 to b4. This develops a piece from its starting rank. From its new square, it controls a3, c3, a5, c5 and other squares. It attacks enemy pieces or pawns on c3; whether a capture is possible depends on the reply and any pins.",
+            "White moves the pawn from e4 to e5. The move occupies the central square e5. From its new square, it controls d6, f6.",
+            "Black moves the pawn from c7 to c5. From c5, it controls d4. It attacks enemy pieces or pawns on d4; whether a capture is possible depends on the reply and any pins.",
+            "White moves the pawn from a2 to a3. From its new square, it controls b4. It attacks enemy pieces or pawns on b4; whether a capture is possible depends on the reply and any pins.",
+            "Black moves the bishop from b4 to a5. From its new square, it controls c3, b4, b6, c7 and other squares. It attacks enemy pieces or pawns on c3; whether a capture is possible depends on the reply and any pins."
+          ],
+          "tags": [],
+          "source": "lichess-org/chess-openings (CC0)"
+        },
+        {
+          "name": "French Defense: Winawer Variation, Alekhine Gambit Accepted",
+          "line": "1. e4 e6 2. d4 d5 3. Nc3 Bb4 4. Ne2 dxe4 5. a3 Bxc3+",
+          "notes": [
+            "White moves the pawn from e2 to e4. The move occupies the central square e4. From e4, it controls d5. It opens a diagonal for the bishop on f1.",
+            "Black moves the pawn from e7 to e6. From e6, it controls d5. It opens a diagonal for the bishop on f8.",
+            "White moves the pawn from d2 to d4. The move occupies the central square d4. From d4, it controls e5. It opens a diagonal for the bishop on c1.",
+            "Black moves the pawn from d7 to d5. The move occupies the central square d5. From d5, it controls e4. It attacks enemy pieces or pawns on e4; whether a capture is possible depends on the reply and any pins. It opens a diagonal for the bishop on c8.",
+            "White moves the knight from b1 to c3. This develops a piece from its starting rank. From c3, it controls e4, d5. It attacks enemy pieces or pawns on d5; whether a capture is possible depends on the reply and any pins.",
+            "Black moves the bishop from f8 to b4. This develops a piece from its starting rank. From its new square, it controls a3, c3, a5, c5 and other squares. It attacks enemy pieces or pawns on c3; whether a capture is possible depends on the reply and any pins.",
+            "White moves the knight from g1 to e2. This develops a piece from its starting rank. From e2, it controls d4.",
+            "Black moves the pawn from d5 to e4 and captures the pawn. The move occupies the central square e4. From its new square, it controls d3, f3.",
+            "White moves the pawn from a2 to a3. From its new square, it controls b4. It attacks enemy pieces or pawns on b4; whether a capture is possible depends on the reply and any pins.",
+            "Black moves the bishop from b4 to c3 and captures the knight. From c3, it controls d4. It attacks enemy pieces or pawns on b2, d4; whether a capture is possible depends on the reply and any pins. Check: the opponent must make the king safe."
+          ],
+          "tags": [
+            "gambit"
+          ],
+          "source": "lichess-org/chess-openings (CC0)"
+        },
+        {
+          "name": "French Defense: Winawer Variation, Fingerslip Variation, Kunin Double Gambit",
+          "line": "1. e4 e6 2. d4 d5 3. Nc3 Bb4 4. Bd2 dxe4 5. Qg4 Qxd4",
+          "notes": [
+            "White moves the pawn from e2 to e4. The move occupies the central square e4. From e4, it controls d5. It opens a diagonal for the bishop on f1.",
+            "Black moves the pawn from e7 to e6. From e6, it controls d5. It opens a diagonal for the bishop on f8.",
+            "White moves the pawn from d2 to d4. The move occupies the central square d4. From d4, it controls e5. It opens a diagonal for the bishop on c1.",
+            "Black moves the pawn from d7 to d5. The move occupies the central square d5. From d5, it controls e4. It attacks enemy pieces or pawns on e4; whether a capture is possible depends on the reply and any pins. It opens a diagonal for the bishop on c8.",
+            "White moves the knight from b1 to c3. This develops a piece from its starting rank. From c3, it controls e4, d5. It attacks enemy pieces or pawns on d5; whether a capture is possible depends on the reply and any pins.",
+            "Black moves the bishop from f8 to b4. This develops a piece from its starting rank. From its new square, it controls a3, c3, a5, c5 and other squares. It attacks enemy pieces or pawns on c3; whether a capture is possible depends on the reply and any pins.",
+            "White moves the bishop from c1 to d2. This develops a piece from its starting rank. From its new square, it controls c1, e1, c3, e3 and other squares.",
+            "Black moves the pawn from d5 to e4 and captures the pawn. The move occupies the central square e4. From its new square, it controls d3, f3.",
+            "White moves the queen from d1 to g4. From g4, it controls e4. It attacks enemy pieces or pawns on e4, e6, g7; whether a capture is possible depends on the reply and any pins.",
+            "Black moves the queen from d8 to d4 and captures the pawn. The move occupies the central square d4. From d4, it controls e4, d5, e5. It attacks enemy pieces or pawns on d2, f2, c3; whether a capture is possible depends on the reply and any pins."
+          ],
+          "tags": [
+            "gambit"
+          ],
+          "source": "lichess-org/chess-openings (CC0)"
+        },
+        {
+          "name": "French Defense: Winawer Variation, Bogoljubow Variation, Icelandic Defense",
+          "line": "1. e4 e6 2. d4 d5 3. Nc3 Bb4 4. e5 c5 5. Bd2 Ne7 6. f4",
+          "notes": [
+            "White moves the pawn from e2 to e4. The move occupies the central square e4. From e4, it controls d5. It opens a diagonal for the bishop on f1.",
+            "Black moves the pawn from e7 to e6. From e6, it controls d5. It opens a diagonal for the bishop on f8.",
+            "White moves the pawn from d2 to d4. The move occupies the central square d4. From d4, it controls e5. It opens a diagonal for the bishop on c1.",
+            "Black moves the pawn from d7 to d5. The move occupies the central square d5. From d5, it controls e4. It attacks enemy pieces or pawns on e4; whether a capture is possible depends on the reply and any pins. It opens a diagonal for the bishop on c8.",
+            "White moves the knight from b1 to c3. This develops a piece from its starting rank. From c3, it controls e4, d5. It attacks enemy pieces or pawns on d5; whether a capture is possible depends on the reply and any pins.",
+            "Black moves the bishop from f8 to b4. This develops a piece from its starting rank. From its new square, it controls a3, c3, a5, c5 and other squares. It attacks enemy pieces or pawns on c3; whether a capture is possible depends on the reply and any pins.",
+            "White moves the pawn from e4 to e5. The move occupies the central square e5. From its new square, it controls d6, f6.",
+            "Black moves the pawn from c7 to c5. From c5, it controls d4. It attacks enemy pieces or pawns on d4; whether a capture is possible depends on the reply and any pins.",
+            "White moves the bishop from c1 to d2. This develops a piece from its starting rank. From its new square, it controls c1, e1, c3, e3 and other squares.",
+            "Black moves the knight from g8 to e7. This develops a piece from its starting rank. From e7, it controls d5.",
+            "White moves the pawn from f2 to f4. From f4, it controls e5."
+          ],
+          "tags": [],
+          "source": "lichess-org/chess-openings (CC0)"
+        },
+        {
+          "name": "French Defense: Winawer Variation, Kondratiyev Variation",
+          "line": "1. e4 e6 2. d4 d5 3. Nc3 Bb4 4. Bd3 c5 5. exd5 Qxd5 6. Bd2",
+          "notes": [
+            "White moves the pawn from e2 to e4. The move occupies the central square e4. From e4, it controls d5. It opens a diagonal for the bishop on f1.",
+            "Black moves the pawn from e7 to e6. From e6, it controls d5. It opens a diagonal for the bishop on f8.",
+            "White moves the pawn from d2 to d4. The move occupies the central square d4. From d4, it controls e5. It opens a diagonal for the bishop on c1.",
+            "Black moves the pawn from d7 to d5. The move occupies the central square d5. From d5, it controls e4. It attacks enemy pieces or pawns on e4; whether a capture is possible depends on the reply and any pins. It opens a diagonal for the bishop on c8.",
+            "White moves the knight from b1 to c3. This develops a piece from its starting rank. From c3, it controls e4, d5. It attacks enemy pieces or pawns on d5; whether a capture is possible depends on the reply and any pins.",
+            "Black moves the bishop from f8 to b4. This develops a piece from its starting rank. From its new square, it controls a3, c3, a5, c5 and other squares. It attacks enemy pieces or pawns on c3; whether a capture is possible depends on the reply and any pins.",
+            "White moves the bishop from f1 to d3. This develops a piece from its starting rank. From d3, it controls e4.",
+            "Black moves the pawn from c7 to c5. From c5, it controls d4. It attacks enemy pieces or pawns on d4; whether a capture is possible depends on the reply and any pins.",
+            "White moves the pawn from e4 to d5 and captures the pawn. The move occupies the central square d5. From its new square, it controls c6, e6. It attacks enemy pieces or pawns on e6; whether a capture is possible depends on the reply and any pins.",
+            "Black moves the queen from d8 to d5 and captures the pawn. The move occupies the central square d5. From d5, it controls d4, e4, e5. It attacks enemy pieces or pawns on a2, g2, d4; whether a capture is possible depends on the reply and any pins.",
+            "White moves the bishop from c1 to d2. This develops a piece from its starting rank. From its new square, it controls c1, e1, c3, e3 and other squares."
+          ],
+          "tags": [],
+          "source": "lichess-org/chess-openings (CC0)"
+        }
+      ],
+      "notes": [
+        "White moves the pawn from e2 to e4. The move occupies the central square e4. From e4, it controls d5. It opens a diagonal for the bishop on f1.",
+        "Black moves the pawn from e7 to e6. From e6, it controls d5. It opens a diagonal for the bishop on f8.",
+        "White moves the pawn from d2 to d4. The move occupies the central square d4. From d4, it controls e5. It opens a diagonal for the bishop on c1.",
+        "Black moves the pawn from d7 to d5. The move occupies the central square d5. From d5, it controls e4. It attacks enemy pieces or pawns on e4; whether a capture is possible depends on the reply and any pins. It opens a diagonal for the bishop on c8.",
+        "White moves the knight from b1 to c3. This develops a piece from its starting rank. From c3, it controls e4, d5. It attacks enemy pieces or pawns on d5; whether a capture is possible depends on the reply and any pins.",
+        "Black moves the bishop from f8 to b4. This develops a piece from its starting rank. From its new square, it controls a3, c3, a5, c5 and other squares. It attacks enemy pieces or pawns on c3; whether a capture is possible depends on the reply and any pins.",
+        "White moves the pawn from e4 to e5. The move occupies the central square e5. From its new square, it controls d6, f6."
+      ]
+    },
+    {
+      "id": "berlin",
+      "name": "Ruy Lopez: Berlin Defense",
+      "eco": "C65",
+      "match": [
+        "Ruy Lopez: Berlin Defense"
+      ],
+      "mainline": "1. e4 e5 2. Nf3 Nc6 3. Bb5 Nf6",
+      "idea": "The f6 knight attacks e4 while the b5 bishop pressures c6.",
+      "white": [
+        "Choose between a quiet d3 and castling to pressure the e-file."
+      ],
+      "black": [
+        "After trading queens, find pawn cover for your king."
+      ],
+      "mistakes": [
+        "Check tactics on the e-file before taking e4."
+      ],
+      "tags": [],
+      "variations": [
+        {
+          "name": "Ruy Lopez: Berlin Defense, Anti-Berlin Variation",
+          "line": "1. e4 e5 2. Nf3 Nc6 3. Bb5 Nf6 4. d3",
+          "notes": [
+            "White moves the pawn from e2 to e4. The move occupies the central square e4. From e4, it controls d5. It opens a diagonal for the bishop on f1.",
+            "Black moves the pawn from e7 to e5. The move occupies the central square e5. From e5, it controls d4. It opens a diagonal for the bishop on f8.",
+            "White moves the knight from g1 to f3. This develops a piece from its starting rank. From f3, it controls d4, e5. It attacks enemy pieces or pawns on e5; whether a capture is possible depends on the reply and any pins.",
+            "Black moves the knight from b8 to c6. This develops a piece from its starting rank. From c6, it controls d4, e5.",
+            "White moves the bishop from f1 to b5. This develops a piece from its starting rank. From its new square, it controls f1, e2, d3, a4 and other squares. It attacks enemy pieces or pawns on c6; whether a capture is possible depends on the reply and any pins.",
+            "Black moves the knight from g8 to f6. This develops a piece from its starting rank. From f6, it controls e4, d5. It attacks enemy pieces or pawns on e4; whether a capture is possible depends on the reply and any pins.",
+            "White moves the pawn from d2 to d3. From d3, it controls e4. It opens a diagonal for the bishop on c1."
+          ],
+          "tags": [],
+          "source": "lichess-org/chess-openings (CC0)"
+        },
+        {
+          "name": "Ruy Lopez: Berlin Defense, Anti-Berlin Variation, Mortimer Variation",
+          "line": "1. e4 e5 2. Nf3 Nc6 3. Bb5 Nf6 4. d3 Ne7",
+          "notes": [
+            "White moves the pawn from e2 to e4. The move occupies the central square e4. From e4, it controls d5. It opens a diagonal for the bishop on f1.",
+            "Black moves the pawn from e7 to e5. The move occupies the central square e5. From e5, it controls d4. It opens a diagonal for the bishop on f8.",
+            "White moves the knight from g1 to f3. This develops a piece from its starting rank. From f3, it controls d4, e5. It attacks enemy pieces or pawns on e5; whether a capture is possible depends on the reply and any pins.",
+            "Black moves the knight from b8 to c6. This develops a piece from its starting rank. From c6, it controls d4, e5.",
+            "White moves the bishop from f1 to b5. This develops a piece from its starting rank. From its new square, it controls f1, e2, d3, a4 and other squares. It attacks enemy pieces or pawns on c6; whether a capture is possible depends on the reply and any pins.",
+            "Black moves the knight from g8 to f6. This develops a piece from its starting rank. From f6, it controls e4, d5. It attacks enemy pieces or pawns on e4; whether a capture is possible depends on the reply and any pins.",
+            "White moves the pawn from d2 to d3. From d3, it controls e4. It opens a diagonal for the bishop on c1.",
+            "Black moves the knight from c6 to e7. From e7, it controls d5."
+          ],
+          "tags": [],
+          "source": "lichess-org/chess-openings (CC0)"
+        },
+        {
+          "name": "Ruy Lopez: Berlin Defense, Improved Steinitz Defense",
+          "line": "1. e4 e5 2. Nf3 Nc6 3. Bb5 Nf6 4. O-O d6",
+          "notes": [
+            "White moves the pawn from e2 to e4. The move occupies the central square e4. From e4, it controls d5. It opens a diagonal for the bishop on f1.",
+            "Black moves the pawn from e7 to e5. The move occupies the central square e5. From e5, it controls d4. It opens a diagonal for the bishop on f8.",
+            "White moves the knight from g1 to f3. This develops a piece from its starting rank. From f3, it controls d4, e5. It attacks enemy pieces or pawns on e5; whether a capture is possible depends on the reply and any pins.",
+            "Black moves the knight from b8 to c6. This develops a piece from its starting rank. From c6, it controls d4, e5.",
+            "White moves the bishop from f1 to b5. This develops a piece from its starting rank. From its new square, it controls f1, e2, d3, a4 and other squares. It attacks enemy pieces or pawns on c6; whether a capture is possible depends on the reply and any pins.",
+            "Black moves the knight from g8 to f6. This develops a piece from its starting rank. From f6, it controls e4, d5. It attacks enemy pieces or pawns on e4; whether a capture is possible depends on the reply and any pins.",
+            "White castles kingside: the king leaves the e-file and the rook enters play.",
+            "Black moves the pawn from d7 to d6. From d6, it controls e5. It opens a diagonal for the bishop on c8."
+          ],
+          "tags": [],
+          "source": "lichess-org/chess-openings (CC0)"
+        },
+        {
+          "name": "Ruy Lopez: Berlin Defense, Beverwijk Variation",
+          "line": "1. e4 e5 2. Nf3 Nc6 3. Bb5 Nf6 4. O-O Bc5",
+          "notes": [
+            "White moves the pawn from e2 to e4. The move occupies the central square e4. From e4, it controls d5. It opens a diagonal for the bishop on f1.",
+            "Black moves the pawn from e7 to e5. The move occupies the central square e5. From e5, it controls d4. It opens a diagonal for the bishop on f8.",
+            "White moves the knight from g1 to f3. This develops a piece from its starting rank. From f3, it controls d4, e5. It attacks enemy pieces or pawns on e5; whether a capture is possible depends on the reply and any pins.",
+            "Black moves the knight from b8 to c6. This develops a piece from its starting rank. From c6, it controls d4, e5.",
+            "White moves the bishop from f1 to b5. This develops a piece from its starting rank. From its new square, it controls f1, e2, d3, a4 and other squares. It attacks enemy pieces or pawns on c6; whether a capture is possible depends on the reply and any pins.",
+            "Black moves the knight from g8 to f6. This develops a piece from its starting rank. From f6, it controls e4, d5. It attacks enemy pieces or pawns on e4; whether a capture is possible depends on the reply and any pins.",
+            "White castles kingside: the king leaves the e-file and the rook enters play.",
+            "Black moves the bishop from f8 to c5. This develops a piece from its starting rank. From c5, it controls d4. It attacks enemy pieces or pawns on f2; whether a capture is possible depends on the reply and any pins."
+          ],
+          "tags": [],
+          "source": "lichess-org/chess-openings (CC0)"
+        },
+        {
+          "name": "Ruy Lopez: Berlin Defense, Fishing Pole Variation",
+          "line": "1. e4 e5 2. Nf3 Nc6 3. Bb5 Nf6 4. O-O Ng4",
+          "notes": [
+            "White moves the pawn from e2 to e4. The move occupies the central square e4. From e4, it controls d5. It opens a diagonal for the bishop on f1.",
+            "Black moves the pawn from e7 to e5. The move occupies the central square e5. From e5, it controls d4. It opens a diagonal for the bishop on f8.",
+            "White moves the knight from g1 to f3. This develops a piece from its starting rank. From f3, it controls d4, e5. It attacks enemy pieces or pawns on e5; whether a capture is possible depends on the reply and any pins.",
+            "Black moves the knight from b8 to c6. This develops a piece from its starting rank. From c6, it controls d4, e5.",
+            "White moves the bishop from f1 to b5. This develops a piece from its starting rank. From its new square, it controls f1, e2, d3, a4 and other squares. It attacks enemy pieces or pawns on c6; whether a capture is possible depends on the reply and any pins.",
+            "Black moves the knight from g8 to f6. This develops a piece from its starting rank. From f6, it controls e4, d5. It attacks enemy pieces or pawns on e4; whether a capture is possible depends on the reply and any pins.",
+            "White castles kingside: the king leaves the e-file and the rook enters play.",
+            "Black moves the knight from f6 to g4. From g4, it controls e5. It attacks enemy pieces or pawns on f2, h2; whether a capture is possible depends on the reply and any pins."
+          ],
+          "tags": [],
+          "source": "lichess-org/chess-openings (CC0)"
+        },
+        {
+          "name": "Ruy Lopez: Berlin Defense, Rio Gambit Accepted",
+          "line": "1. e4 e5 2. Nf3 Nc6 3. Bb5 Nf6 4. O-O Nxe4",
+          "notes": [
+            "White moves the pawn from e2 to e4. The move occupies the central square e4. From e4, it controls d5. It opens a diagonal for the bishop on f1.",
+            "Black moves the pawn from e7 to e5. The move occupies the central square e5. From e5, it controls d4. It opens a diagonal for the bishop on f8.",
+            "White moves the knight from g1 to f3. This develops a piece from its starting rank. From f3, it controls d4, e5. It attacks enemy pieces or pawns on e5; whether a capture is possible depends on the reply and any pins.",
+            "Black moves the knight from b8 to c6. This develops a piece from its starting rank. From c6, it controls d4, e5.",
+            "White moves the bishop from f1 to b5. This develops a piece from its starting rank. From its new square, it controls f1, e2, d3, a4 and other squares. It attacks enemy pieces or pawns on c6; whether a capture is possible depends on the reply and any pins.",
+            "Black moves the knight from g8 to f6. This develops a piece from its starting rank. From f6, it controls e4, d5. It attacks enemy pieces or pawns on e4; whether a capture is possible depends on the reply and any pins.",
+            "White castles kingside: the king leaves the e-file and the rook enters play.",
+            "Black moves the knight from f6 to e4 and captures the pawn. The move occupies the central square e4. From its new square, it controls d2, f2, c3, g3 and other squares. It attacks enemy pieces or pawns on d2, f2; whether a capture is possible depends on the reply and any pins."
+          ],
+          "tags": [
+            "gambit"
+          ],
+          "source": "lichess-org/chess-openings (CC0)"
+        },
+        {
+          "name": "Ruy Lopez: Berlin Defense, Anti-Berlin Variation, Duras Variation",
+          "line": "1. e4 e5 2. Nf3 Nc6 3. Bb5 Nf6 4. d3 d6 5. c4",
+          "notes": [
+            "White moves the pawn from e2 to e4. The move occupies the central square e4. From e4, it controls d5. It opens a diagonal for the bishop on f1.",
+            "Black moves the pawn from e7 to e5. The move occupies the central square e5. From e5, it controls d4. It opens a diagonal for the bishop on f8.",
+            "White moves the knight from g1 to f3. This develops a piece from its starting rank. From f3, it controls d4, e5. It attacks enemy pieces or pawns on e5; whether a capture is possible depends on the reply and any pins.",
+            "Black moves the knight from b8 to c6. This develops a piece from its starting rank. From c6, it controls d4, e5.",
+            "White moves the bishop from f1 to b5. This develops a piece from its starting rank. From its new square, it controls f1, e2, d3, a4 and other squares. It attacks enemy pieces or pawns on c6; whether a capture is possible depends on the reply and any pins.",
+            "Black moves the knight from g8 to f6. This develops a piece from its starting rank. From f6, it controls e4, d5. It attacks enemy pieces or pawns on e4; whether a capture is possible depends on the reply and any pins.",
+            "White moves the pawn from d2 to d3. From d3, it controls e4. It opens a diagonal for the bishop on c1.",
+            "Black moves the pawn from d7 to d6. From d6, it controls e5. It opens a diagonal for the bishop on c8.",
+            "White moves the pawn from c2 to c4. From c4, it controls d5."
+          ],
+          "tags": [],
+          "source": "lichess-org/chess-openings (CC0)"
+        },
+        {
+          "name": "Ruy Lopez: Berlin Defense, Anti-Berlin Variation, Kaufmann Variation",
+          "line": "1. e4 e5 2. Nf3 Nc6 3. Bb5 Nf6 4. d3 Bc5 5. Be3",
+          "notes": [
+            "White moves the pawn from e2 to e4. The move occupies the central square e4. From e4, it controls d5. It opens a diagonal for the bishop on f1.",
+            "Black moves the pawn from e7 to e5. The move occupies the central square e5. From e5, it controls d4. It opens a diagonal for the bishop on f8.",
+            "White moves the knight from g1 to f3. This develops a piece from its starting rank. From f3, it controls d4, e5. It attacks enemy pieces or pawns on e5; whether a capture is possible depends on the reply and any pins.",
+            "Black moves the knight from b8 to c6. This develops a piece from its starting rank. From c6, it controls d4, e5.",
+            "White moves the bishop from f1 to b5. This develops a piece from its starting rank. From its new square, it controls f1, e2, d3, a4 and other squares. It attacks enemy pieces or pawns on c6; whether a capture is possible depends on the reply and any pins.",
+            "Black moves the knight from g8 to f6. This develops a piece from its starting rank. From f6, it controls e4, d5. It attacks enemy pieces or pawns on e4; whether a capture is possible depends on the reply and any pins.",
+            "White moves the pawn from d2 to d3. From d3, it controls e4. It opens a diagonal for the bishop on c1.",
+            "Black moves the bishop from f8 to c5. This develops a piece from its starting rank. From c5, it controls d4. It attacks enemy pieces or pawns on f2; whether a capture is possible depends on the reply and any pins.",
+            "White moves the bishop from c1 to e3. This develops a piece from its starting rank. From e3, it controls d4. It attacks enemy pieces or pawns on c5; whether a capture is possible depends on the reply and any pins."
+          ],
+          "tags": [],
+          "source": "lichess-org/chess-openings (CC0)"
+        },
+        {
+          "name": "Ruy Lopez: Berlin Defense, Anti-Berlin Variation, Anderssen Variation",
+          "line": "1. e4 e5 2. Nf3 Nc6 3. Bb5 Nf6 4. d3 d6 5. Bxc6+",
+          "notes": [
+            "White moves the pawn from e2 to e4. The move occupies the central square e4. From e4, it controls d5. It opens a diagonal for the bishop on f1.",
+            "Black moves the pawn from e7 to e5. The move occupies the central square e5. From e5, it controls d4. It opens a diagonal for the bishop on f8.",
+            "White moves the knight from g1 to f3. This develops a piece from its starting rank. From f3, it controls d4, e5. It attacks enemy pieces or pawns on e5; whether a capture is possible depends on the reply and any pins.",
+            "Black moves the knight from b8 to c6. This develops a piece from its starting rank. From c6, it controls d4, e5.",
+            "White moves the bishop from f1 to b5. This develops a piece from its starting rank. From its new square, it controls f1, e2, d3, a4 and other squares. It attacks enemy pieces or pawns on c6; whether a capture is possible depends on the reply and any pins.",
+            "Black moves the knight from g8 to f6. This develops a piece from its starting rank. From f6, it controls e4, d5. It attacks enemy pieces or pawns on e4; whether a capture is possible depends on the reply and any pins.",
+            "White moves the pawn from d2 to d3. From d3, it controls e4. It opens a diagonal for the bishop on c1.",
+            "Black moves the pawn from d7 to d6. From d6, it controls e5. It opens a diagonal for the bishop on c8.",
+            "White moves the bishop from b5 to c6 and captures the knight. From c6, it controls e4, d5. It attacks enemy pieces or pawns on b7; whether a capture is possible depends on the reply and any pins. Check: the opponent must make the king safe."
+          ],
+          "tags": [],
+          "source": "lichess-org/chess-openings (CC0)"
+        },
+        {
+          "name": "Ruy Lopez: Berlin Defense, Nyholm Attack",
+          "line": "1. e4 e5 2. Nf3 Nc6 3. Bb5 Nf6 4. d4 exd4 5. O-O",
+          "notes": [
+            "White moves the pawn from e2 to e4. The move occupies the central square e4. From e4, it controls d5. It opens a diagonal for the bishop on f1.",
+            "Black moves the pawn from e7 to e5. The move occupies the central square e5. From e5, it controls d4. It opens a diagonal for the bishop on f8.",
+            "White moves the knight from g1 to f3. This develops a piece from its starting rank. From f3, it controls d4, e5. It attacks enemy pieces or pawns on e5; whether a capture is possible depends on the reply and any pins.",
+            "Black moves the knight from b8 to c6. This develops a piece from its starting rank. From c6, it controls d4, e5.",
+            "White moves the bishop from f1 to b5. This develops a piece from its starting rank. From its new square, it controls f1, e2, d3, a4 and other squares. It attacks enemy pieces or pawns on c6; whether a capture is possible depends on the reply and any pins.",
+            "Black moves the knight from g8 to f6. This develops a piece from its starting rank. From f6, it controls e4, d5. It attacks enemy pieces or pawns on e4; whether a capture is possible depends on the reply and any pins.",
+            "White moves the pawn from d2 to d4. The move occupies the central square d4. From d4, it controls e5. It attacks enemy pieces or pawns on e5; whether a capture is possible depends on the reply and any pins. It opens a diagonal for the bishop on c1.",
+            "Black moves the pawn from e5 to d4 and captures the pawn. The move occupies the central square d4. From its new square, it controls c3, e3.",
+            "White castles kingside: the king leaves the e-file and the rook enters play."
+          ],
+          "tags": [
+            "attack"
+          ],
+          "source": "lichess-org/chess-openings (CC0)"
+        },
+        {
+          "name": "Ruy Lopez: Berlin Defense, Anti-Berlin Variation, Mortimer Trap",
+          "line": "1. e4 e5 2. Nf3 Nc6 3. Bb5 Nf6 4. d3 Ne7 5. Nxe5 c6",
+          "notes": [
+            "White moves the pawn from e2 to e4. The move occupies the central square e4. From e4, it controls d5. It opens a diagonal for the bishop on f1.",
+            "Black moves the pawn from e7 to e5. The move occupies the central square e5. From e5, it controls d4. It opens a diagonal for the bishop on f8.",
+            "White moves the knight from g1 to f3. This develops a piece from its starting rank. From f3, it controls d4, e5. It attacks enemy pieces or pawns on e5; whether a capture is possible depends on the reply and any pins.",
+            "Black moves the knight from b8 to c6. This develops a piece from its starting rank. From c6, it controls d4, e5.",
+            "White moves the bishop from f1 to b5. This develops a piece from its starting rank. From its new square, it controls f1, e2, d3, a4 and other squares. It attacks enemy pieces or pawns on c6; whether a capture is possible depends on the reply and any pins.",
+            "Black moves the knight from g8 to f6. This develops a piece from its starting rank. From f6, it controls e4, d5. It attacks enemy pieces or pawns on e4; whether a capture is possible depends on the reply and any pins.",
+            "White moves the pawn from d2 to d3. From d3, it controls e4. It opens a diagonal for the bishop on c1.",
+            "Black moves the knight from c6 to e7. From e7, it controls d5.",
+            "White moves the knight from f3 to e5 and captures the pawn. The move occupies the central square e5. From its new square, it controls d3, f3, c4, g4 and other squares. It attacks enemy pieces or pawns on d7, f7; whether a capture is possible depends on the reply and any pins.",
+            "Black moves the pawn from c7 to c6. From c6, it controls d5. It attacks enemy pieces or pawns on b5; whether a capture is possible depends on the reply and any pins."
+          ],
+          "tags": [],
+          "source": "lichess-org/chess-openings (CC0)"
+        },
+        {
+          "name": "Ruy Lopez: Berlin Defense, Rosenthal Variation",
+          "line": "1. e4 e5 2. Nf3 Nc6 3. Bb5 Nf6 4. O-O Nxe4 5. d4 a6",
+          "notes": [
+            "White moves the pawn from e2 to e4. The move occupies the central square e4. From e4, it controls d5. It opens a diagonal for the bishop on f1.",
+            "Black moves the pawn from e7 to e5. The move occupies the central square e5. From e5, it controls d4. It opens a diagonal for the bishop on f8.",
+            "White moves the knight from g1 to f3. This develops a piece from its starting rank. From f3, it controls d4, e5. It attacks enemy pieces or pawns on e5; whether a capture is possible depends on the reply and any pins.",
+            "Black moves the knight from b8 to c6. This develops a piece from its starting rank. From c6, it controls d4, e5.",
+            "White moves the bishop from f1 to b5. This develops a piece from its starting rank. From its new square, it controls f1, e2, d3, a4 and other squares. It attacks enemy pieces or pawns on c6; whether a capture is possible depends on the reply and any pins.",
+            "Black moves the knight from g8 to f6. This develops a piece from its starting rank. From f6, it controls e4, d5. It attacks enemy pieces or pawns on e4; whether a capture is possible depends on the reply and any pins.",
+            "White castles kingside: the king leaves the e-file and the rook enters play.",
+            "Black moves the knight from f6 to e4 and captures the pawn. The move occupies the central square e4. From its new square, it controls d2, f2, c3, g3 and other squares. It attacks enemy pieces or pawns on d2, f2; whether a capture is possible depends on the reply and any pins.",
+            "White moves the pawn from d2 to d4. The move occupies the central square d4. From d4, it controls e5. It attacks enemy pieces or pawns on e5; whether a capture is possible depends on the reply and any pins. It opens a diagonal for the bishop on c1.",
+            "Black moves the pawn from a7 to a6. From its new square, it controls b5. It attacks enemy pieces or pawns on b5; whether a capture is possible depends on the reply and any pins."
+          ],
+          "tags": [],
+          "source": "lichess-org/chess-openings (CC0)"
+        }
+      ],
+      "notes": [
+        "White moves the pawn from e2 to e4. The move occupies the central square e4. From e4, it controls d5. It opens a diagonal for the bishop on f1.",
+        "Black moves the pawn from e7 to e5. The move occupies the central square e5. From e5, it controls d4. It opens a diagonal for the bishop on f8.",
+        "White moves the knight from g1 to f3. This develops a piece from its starting rank. From f3, it controls d4, e5. It attacks enemy pieces or pawns on e5; whether a capture is possible depends on the reply and any pins.",
+        "Black moves the knight from b8 to c6. This develops a piece from its starting rank. From c6, it controls d4, e5.",
+        "White moves the bishop from f1 to b5. This develops a piece from its starting rank. From its new square, it controls f1, e2, d3, a4 and other squares. It attacks enemy pieces or pawns on c6; whether a capture is possible depends on the reply and any pins.",
+        "Black moves the knight from g8 to f6. This develops a piece from its starting rank. From f6, it controls e4, d5. It attacks enemy pieces or pawns on e4; whether a capture is possible depends on the reply and any pins."
+      ]
+    },
+    {
+      "id": "caro-advance",
+      "name": "Caro-Kann Defense: Advance Variation",
+      "eco": "B12",
+      "match": [
+        "Caro-Kann Defense: Advance Variation"
+      ],
+      "mainline": "1. e4 c6 2. d4 d5 3. e5 c5",
+      "idea": "White gains space and denies the knight its usual f6 square.",
+      "white": [
+        "Support d4 and develop the kingside."
+      ],
+      "black": [
+        "Develop the c8 bishop or challenge the centre immediately with c5."
+      ],
+      "mistakes": [
+        "Chasing the bishop with pawns can expose your king."
+      ],
+      "tags": [],
+      "variations": [
+        {
+          "name": "Caro-Kann Defense: Advance Variation, Bayonet Attack",
+          "line": "1. e4 c6 2. d4 d5 3. e5 Bf5 4. g4",
+          "notes": [
+            "White moves the pawn from e2 to e4. The move occupies the central square e4. From e4, it controls d5. It opens a diagonal for the bishop on f1.",
+            "Black moves the pawn from c7 to c6. From c6, it controls d5.",
+            "White moves the pawn from d2 to d4. The move occupies the central square d4. From d4, it controls e5. It opens a diagonal for the bishop on c1.",
+            "Black moves the pawn from d7 to d5. The move occupies the central square d5. From d5, it controls e4. It attacks enemy pieces or pawns on e4; whether a capture is possible depends on the reply and any pins. It opens a diagonal for the bishop on c8.",
+            "White moves the pawn from e4 to e5. The move occupies the central square e5. From its new square, it controls d6, f6.",
+            "Black moves the bishop from c8 to f5. This develops a piece from its starting rank. From f5, it controls e4. It attacks enemy pieces or pawns on c2; whether a capture is possible depends on the reply and any pins.",
+            "White moves the pawn from g2 to g4. From its new square, it controls f5, h5. It attacks enemy pieces or pawns on f5; whether a capture is possible depends on the reply and any pins."
+          ],
+          "tags": [
+            "attack"
+          ],
+          "source": "lichess-org/chess-openings (CC0)"
+        },
+        {
+          "name": "Caro-Kann Defense: Advance Variation, Prins Attack",
+          "line": "1. e4 c6 2. d4 d5 3. e5 Bf5 4. b4",
+          "notes": [
+            "White moves the pawn from e2 to e4. The move occupies the central square e4. From e4, it controls d5. It opens a diagonal for the bishop on f1.",
+            "Black moves the pawn from c7 to c6. From c6, it controls d5.",
+            "White moves the pawn from d2 to d4. The move occupies the central square d4. From d4, it controls e5. It opens a diagonal for the bishop on c1.",
+            "Black moves the pawn from d7 to d5. The move occupies the central square d5. From d5, it controls e4. It attacks enemy pieces or pawns on e4; whether a capture is possible depends on the reply and any pins. It opens a diagonal for the bishop on c8.",
+            "White moves the pawn from e4 to e5. The move occupies the central square e5. From its new square, it controls d6, f6.",
+            "Black moves the bishop from c8 to f5. This develops a piece from its starting rank. From f5, it controls e4. It attacks enemy pieces or pawns on c2; whether a capture is possible depends on the reply and any pins.",
+            "White moves the pawn from b2 to b4. From its new square, it controls a5, c5."
+          ],
+          "tags": [
+            "attack"
+          ],
+          "source": "lichess-org/chess-openings (CC0)"
+        },
+        {
+          "name": "Caro-Kann Defense: Advance Variation, Tal Variation",
+          "line": "1. e4 c6 2. d4 d5 3. e5 Bf5 4. h4",
+          "notes": [
+            "White moves the pawn from e2 to e4. The move occupies the central square e4. From e4, it controls d5. It opens a diagonal for the bishop on f1.",
+            "Black moves the pawn from c7 to c6. From c6, it controls d5.",
+            "White moves the pawn from d2 to d4. The move occupies the central square d4. From d4, it controls e5. It opens a diagonal for the bishop on c1.",
+            "Black moves the pawn from d7 to d5. The move occupies the central square d5. From d5, it controls e4. It attacks enemy pieces or pawns on e4; whether a capture is possible depends on the reply and any pins. It opens a diagonal for the bishop on c8.",
+            "White moves the pawn from e4 to e5. The move occupies the central square e5. From its new square, it controls d6, f6.",
+            "Black moves the bishop from c8 to f5. This develops a piece from its starting rank. From f5, it controls e4. It attacks enemy pieces or pawns on c2; whether a capture is possible depends on the reply and any pins.",
+            "White moves the pawn from h2 to h4. From its new square, it controls g5."
+          ],
+          "tags": [],
+          "source": "lichess-org/chess-openings (CC0)"
+        },
+        {
+          "name": "Caro-Kann Defense: Advance Variation, Bronstein Variation",
+          "line": "1. e4 c6 2. d4 d5 3. e5 Bf5 4. Ne2",
+          "notes": [
+            "White moves the pawn from e2 to e4. The move occupies the central square e4. From e4, it controls d5. It opens a diagonal for the bishop on f1.",
+            "Black moves the pawn from c7 to c6. From c6, it controls d5.",
+            "White moves the pawn from d2 to d4. The move occupies the central square d4. From d4, it controls e5. It opens a diagonal for the bishop on c1.",
+            "Black moves the pawn from d7 to d5. The move occupies the central square d5. From d5, it controls e4. It attacks enemy pieces or pawns on e4; whether a capture is possible depends on the reply and any pins. It opens a diagonal for the bishop on c8.",
+            "White moves the pawn from e4 to e5. The move occupies the central square e5. From its new square, it controls d6, f6.",
+            "Black moves the bishop from c8 to f5. This develops a piece from its starting rank. From f5, it controls e4. It attacks enemy pieces or pawns on c2; whether a capture is possible depends on the reply and any pins.",
+            "White moves the knight from g1 to e2. This develops a piece from its starting rank. From e2, it controls d4."
+          ],
+          "tags": [],
+          "source": "lichess-org/chess-openings (CC0)"
+        },
+        {
+          "name": "Caro-Kann Defense: Advance Variation, Short Variation",
+          "line": "1. e4 c6 2. d4 d5 3. e5 Bf5 4. Nf3",
+          "notes": [
+            "White moves the pawn from e2 to e4. The move occupies the central square e4. From e4, it controls d5. It opens a diagonal for the bishop on f1.",
+            "Black moves the pawn from c7 to c6. From c6, it controls d5.",
+            "White moves the pawn from d2 to d4. The move occupies the central square d4. From d4, it controls e5. It opens a diagonal for the bishop on c1.",
+            "Black moves the pawn from d7 to d5. The move occupies the central square d5. From d5, it controls e4. It attacks enemy pieces or pawns on e4; whether a capture is possible depends on the reply and any pins. It opens a diagonal for the bishop on c8.",
+            "White moves the pawn from e4 to e5. The move occupies the central square e5. From its new square, it controls d6, f6.",
+            "Black moves the bishop from c8 to f5. This develops a piece from its starting rank. From f5, it controls e4. It attacks enemy pieces or pawns on c2; whether a capture is possible depends on the reply and any pins.",
+            "White moves the knight from g1 to f3. This develops a piece from its starting rank. From f3, it controls d4, e5."
+          ],
+          "tags": [],
+          "source": "lichess-org/chess-openings (CC0)"
+        },
+        {
+          "name": "Caro-Kann Defense: Advance Variation, Van der Wiel Attack",
+          "line": "1. e4 c6 2. d4 d5 3. e5 Bf5 4. Nc3",
+          "notes": [
+            "White moves the pawn from e2 to e4. The move occupies the central square e4. From e4, it controls d5. It opens a diagonal for the bishop on f1.",
+            "Black moves the pawn from c7 to c6. From c6, it controls d5.",
+            "White moves the pawn from d2 to d4. The move occupies the central square d4. From d4, it controls e5. It opens a diagonal for the bishop on c1.",
+            "Black moves the pawn from d7 to d5. The move occupies the central square d5. From d5, it controls e4. It attacks enemy pieces or pawns on e4; whether a capture is possible depends on the reply and any pins. It opens a diagonal for the bishop on c8.",
+            "White moves the pawn from e4 to e5. The move occupies the central square e5. From its new square, it controls d6, f6.",
+            "Black moves the bishop from c8 to f5. This develops a piece from its starting rank. From f5, it controls e4. It attacks enemy pieces or pawns on c2; whether a capture is possible depends on the reply and any pins.",
+            "White moves the knight from b1 to c3. This develops a piece from its starting rank. From c3, it controls e4, d5. It attacks enemy pieces or pawns on d5; whether a capture is possible depends on the reply and any pins."
+          ],
+          "tags": [
+            "attack"
+          ],
+          "source": "lichess-org/chess-openings (CC0)"
+        }
+      ],
+      "notes": [
+        "White moves the pawn from e2 to e4. The move occupies the central square e4. From e4, it controls d5. It opens a diagonal for the bishop on f1.",
+        "Black moves the pawn from c7 to c6. From c6, it controls d5.",
+        "White moves the pawn from d2 to d4. The move occupies the central square d4. From d4, it controls e5. It opens a diagonal for the bishop on c1.",
+        "Black moves the pawn from d7 to d5. The move occupies the central square d5. From d5, it controls e4. It attacks enemy pieces or pawns on e4; whether a capture is possible depends on the reply and any pins. It opens a diagonal for the bishop on c8.",
+        "White moves the pawn from e4 to e5. The move occupies the central square e5. From its new square, it controls d6, f6.",
+        "Black moves the pawn from c6 to c5. From c5, it controls d4. It attacks enemy pieces or pawns on d4; whether a capture is possible depends on the reply and any pins."
+      ]
+    },
+    {
+      "id": "english-sym",
+      "name": "English Opening: Symmetrical Variation",
+      "eco": "A30",
+      "match": [
+        "English Opening: Symmetrical Variation"
+      ],
+      "mainline": "1. c4 c5 2. Nc3 Nf6 3. Nf3 e5",
+      "idea": "The c4 and c5 pawns control d5 and d4 respectively.",
+      "white": [
+        "Prepare d4 with the f3 knight."
+      ],
+      "black": [
+        "Look for a chance to play d5."
+      ],
+      "mistakes": [
+        "Copying moves becomes risky once the centre opens."
+      ],
+      "tags": [],
+      "variations": [
+        {
+          "name": "English Opening: Symmetrical Variation, Four Knights Variation",
+          "line": "1. c4 c5 2. Nf3 Nf6 3. Nc3 Nc6",
+          "notes": [
+            "White moves the pawn from c2 to c4. From c4, it controls d5.",
+            "Black moves the pawn from c7 to c5. From c5, it controls d4.",
+            "White moves the knight from g1 to f3. This develops a piece from its starting rank. From f3, it controls d4, e5.",
+            "Black moves the knight from g8 to f6. This develops a piece from its starting rank. From f6, it controls e4, d5.",
+            "White moves the knight from b1 to c3. This develops a piece from its starting rank. From c3, it controls e4, d5.",
+            "Black moves the knight from b8 to c6. This develops a piece from its starting rank. From c6, it controls d4, e5."
+          ],
+          "tags": [],
+          "source": "lichess-org/chess-openings (CC0)"
+        },
+        {
+          "name": "English Opening: Symmetrical Variation, Four Knights Variation, Keres-Parma System",
+          "line": "1. c4 c5 2. Nf3 Nf6 3. Nc3 Nc6 4. g3 e6",
+          "notes": [
+            "White moves the pawn from c2 to c4. From c4, it controls d5.",
+            "Black moves the pawn from c7 to c5. From c5, it controls d4.",
+            "White moves the knight from g1 to f3. This develops a piece from its starting rank. From f3, it controls d4, e5.",
+            "Black moves the knight from g8 to f6. This develops a piece from its starting rank. From f6, it controls e4, d5.",
+            "White moves the knight from b1 to c3. This develops a piece from its starting rank. From c3, it controls e4, d5.",
+            "Black moves the knight from b8 to c6. This develops a piece from its starting rank. From c6, it controls d4, e5.",
+            "White moves the pawn from g2 to g3. From its new square, it controls f4, h4.",
+            "Black moves the pawn from e7 to e6. From e6, it controls d5. It opens a diagonal for the bishop on f8."
+          ],
+          "tags": [],
+          "source": "lichess-org/chess-openings (CC0)"
+        },
+        {
+          "name": "English Opening: Symmetrical Variation, Ultra-Symmetrical Variation",
+          "line": "1. c4 c5 2. g3 g6 3. Bg2 Bg7 4. Nc3 Nc6",
+          "notes": [
+            "White moves the pawn from c2 to c4. From c4, it controls d5.",
+            "Black moves the pawn from c7 to c5. From c5, it controls d4.",
+            "White moves the pawn from g2 to g3. From its new square, it controls f4, h4.",
+            "Black moves the pawn from g7 to g6. From its new square, it controls f5, h5.",
+            "White moves the bishop from f1 to g2. This develops a piece from its starting rank. From g2, it controls e4, d5. It attacks enemy pieces or pawns on b7; whether a capture is possible depends on the reply and any pins.",
+            "Black moves the bishop from f8 to g7. This develops a piece from its starting rank. From g7, it controls d4, e5. It attacks enemy pieces or pawns on b2; whether a capture is possible depends on the reply and any pins.",
+            "White moves the knight from b1 to c3. This develops a piece from its starting rank. From c3, it controls e4, d5.",
+            "Black moves the knight from b8 to c6. This develops a piece from its starting rank. From c6, it controls d4, e5."
+          ],
+          "tags": [],
+          "source": "lichess-org/chess-openings (CC0)"
+        },
+        {
+          "name": "English Opening: Symmetrical Variation, Anti-Benoni Variation, Spielmann Defense",
+          "line": "1. c4 e6 2. d4 c5 3. Nf3 cxd4 4. Nxd4 Nf6",
+          "notes": [
+            "White moves the pawn from c2 to c4. From c4, it controls d5.",
+            "Black moves the pawn from e7 to e6. From e6, it controls d5. It opens a diagonal for the bishop on f8.",
+            "White moves the pawn from d2 to d4. The move occupies the central square d4. From d4, it controls e5. It opens a diagonal for the bishop on c1.",
+            "Black moves the pawn from c7 to c5. From c5, it controls d4. It attacks enemy pieces or pawns on d4; whether a capture is possible depends on the reply and any pins.",
+            "White moves the knight from g1 to f3. This develops a piece from its starting rank. From f3, it controls d4, e5.",
+            "Black moves the pawn from c5 to d4 and captures the pawn. The move occupies the central square d4. From its new square, it controls c3, e3.",
+            "White moves the knight from f3 to d4 and captures the pawn. The move occupies the central square d4. From its new square, it controls c2, e2, b3, f3 and other squares. It attacks enemy pieces or pawns on e6; whether a capture is possible depends on the reply and any pins.",
+            "Black moves the knight from g8 to f6. This develops a piece from its starting rank. From f6, it controls e4, d5."
+          ],
+          "tags": [],
+          "source": "lichess-org/chess-openings (CC0)"
+        },
+        {
+          "name": "English Opening: Symmetrical Variation, Botvinnik System",
+          "line": "1. c4 c5 2. e4 Nc6 3. Nc3 g6 4. g3 Bg7 5. Bg2",
+          "notes": [
+            "White moves the pawn from c2 to c4. From c4, it controls d5.",
+            "Black moves the pawn from c7 to c5. From c5, it controls d4.",
+            "White moves the pawn from e2 to e4. The move occupies the central square e4. From e4, it controls d5. It opens a diagonal for the bishop on f1.",
+            "Black moves the knight from b8 to c6. This develops a piece from its starting rank. From c6, it controls d4, e5.",
+            "White moves the knight from b1 to c3. This develops a piece from its starting rank. From c3, it controls e4, d5.",
+            "Black moves the pawn from g7 to g6. From its new square, it controls f5, h5.",
+            "White moves the pawn from g2 to g3. From its new square, it controls f4, h4.",
+            "Black moves the bishop from f8 to g7. This develops a piece from its starting rank. From g7, it controls d4, e5. It attacks enemy pieces or pawns on c3; whether a capture is possible depends on the reply and any pins.",
+            "White moves the bishop from f1 to g2. This develops a piece from its starting rank. From g2, it controls e4."
+          ],
+          "tags": [],
+          "source": "lichess-org/chess-openings (CC0)"
+        },
+        {
+          "name": "English Opening: Symmetrical Variation, Three Knights, Fianchetto Variation",
+          "line": "1. c4 c5 2. Nc3 Nc6 3. g3 g6 4. Bg2 Bg7 5. Nf3",
+          "notes": [
+            "White moves the pawn from c2 to c4. From c4, it controls d5.",
+            "Black moves the pawn from c7 to c5. From c5, it controls d4.",
+            "White moves the knight from b1 to c3. This develops a piece from its starting rank. From c3, it controls e4, d5.",
+            "Black moves the knight from b8 to c6. This develops a piece from its starting rank. From c6, it controls d4, e5.",
+            "White moves the pawn from g2 to g3. From its new square, it controls f4, h4.",
+            "Black moves the pawn from g7 to g6. From its new square, it controls f5, h5.",
+            "White moves the bishop from f1 to g2. This develops a piece from its starting rank. From g2, it controls e4, d5. It attacks enemy pieces or pawns on c6; whether a capture is possible depends on the reply and any pins.",
+            "Black moves the bishop from f8 to g7. This develops a piece from its starting rank. From g7, it controls d4, e5. It attacks enemy pieces or pawns on c3; whether a capture is possible depends on the reply and any pins.",
+            "White moves the knight from g1 to f3. This develops a piece from its starting rank. From f3, it controls d4, e5."
+          ],
+          "tags": [],
+          "source": "lichess-org/chess-openings (CC0)"
+        },
+        {
+          "name": "English Opening: Symmetrical Variation, Botvinnik System Reversed, with e3",
+          "line": "1. c4 c5 2. Nc3 Nc6 3. g3 g6 4. Bg2 Bg7 5. e3 e5",
+          "notes": [
+            "White moves the pawn from c2 to c4. From c4, it controls d5.",
+            "Black moves the pawn from c7 to c5. From c5, it controls d4.",
+            "White moves the knight from b1 to c3. This develops a piece from its starting rank. From c3, it controls e4, d5.",
+            "Black moves the knight from b8 to c6. This develops a piece from its starting rank. From c6, it controls d4, e5.",
+            "White moves the pawn from g2 to g3. From its new square, it controls f4, h4.",
+            "Black moves the pawn from g7 to g6. From its new square, it controls f5, h5.",
+            "White moves the bishop from f1 to g2. This develops a piece from its starting rank. From g2, it controls e4, d5. It attacks enemy pieces or pawns on c6; whether a capture is possible depends on the reply and any pins.",
+            "Black moves the bishop from f8 to g7. This develops a piece from its starting rank. From g7, it controls d4, e5. It attacks enemy pieces or pawns on c3; whether a capture is possible depends on the reply and any pins.",
+            "White moves the pawn from e2 to e3. From e3, it controls d4.",
+            "Black moves the pawn from e7 to e5. The move occupies the central square e5. From e5, it controls d4."
+          ],
+          "tags": [],
+          "source": "lichess-org/chess-openings (CC0)"
+        },
+        {
+          "name": "English Opening: Symmetrical Variation, Botvinnik System Reversed, with Nf3",
+          "line": "1. c4 c5 2. Nc3 Nc6 3. g3 g6 4. Bg2 Bg7 5. Nf3 e5",
+          "notes": [
+            "White moves the pawn from c2 to c4. From c4, it controls d5.",
+            "Black moves the pawn from c7 to c5. From c5, it controls d4.",
+            "White moves the knight from b1 to c3. This develops a piece from its starting rank. From c3, it controls e4, d5.",
+            "Black moves the knight from b8 to c6. This develops a piece from its starting rank. From c6, it controls d4, e5.",
+            "White moves the pawn from g2 to g3. From its new square, it controls f4, h4.",
+            "Black moves the pawn from g7 to g6. From its new square, it controls f5, h5.",
+            "White moves the bishop from f1 to g2. This develops a piece from its starting rank. From g2, it controls e4, d5. It attacks enemy pieces or pawns on c6; whether a capture is possible depends on the reply and any pins.",
+            "Black moves the bishop from f8 to g7. This develops a piece from its starting rank. From g7, it controls d4, e5. It attacks enemy pieces or pawns on c3; whether a capture is possible depends on the reply and any pins.",
+            "White moves the knight from g1 to f3. This develops a piece from its starting rank. From f3, it controls d4, e5.",
+            "Black moves the pawn from e7 to e5. The move occupies the central square e5. From e5, it controls d4."
+          ],
+          "tags": [],
+          "source": "lichess-org/chess-openings (CC0)"
+        },
+        {
+          "name": "English Opening: Symmetrical Variation, Full Symmetry Line",
+          "line": "1. c4 Nf6 2. Nf3 c5 3. Nc3 Nc6 4. g3 g6 5. Bg2 Bg7",
+          "notes": [
+            "White moves the pawn from c2 to c4. From c4, it controls d5.",
+            "Black moves the knight from g8 to f6. This develops a piece from its starting rank. From f6, it controls e4, d5.",
+            "White moves the knight from g1 to f3. This develops a piece from its starting rank. From f3, it controls d4, e5.",
+            "Black moves the pawn from c7 to c5. From c5, it controls d4.",
+            "White moves the knight from b1 to c3. This develops a piece from its starting rank. From c3, it controls e4, d5.",
+            "Black moves the knight from b8 to c6. This develops a piece from its starting rank. From c6, it controls d4, e5.",
+            "White moves the pawn from g2 to g3. From its new square, it controls f4, h4.",
+            "Black moves the pawn from g7 to g6. From its new square, it controls f5, h5.",
+            "White moves the bishop from f1 to g2. This develops a piece from its starting rank. From its new square, it controls f1, h1, f3, h3.",
+            "Black moves the bishop from f8 to g7. This develops a piece from its starting rank. From its new square, it controls f6, h6, f8, h8."
+          ],
+          "tags": [],
+          "source": "lichess-org/chess-openings (CC0)"
+        },
+        {
+          "name": "English Opening: Symmetrical Variation, Anti-Benoni Variation, Kasparov-Vaganian Gambit",
+          "line": "1. d4 Nf6 2. c4 c5 3. Nf3 cxd4 4. Nxd4 e5 5. Nb5 d5",
+          "notes": [
+            "White moves the pawn from d2 to d4. The move occupies the central square d4. From d4, it controls e5. It opens a diagonal for the bishop on c1.",
+            "Black moves the knight from g8 to f6. This develops a piece from its starting rank. From f6, it controls e4, d5.",
+            "White moves the pawn from c2 to c4. From c4, it controls d5.",
+            "Black moves the pawn from c7 to c5. From c5, it controls d4. It attacks enemy pieces or pawns on d4; whether a capture is possible depends on the reply and any pins.",
+            "White moves the knight from g1 to f3. This develops a piece from its starting rank. From f3, it controls d4, e5.",
+            "Black moves the pawn from c5 to d4 and captures the pawn. The move occupies the central square d4. From its new square, it controls c3, e3.",
+            "White moves the knight from f3 to d4 and captures the pawn. The move occupies the central square d4. From its new square, it controls c2, e2, b3, f3 and other squares.",
+            "Black moves the pawn from e7 to e5. The move occupies the central square e5. From e5, it controls d4. It attacks enemy pieces or pawns on d4; whether a capture is possible depends on the reply and any pins. It opens a diagonal for the bishop on f8.",
+            "White moves the knight from d4 to b5. From b5, it controls d4. It attacks enemy pieces or pawns on a7; whether a capture is possible depends on the reply and any pins.",
+            "Black moves the pawn from d7 to d5. The move occupies the central square d5. From d5, it controls e4. It attacks enemy pieces or pawns on c4; whether a capture is possible depends on the reply and any pins. It opens a diagonal for the bishop on c8."
+          ],
+          "tags": [
+            "gambit"
+          ],
+          "source": "lichess-org/chess-openings (CC0)"
+        },
+        {
+          "name": "English Opening: Symmetrical Variation, Rubinstein Variation",
+          "line": "1. c4 Nf6 2. Nc3 c5 3. g3 d5 4. cxd5 Nxd5 5. Bg2 Nc7",
+          "notes": [
+            "White moves the pawn from c2 to c4. From c4, it controls d5.",
+            "Black moves the knight from g8 to f6. This develops a piece from its starting rank. From f6, it controls e4, d5.",
+            "White moves the knight from b1 to c3. This develops a piece from its starting rank. From c3, it controls e4, d5.",
+            "Black moves the pawn from c7 to c5. From c5, it controls d4.",
+            "White moves the pawn from g2 to g3. From its new square, it controls f4, h4.",
+            "Black moves the pawn from d7 to d5. The move occupies the central square d5. From d5, it controls e4. It attacks enemy pieces or pawns on c4; whether a capture is possible depends on the reply and any pins. It opens a diagonal for the bishop on c8.",
+            "White moves the pawn from c4 to d5 and captures the pawn. The move occupies the central square d5. From its new square, it controls c6, e6.",
+            "Black moves the knight from f6 to d5 and captures the pawn. The move occupies the central square d5. From its new square, it controls c3, e3, b4, f4 and other squares. It attacks enemy pieces or pawns on c3; whether a capture is possible depends on the reply and any pins.",
+            "White moves the bishop from f1 to g2. This develops a piece from its starting rank. From g2, it controls e4, d5. It attacks enemy pieces or pawns on d5; whether a capture is possible depends on the reply and any pins.",
+            "Black moves the knight from d5 to c7. From c7, it controls d5."
+          ],
+          "tags": [],
+          "source": "lichess-org/chess-openings (CC0)"
+        },
+        {
+          "name": "English Opening: Symmetrical Variation, Hedgehog Defense",
+          "line": "1. c4 e6 2. Nf3 Nf6 3. Nc3 c5 4. g3 b6 5. Bg2 Bb7 6. O-O Be7",
+          "notes": [
+            "White moves the pawn from c2 to c4. From c4, it controls d5.",
+            "Black moves the pawn from e7 to e6. From e6, it controls d5. It opens a diagonal for the bishop on f8.",
+            "White moves the knight from g1 to f3. This develops a piece from its starting rank. From f3, it controls d4, e5.",
+            "Black moves the knight from g8 to f6. This develops a piece from its starting rank. From f6, it controls e4, d5.",
+            "White moves the knight from b1 to c3. This develops a piece from its starting rank. From c3, it controls e4, d5.",
+            "Black moves the pawn from c7 to c5. From c5, it controls d4.",
+            "White moves the pawn from g2 to g3. From its new square, it controls f4, h4.",
+            "Black moves the pawn from b7 to b6. From its new square, it controls a5, c5.",
+            "White moves the bishop from f1 to g2. This develops a piece from its starting rank. From its new square, it controls f1, h1, f3, h3.",
+            "Black moves the bishop from c8 to b7. This develops a piece from its starting rank. From b7, it controls e4, d5. It attacks enemy pieces or pawns on f3; whether a capture is possible depends on the reply and any pins.",
+            "White castles kingside: the king leaves the e-file and the rook enters play.",
+            "Black moves the bishop from f8 to e7. This develops a piece from its starting rank. From its new square, it controls c5, d6, f6, d8 and other squares."
+          ],
+          "tags": [],
+          "source": "lichess-org/chess-openings (CC0)"
+        }
+      ],
+      "notes": [
+        "White moves the pawn from c2 to c4. From c4, it controls d5.",
+        "Black moves the pawn from c7 to c5. From c5, it controls d4.",
+        "White moves the knight from b1 to c3. This develops a piece from its starting rank. From c3, it controls e4, d5.",
+        "Black moves the knight from g8 to f6. This develops a piece from its starting rank. From f6, it controls e4, d5.",
+        "White moves the knight from g1 to f3. This develops a piece from its starting rank. From f3, it controls d4, e5.",
+        "Black moves the pawn from e7 to e5. The move occupies the central square e5. From e5, it controls d4. It opens a diagonal for the bishop on f8."
+      ]
+    },
+    {
+      "id": "giuoco",
+      "name": "Italian Game: Giuoco Piano",
+      "eco": "C50",
+      "match": [
+        "Italian Game: Giuoco Piano"
+      ],
+      "mainline": "1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5",
+      "idea": "Both bishops aim at the sensitive f7 and f2 squares.",
+      "white": [
+        "Use c3 to prepare d4."
+      ],
+      "black": [
+        "Develop the knight to f6 with pressure on e4."
+      ],
+      "mistakes": [
+        "Calculate the follow-up before sacrificing on f7."
+      ],
+      "tags": [],
+      "variations": [
+        {
+          "name": "Italian Game: Giuoco Piano, Cracow Variation",
+          "line": "1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. c3 Nf6 5. d4 exd4 6. cxd4 Bb4+ 7. Kf1",
+          "notes": [
+            "White moves the pawn from e2 to e4. The move occupies the central square e4. From e4, it controls d5. It opens a diagonal for the bishop on f1.",
+            "Black moves the pawn from e7 to e5. The move occupies the central square e5. From e5, it controls d4. It opens a diagonal for the bishop on f8.",
+            "White moves the knight from g1 to f3. This develops a piece from its starting rank. From f3, it controls d4, e5. It attacks enemy pieces or pawns on e5; whether a capture is possible depends on the reply and any pins.",
+            "Black moves the knight from b8 to c6. This develops a piece from its starting rank. From c6, it controls d4, e5.",
+            "White moves the bishop from f1 to c4. This develops a piece from its starting rank. From c4, it controls d5. It attacks enemy pieces or pawns on f7; whether a capture is possible depends on the reply and any pins.",
+            "Black moves the bishop from f8 to c5. This develops a piece from its starting rank. From c5, it controls d4. It attacks enemy pieces or pawns on f2; whether a capture is possible depends on the reply and any pins.",
+            "White moves the pawn from c2 to c3. From c3, it controls d4.",
+            "Black moves the knight from g8 to f6. This develops a piece from its starting rank. From f6, it controls e4, d5. It attacks enemy pieces or pawns on e4; whether a capture is possible depends on the reply and any pins.",
+            "White moves the pawn from d2 to d4. The move occupies the central square d4. From d4, it controls e5. It attacks enemy pieces or pawns on c5, e5; whether a capture is possible depends on the reply and any pins. It opens a diagonal for the bishop on c1.",
+            "Black moves the pawn from e5 to d4 and captures the pawn. The move occupies the central square d4. From its new square, it controls c3, e3. It attacks enemy pieces or pawns on c3; whether a capture is possible depends on the reply and any pins.",
+            "White moves the pawn from c3 to d4 and captures the pawn. The move occupies the central square d4. From d4, it controls e5. It attacks enemy pieces or pawns on c5; whether a capture is possible depends on the reply and any pins.",
+            "Black moves the bishop from c5 to b4. From its new square, it controls e1, d2, a3, c3 and other squares. Check: the opponent must make the king safe.",
+            "White moves the king from e1 to f1. From its new square, it controls e1, g1, e2, f2 and other squares."
+          ],
+          "tags": [],
+          "source": "lichess-org/chess-openings (CC0)"
+        },
+        {
+          "name": "Italian Game: Giuoco Piano, Greco's Attack",
+          "line": "1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. c3 Nf6 5. d4 exd4 6. cxd4 Bb4+ 7. Nc3",
+          "notes": [
+            "White moves the pawn from e2 to e4. The move occupies the central square e4. From e4, it controls d5. It opens a diagonal for the bishop on f1.",
+            "Black moves the pawn from e7 to e5. The move occupies the central square e5. From e5, it controls d4. It opens a diagonal for the bishop on f8.",
+            "White moves the knight from g1 to f3. This develops a piece from its starting rank. From f3, it controls d4, e5. It attacks enemy pieces or pawns on e5; whether a capture is possible depends on the reply and any pins.",
+            "Black moves the knight from b8 to c6. This develops a piece from its starting rank. From c6, it controls d4, e5.",
+            "White moves the bishop from f1 to c4. This develops a piece from its starting rank. From c4, it controls d5. It attacks enemy pieces or pawns on f7; whether a capture is possible depends on the reply and any pins.",
+            "Black moves the bishop from f8 to c5. This develops a piece from its starting rank. From c5, it controls d4. It attacks enemy pieces or pawns on f2; whether a capture is possible depends on the reply and any pins.",
+            "White moves the pawn from c2 to c3. From c3, it controls d4.",
+            "Black moves the knight from g8 to f6. This develops a piece from its starting rank. From f6, it controls e4, d5. It attacks enemy pieces or pawns on e4; whether a capture is possible depends on the reply and any pins.",
+            "White moves the pawn from d2 to d4. The move occupies the central square d4. From d4, it controls e5. It attacks enemy pieces or pawns on c5, e5; whether a capture is possible depends on the reply and any pins. It opens a diagonal for the bishop on c1.",
+            "Black moves the pawn from e5 to d4 and captures the pawn. The move occupies the central square d4. From its new square, it controls c3, e3. It attacks enemy pieces or pawns on c3; whether a capture is possible depends on the reply and any pins.",
+            "White moves the pawn from c3 to d4 and captures the pawn. The move occupies the central square d4. From d4, it controls e5. It attacks enemy pieces or pawns on c5; whether a capture is possible depends on the reply and any pins.",
+            "Black moves the bishop from c5 to b4. From its new square, it controls e1, d2, a3, c3 and other squares. Check: the opponent must make the king safe.",
+            "White moves the knight from b1 to c3. This develops a piece from its starting rank. From c3, it controls e4, d5."
+          ],
+          "tags": [
+            "attack"
+          ],
+          "source": "lichess-org/chess-openings (CC0)"
+        },
+        {
+          "name": "Italian Game: Giuoco Piano, Rosentreter Variation",
+          "line": "1. e4 e5 2. Nf3 Nc6 3. Bc4 Nf6 4. O-O Bc5 5. d4 Bxd4 6. Nxd4 Nxd4 7. Bg5 h6 8. Bh4 g5 9. f4",
+          "notes": [
+            "White moves the pawn from e2 to e4. The move occupies the central square e4. From e4, it controls d5. It opens a diagonal for the bishop on f1.",
+            "Black moves the pawn from e7 to e5. The move occupies the central square e5. From e5, it controls d4. It opens a diagonal for the bishop on f8.",
+            "White moves the knight from g1 to f3. This develops a piece from its starting rank. From f3, it controls d4, e5. It attacks enemy pieces or pawns on e5; whether a capture is possible depends on the reply and any pins.",
+            "Black moves the knight from b8 to c6. This develops a piece from its starting rank. From c6, it controls d4, e5.",
+            "White moves the bishop from f1 to c4. This develops a piece from its starting rank. From c4, it controls d5. It attacks enemy pieces or pawns on f7; whether a capture is possible depends on the reply and any pins.",
+            "Black moves the knight from g8 to f6. This develops a piece from its starting rank. From f6, it controls e4, d5. It attacks enemy pieces or pawns on e4; whether a capture is possible depends on the reply and any pins.",
+            "White castles kingside: the king leaves the e-file and the rook enters play.",
+            "Black moves the bishop from f8 to c5. This develops a piece from its starting rank. From c5, it controls d4. It attacks enemy pieces or pawns on f2; whether a capture is possible depends on the reply and any pins.",
+            "White moves the pawn from d2 to d4. The move occupies the central square d4. From d4, it controls e5. It attacks enemy pieces or pawns on c5, e5; whether a capture is possible depends on the reply and any pins. It opens a diagonal for the bishop on c1.",
+            "Black moves the bishop from c5 to d4 and captures the pawn. The move occupies the central square d4. From d4, it controls e5. It attacks enemy pieces or pawns on b2, f2; whether a capture is possible depends on the reply and any pins.",
+            "White moves the knight from f3 to d4 and captures the bishop. The move occupies the central square d4. From its new square, it controls c2, e2, b3, f3 and other squares. It attacks enemy pieces or pawns on c6; whether a capture is possible depends on the reply and any pins.",
+            "Black moves the knight from c6 to d4 and captures the knight. The move occupies the central square d4. From its new square, it controls c2, e2, b3, f3 and other squares. It attacks enemy pieces or pawns on c2; whether a capture is possible depends on the reply and any pins.",
+            "White moves the bishop from c1 to g5. This develops a piece from its starting rank. From its new square, it controls c1, d2, e3, f4 and other squares. It attacks enemy pieces or pawns on f6; whether a capture is possible depends on the reply and any pins.",
+            "Black moves the pawn from h7 to h6. From its new square, it controls g5. It attacks enemy pieces or pawns on g5; whether a capture is possible depends on the reply and any pins.",
+            "White moves the bishop from g5 to h4. From its new square, it controls f2, g3, g5, f6. It attacks enemy pieces or pawns on f6; whether a capture is possible depends on the reply and any pins.",
+            "Black moves the pawn from g7 to g5. From its new square, it controls f4, h4. It attacks enemy pieces or pawns on h4; whether a capture is possible depends on the reply and any pins.",
+            "White moves the pawn from f2 to f4. From f4, it controls e5. It attacks enemy pieces or pawns on e5, g5; whether a capture is possible depends on the reply and any pins."
+          ],
+          "tags": [],
+          "source": "lichess-org/chess-openings (CC0)"
+        },
+        {
+          "name": "Italian Game: Giuoco Piano, Holzhausen Attack",
+          "line": "1. e4 e5 2. Nf3 Nc6 3. Bc4 Nf6 4. O-O Bc5 5. d4 Bxd4 6. Nxd4 Nxd4 7. Bg5 d6 8. f4 Qe7 9. fxe5 dxe5 10. Nc3",
+          "notes": [
+            "White moves the pawn from e2 to e4. The move occupies the central square e4. From e4, it controls d5. It opens a diagonal for the bishop on f1.",
+            "Black moves the pawn from e7 to e5. The move occupies the central square e5. From e5, it controls d4. It opens a diagonal for the bishop on f8.",
+            "White moves the knight from g1 to f3. This develops a piece from its starting rank. From f3, it controls d4, e5. It attacks enemy pieces or pawns on e5; whether a capture is possible depends on the reply and any pins.",
+            "Black moves the knight from b8 to c6. This develops a piece from its starting rank. From c6, it controls d4, e5.",
+            "White moves the bishop from f1 to c4. This develops a piece from its starting rank. From c4, it controls d5. It attacks enemy pieces or pawns on f7; whether a capture is possible depends on the reply and any pins.",
+            "Black moves the knight from g8 to f6. This develops a piece from its starting rank. From f6, it controls e4, d5. It attacks enemy pieces or pawns on e4; whether a capture is possible depends on the reply and any pins.",
+            "White castles kingside: the king leaves the e-file and the rook enters play.",
+            "Black moves the bishop from f8 to c5. This develops a piece from its starting rank. From c5, it controls d4. It attacks enemy pieces or pawns on f2; whether a capture is possible depends on the reply and any pins.",
+            "White moves the pawn from d2 to d4. The move occupies the central square d4. From d4, it controls e5. It attacks enemy pieces or pawns on c5, e5; whether a capture is possible depends on the reply and any pins. It opens a diagonal for the bishop on c1.",
+            "Black moves the bishop from c5 to d4 and captures the pawn. The move occupies the central square d4. From d4, it controls e5. It attacks enemy pieces or pawns on b2, f2; whether a capture is possible depends on the reply and any pins.",
+            "White moves the knight from f3 to d4 and captures the bishop. The move occupies the central square d4. From its new square, it controls c2, e2, b3, f3 and other squares. It attacks enemy pieces or pawns on c6; whether a capture is possible depends on the reply and any pins.",
+            "Black moves the knight from c6 to d4 and captures the knight. The move occupies the central square d4. From its new square, it controls c2, e2, b3, f3 and other squares. It attacks enemy pieces or pawns on c2; whether a capture is possible depends on the reply and any pins.",
+            "White moves the bishop from c1 to g5. This develops a piece from its starting rank. From its new square, it controls c1, d2, e3, f4 and other squares. It attacks enemy pieces or pawns on f6; whether a capture is possible depends on the reply and any pins.",
+            "Black moves the pawn from d7 to d6. From d6, it controls e5. It opens a diagonal for the bishop on c8.",
+            "White moves the pawn from f2 to f4. From f4, it controls e5. It attacks enemy pieces or pawns on e5; whether a capture is possible depends on the reply and any pins.",
+            "Black moves the queen from d8 to e7. From e7, it controls e5.",
+            "White moves the pawn from f4 to e5 and captures the pawn. The move occupies the central square e5. From its new square, it controls d6, f6. It attacks enemy pieces or pawns on d6, f6; whether a capture is possible depends on the reply and any pins.",
+            "Black moves the pawn from d6 to e5 and captures the pawn. The move occupies the central square e5. From e5, it controls d4.",
+            "White moves the knight from b1 to c3. This develops a piece from its starting rank. From c3, it controls e4, d5."
+          ],
+          "tags": [
+            "attack"
+          ],
+          "source": "lichess-org/chess-openings (CC0)"
+        },
+        {
+          "name": "Italian Game: Giuoco Piano, Steinitz Variation",
+          "line": "1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. c3 Nf6 5. d4 exd4 6. cxd4 Bb4+ 7. Nc3 Nxe4 8. O-O Bxc3 9. bxc3 d5 10. Ba3",
+          "notes": [
+            "White moves the pawn from e2 to e4. The move occupies the central square e4. From e4, it controls d5. It opens a diagonal for the bishop on f1.",
+            "Black moves the pawn from e7 to e5. The move occupies the central square e5. From e5, it controls d4. It opens a diagonal for the bishop on f8.",
+            "White moves the knight from g1 to f3. This develops a piece from its starting rank. From f3, it controls d4, e5. It attacks enemy pieces or pawns on e5; whether a capture is possible depends on the reply and any pins.",
+            "Black moves the knight from b8 to c6. This develops a piece from its starting rank. From c6, it controls d4, e5.",
+            "White moves the bishop from f1 to c4. This develops a piece from its starting rank. From c4, it controls d5. It attacks enemy pieces or pawns on f7; whether a capture is possible depends on the reply and any pins.",
+            "Black moves the bishop from f8 to c5. This develops a piece from its starting rank. From c5, it controls d4. It attacks enemy pieces or pawns on f2; whether a capture is possible depends on the reply and any pins.",
+            "White moves the pawn from c2 to c3. From c3, it controls d4.",
+            "Black moves the knight from g8 to f6. This develops a piece from its starting rank. From f6, it controls e4, d5. It attacks enemy pieces or pawns on e4; whether a capture is possible depends on the reply and any pins.",
+            "White moves the pawn from d2 to d4. The move occupies the central square d4. From d4, it controls e5. It attacks enemy pieces or pawns on c5, e5; whether a capture is possible depends on the reply and any pins. It opens a diagonal for the bishop on c1.",
+            "Black moves the pawn from e5 to d4 and captures the pawn. The move occupies the central square d4. From its new square, it controls c3, e3. It attacks enemy pieces or pawns on c3; whether a capture is possible depends on the reply and any pins.",
+            "White moves the pawn from c3 to d4 and captures the pawn. The move occupies the central square d4. From d4, it controls e5. It attacks enemy pieces or pawns on c5; whether a capture is possible depends on the reply and any pins.",
+            "Black moves the bishop from c5 to b4. From its new square, it controls e1, d2, a3, c3 and other squares. Check: the opponent must make the king safe.",
+            "White moves the knight from b1 to c3. This develops a piece from its starting rank. From c3, it controls e4, d5.",
+            "Black moves the knight from f6 to e4 and captures the pawn. The move occupies the central square e4. From its new square, it controls d2, f2, c3, g3 and other squares. It attacks enemy pieces or pawns on f2, c3; whether a capture is possible depends on the reply and any pins.",
+            "White castles kingside: the king leaves the e-file and the rook enters play.",
+            "Black moves the bishop from b4 to c3 and captures the knight. From c3, it controls d4. It attacks enemy pieces or pawns on b2, d4; whether a capture is possible depends on the reply and any pins.",
+            "White moves the pawn from b2 to c3 and captures the bishop. From c3, it controls d4.",
+            "Black moves the pawn from d7 to d5. The move occupies the central square d5. From d5, it controls e4. It attacks enemy pieces or pawns on c4; whether a capture is possible depends on the reply and any pins. It opens a diagonal for the bishop on c8.",
+            "White moves the bishop from c1 to a3. This develops a piece from its starting rank. From its new square, it controls c1, b2, b4, c5 and other squares."
+          ],
+          "tags": [],
+          "source": "lichess-org/chess-openings (CC0)"
+        },
+        {
+          "name": "Italian Game: Giuoco Piano, Aitken Variation",
+          "line": "1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. c3 Nf6 5. d4 exd4 6. cxd4 Bb4+ 7. Nc3 Nxe4 8. O-O Nxc3 9. bxc3 Bxc3 10. Ba3",
+          "notes": [
+            "White moves the pawn from e2 to e4. The move occupies the central square e4. From e4, it controls d5. It opens a diagonal for the bishop on f1.",
+            "Black moves the pawn from e7 to e5. The move occupies the central square e5. From e5, it controls d4. It opens a diagonal for the bishop on f8.",
+            "White moves the knight from g1 to f3. This develops a piece from its starting rank. From f3, it controls d4, e5. It attacks enemy pieces or pawns on e5; whether a capture is possible depends on the reply and any pins.",
+            "Black moves the knight from b8 to c6. This develops a piece from its starting rank. From c6, it controls d4, e5.",
+            "White moves the bishop from f1 to c4. This develops a piece from its starting rank. From c4, it controls d5. It attacks enemy pieces or pawns on f7; whether a capture is possible depends on the reply and any pins.",
+            "Black moves the bishop from f8 to c5. This develops a piece from its starting rank. From c5, it controls d4. It attacks enemy pieces or pawns on f2; whether a capture is possible depends on the reply and any pins.",
+            "White moves the pawn from c2 to c3. From c3, it controls d4.",
+            "Black moves the knight from g8 to f6. This develops a piece from its starting rank. From f6, it controls e4, d5. It attacks enemy pieces or pawns on e4; whether a capture is possible depends on the reply and any pins.",
+            "White moves the pawn from d2 to d4. The move occupies the central square d4. From d4, it controls e5. It attacks enemy pieces or pawns on c5, e5; whether a capture is possible depends on the reply and any pins. It opens a diagonal for the bishop on c1.",
+            "Black moves the pawn from e5 to d4 and captures the pawn. The move occupies the central square d4. From its new square, it controls c3, e3. It attacks enemy pieces or pawns on c3; whether a capture is possible depends on the reply and any pins.",
+            "White moves the pawn from c3 to d4 and captures the pawn. The move occupies the central square d4. From d4, it controls e5. It attacks enemy pieces or pawns on c5; whether a capture is possible depends on the reply and any pins.",
+            "Black moves the bishop from c5 to b4. From its new square, it controls e1, d2, a3, c3 and other squares. Check: the opponent must make the king safe.",
+            "White moves the knight from b1 to c3. This develops a piece from its starting rank. From c3, it controls e4, d5.",
+            "Black moves the knight from f6 to e4 and captures the pawn. The move occupies the central square e4. From its new square, it controls d2, f2, c3, g3 and other squares. It attacks enemy pieces or pawns on f2, c3; whether a capture is possible depends on the reply and any pins.",
+            "White castles kingside: the king leaves the e-file and the rook enters play.",
+            "Black moves the knight from e4 to c3 and captures the knight. From c3, it controls e4, d5. It attacks enemy pieces or pawns on d1, a2; whether a capture is possible depends on the reply and any pins.",
+            "White moves the pawn from b2 to c3 and captures the knight. From c3, it controls d4. It attacks enemy pieces or pawns on b4; whether a capture is possible depends on the reply and any pins.",
+            "Black moves the bishop from b4 to c3 and captures the pawn. From c3, it controls d4. It attacks enemy pieces or pawns on a1, d4; whether a capture is possible depends on the reply and any pins.",
+            "White moves the bishop from c1 to a3. This develops a piece from its starting rank. From its new square, it controls c1, b2, b4, c5 and other squares."
+          ],
+          "tags": [],
+          "source": "lichess-org/chess-openings (CC0)"
+        },
+        {
+          "name": "Italian Game: Giuoco Piano, Bernstein Variation",
+          "line": "1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. c3 Nf6 5. d4 exd4 6. cxd4 Bb4+ 7. Nc3 Nxe4 8. O-O Nxc3 9. bxc3 Bxc3 10. Qb3 d5",
+          "notes": [
+            "White moves the pawn from e2 to e4. The move occupies the central square e4. From e4, it controls d5. It opens a diagonal for the bishop on f1.",
+            "Black moves the pawn from e7 to e5. The move occupies the central square e5. From e5, it controls d4. It opens a diagonal for the bishop on f8.",
+            "White moves the knight from g1 to f3. This develops a piece from its starting rank. From f3, it controls d4, e5. It attacks enemy pieces or pawns on e5; whether a capture is possible depends on the reply and any pins.",
+            "Black moves the knight from b8 to c6. This develops a piece from its starting rank. From c6, it controls d4, e5.",
+            "White moves the bishop from f1 to c4. This develops a piece from its starting rank. From c4, it controls d5. It attacks enemy pieces or pawns on f7; whether a capture is possible depends on the reply and any pins.",
+            "Black moves the bishop from f8 to c5. This develops a piece from its starting rank. From c5, it controls d4. It attacks enemy pieces or pawns on f2; whether a capture is possible depends on the reply and any pins.",
+            "White moves the pawn from c2 to c3. From c3, it controls d4.",
+            "Black moves the knight from g8 to f6. This develops a piece from its starting rank. From f6, it controls e4, d5. It attacks enemy pieces or pawns on e4; whether a capture is possible depends on the reply and any pins.",
+            "White moves the pawn from d2 to d4. The move occupies the central square d4. From d4, it controls e5. It attacks enemy pieces or pawns on c5, e5; whether a capture is possible depends on the reply and any pins. It opens a diagonal for the bishop on c1.",
+            "Black moves the pawn from e5 to d4 and captures the pawn. The move occupies the central square d4. From its new square, it controls c3, e3. It attacks enemy pieces or pawns on c3; whether a capture is possible depends on the reply and any pins.",
+            "White moves the pawn from c3 to d4 and captures the pawn. The move occupies the central square d4. From d4, it controls e5. It attacks enemy pieces or pawns on c5; whether a capture is possible depends on the reply and any pins.",
+            "Black moves the bishop from c5 to b4. From its new square, it controls e1, d2, a3, c3 and other squares. Check: the opponent must make the king safe.",
+            "White moves the knight from b1 to c3. This develops a piece from its starting rank. From c3, it controls e4, d5.",
+            "Black moves the knight from f6 to e4 and captures the pawn. The move occupies the central square e4. From its new square, it controls d2, f2, c3, g3 and other squares. It attacks enemy pieces or pawns on f2, c3; whether a capture is possible depends on the reply and any pins.",
+            "White castles kingside: the king leaves the e-file and the rook enters play.",
+            "Black moves the knight from e4 to c3 and captures the knight. From c3, it controls e4, d5. It attacks enemy pieces or pawns on d1, a2; whether a capture is possible depends on the reply and any pins.",
+            "White moves the pawn from b2 to c3 and captures the knight. From c3, it controls d4. It attacks enemy pieces or pawns on b4; whether a capture is possible depends on the reply and any pins.",
+            "Black moves the bishop from b4 to c3 and captures the pawn. From c3, it controls d4. It attacks enemy pieces or pawns on a1, d4; whether a capture is possible depends on the reply and any pins.",
+            "White moves the queen from d1 to b3. From its new square, it controls b1, d1, a2, b2 and other squares. It attacks enemy pieces or pawns on c3, b7; whether a capture is possible depends on the reply and any pins.",
+            "Black moves the pawn from d7 to d5. The move occupies the central square d5. From d5, it controls e4. It attacks enemy pieces or pawns on c4; whether a capture is possible depends on the reply and any pins. It opens a diagonal for the bishop on c8."
+          ],
+          "tags": [],
+          "source": "lichess-org/chess-openings (CC0)"
+        },
+        {
+          "name": "Italian Game: Giuoco Piano, Krause Variation",
+          "line": "1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. c3 Nf6 5. d4 exd4 6. cxd4 Bb4+ 7. Bd2 Nxe4 8. Bxb4 Nxb4 9. Bxf7+ Kxf7 10. Qb3+ d5 11. Ne5+ Kf6 12. f3",
+          "notes": [
+            "White moves the pawn from e2 to e4. The move occupies the central square e4. From e4, it controls d5. It opens a diagonal for the bishop on f1.",
+            "Black moves the pawn from e7 to e5. The move occupies the central square e5. From e5, it controls d4. It opens a diagonal for the bishop on f8.",
+            "White moves the knight from g1 to f3. This develops a piece from its starting rank. From f3, it controls d4, e5. It attacks enemy pieces or pawns on e5; whether a capture is possible depends on the reply and any pins.",
+            "Black moves the knight from b8 to c6. This develops a piece from its starting rank. From c6, it controls d4, e5.",
+            "White moves the bishop from f1 to c4. This develops a piece from its starting rank. From c4, it controls d5. It attacks enemy pieces or pawns on f7; whether a capture is possible depends on the reply and any pins.",
+            "Black moves the bishop from f8 to c5. This develops a piece from its starting rank. From c5, it controls d4. It attacks enemy pieces or pawns on f2; whether a capture is possible depends on the reply and any pins.",
+            "White moves the pawn from c2 to c3. From c3, it controls d4.",
+            "Black moves the knight from g8 to f6. This develops a piece from its starting rank. From f6, it controls e4, d5. It attacks enemy pieces or pawns on e4; whether a capture is possible depends on the reply and any pins.",
+            "White moves the pawn from d2 to d4. The move occupies the central square d4. From d4, it controls e5. It attacks enemy pieces or pawns on c5, e5; whether a capture is possible depends on the reply and any pins. It opens a diagonal for the bishop on c1.",
+            "Black moves the pawn from e5 to d4 and captures the pawn. The move occupies the central square d4. From its new square, it controls c3, e3. It attacks enemy pieces or pawns on c3; whether a capture is possible depends on the reply and any pins.",
+            "White moves the pawn from c3 to d4 and captures the pawn. The move occupies the central square d4. From d4, it controls e5. It attacks enemy pieces or pawns on c5; whether a capture is possible depends on the reply and any pins.",
+            "Black moves the bishop from c5 to b4. From its new square, it controls e1, d2, a3, c3 and other squares. Check: the opponent must make the king safe.",
+            "White moves the bishop from c1 to d2. This develops a piece from its starting rank. From its new square, it controls c1, e1, c3, e3 and other squares. It attacks enemy pieces or pawns on b4; whether a capture is possible depends on the reply and any pins.",
+            "Black moves the knight from f6 to e4 and captures the pawn. The move occupies the central square e4. From its new square, it controls d2, f2, c3, g3 and other squares. It attacks enemy pieces or pawns on d2, f2; whether a capture is possible depends on the reply and any pins.",
+            "White moves the bishop from d2 to b4 and captures the bishop. From its new square, it controls e1, d2, a3, c3 and other squares.",
+            "Black moves the knight from c6 to b4 and captures the bishop. From b4, it controls d5. It attacks enemy pieces or pawns on a2; whether a capture is possible depends on the reply and any pins.",
+            "White moves the bishop from c4 to f7 and captures the pawn. From f7, it controls d5. Check: the opponent must make the king safe.",
+            "Black moves the king from e8 to f7 and captures the bishop. From its new square, it controls e6, f6, g6, e7 and other squares.",
+            "White moves the queen from d1 to b3. From b3, it controls d5. It attacks enemy pieces or pawns on b4; whether a capture is possible depends on the reply and any pins. Check: the opponent must make the king safe.",
+            "Black moves the pawn from d7 to d5. The move occupies the central square d5. From d5, it controls e4. It opens a diagonal for the bishop on c8.",
+            "White moves the knight from f3 to e5. The move occupies the central square e5. From its new square, it controls d3, f3, c4, g4 and other squares. Check: the opponent must make the king safe.",
+            "Black moves the king from f7 to f6. From f6, it controls e5. It attacks enemy pieces or pawns on e5; whether a capture is possible depends on the reply and any pins.",
+            "White moves the pawn from f2 to f3. From f3, it controls e4. It attacks enemy pieces or pawns on e4; whether a capture is possible depends on the reply and any pins."
+          ],
+          "tags": [],
+          "source": "lichess-org/chess-openings (CC0)"
+        },
+        {
+          "name": "Italian Game: Giuoco Piano, Therkatz-Herzog Variation",
+          "line": "1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. c3 Nf6 5. d4 exd4 6. cxd4 Bb4+ 7. Nc3 Nxe4 8. O-O Bxc3 9. d5 Bf6 10. Re1 Ne7 11. Rxe4 d6 12. Bg5 Bxg5 13. Nxg5 O-O 14. Nxh7",
+          "notes": [
+            "White moves the pawn from e2 to e4. The move occupies the central square e4. From e4, it controls d5. It opens a diagonal for the bishop on f1.",
+            "Black moves the pawn from e7 to e5. The move occupies the central square e5. From e5, it controls d4. It opens a diagonal for the bishop on f8.",
+            "White moves the knight from g1 to f3. This develops a piece from its starting rank. From f3, it controls d4, e5. It attacks enemy pieces or pawns on e5; whether a capture is possible depends on the reply and any pins.",
+            "Black moves the knight from b8 to c6. This develops a piece from its starting rank. From c6, it controls d4, e5.",
+            "White moves the bishop from f1 to c4. This develops a piece from its starting rank. From c4, it controls d5. It attacks enemy pieces or pawns on f7; whether a capture is possible depends on the reply and any pins.",
+            "Black moves the bishop from f8 to c5. This develops a piece from its starting rank. From c5, it controls d4. It attacks enemy pieces or pawns on f2; whether a capture is possible depends on the reply and any pins.",
+            "White moves the pawn from c2 to c3. From c3, it controls d4.",
+            "Black moves the knight from g8 to f6. This develops a piece from its starting rank. From f6, it controls e4, d5. It attacks enemy pieces or pawns on e4; whether a capture is possible depends on the reply and any pins.",
+            "White moves the pawn from d2 to d4. The move occupies the central square d4. From d4, it controls e5. It attacks enemy pieces or pawns on c5, e5; whether a capture is possible depends on the reply and any pins. It opens a diagonal for the bishop on c1.",
+            "Black moves the pawn from e5 to d4 and captures the pawn. The move occupies the central square d4. From its new square, it controls c3, e3. It attacks enemy pieces or pawns on c3; whether a capture is possible depends on the reply and any pins.",
+            "White moves the pawn from c3 to d4 and captures the pawn. The move occupies the central square d4. From d4, it controls e5. It attacks enemy pieces or pawns on c5; whether a capture is possible depends on the reply and any pins.",
+            "Black moves the bishop from c5 to b4. From its new square, it controls e1, d2, a3, c3 and other squares. Check: the opponent must make the king safe.",
+            "White moves the knight from b1 to c3. This develops a piece from its starting rank. From c3, it controls e4, d5.",
+            "Black moves the knight from f6 to e4 and captures the pawn. The move occupies the central square e4. From its new square, it controls d2, f2, c3, g3 and other squares. It attacks enemy pieces or pawns on f2, c3; whether a capture is possible depends on the reply and any pins.",
+            "White castles kingside: the king leaves the e-file and the rook enters play.",
+            "Black moves the bishop from b4 to c3 and captures the knight. From c3, it controls d4. It attacks enemy pieces or pawns on b2, d4; whether a capture is possible depends on the reply and any pins.",
+            "White moves the pawn from d4 to d5. The move occupies the central square d5. From its new square, it controls c6, e6. It attacks enemy pieces or pawns on c6; whether a capture is possible depends on the reply and any pins.",
+            "Black moves the bishop from c3 to f6. From f6, it controls d4, e5. It attacks enemy pieces or pawns on b2; whether a capture is possible depends on the reply and any pins.",
+            "White moves the rook from f1 to e1. From e1, it controls e4. It attacks enemy pieces or pawns on e4; whether a capture is possible depends on the reply and any pins.",
+            "Black moves the knight from c6 to e7. From e7, it controls d5. It attacks enemy pieces or pawns on d5; whether a capture is possible depends on the reply and any pins.",
+            "White moves the rook from e1 to e4 and captures the knight. The move occupies the central square e4. From e4, it controls d4, e5. It attacks enemy pieces or pawns on e7; whether a capture is possible depends on the reply and any pins.",
+            "Black moves the pawn from d7 to d6. From d6, it controls e5. It opens a diagonal for the bishop on c8.",
+            "White moves the bishop from c1 to g5. This develops a piece from its starting rank. From its new square, it controls c1, d2, e3, f4 and other squares. It attacks enemy pieces or pawns on f6; whether a capture is possible depends on the reply and any pins.",
+            "Black moves the bishop from f6 to g5 and captures the bishop. From its new square, it controls c1, d2, e3, f4 and other squares.",
+            "White moves the knight from f3 to g5 and captures the bishop. From g5, it controls e4. It attacks enemy pieces or pawns on f7, h7; whether a capture is possible depends on the reply and any pins.",
+            "Black castles kingside: the king leaves the e-file and the rook enters play.",
+            "White moves the knight from g5 to h7 and captures the pawn. From its new square, it controls g5, f6, f8. It attacks enemy pieces or pawns on f8; whether a capture is possible depends on the reply and any pins."
+          ],
+          "tags": [],
+          "source": "lichess-org/chess-openings (CC0)"
+        }
+      ],
+      "notes": [
+        "White moves the pawn from e2 to e4. The move occupies the central square e4. From e4, it controls d5. It opens a diagonal for the bishop on f1.",
+        "Black moves the pawn from e7 to e5. The move occupies the central square e5. From e5, it controls d4. It opens a diagonal for the bishop on f8.",
+        "White moves the knight from g1 to f3. This develops a piece from its starting rank. From f3, it controls d4, e5. It attacks enemy pieces or pawns on e5; whether a capture is possible depends on the reply and any pins.",
+        "Black moves the knight from b8 to c6. This develops a piece from its starting rank. From c6, it controls d4, e5.",
+        "White moves the bishop from f1 to c4. This develops a piece from its starting rank. From c4, it controls d5. It attacks enemy pieces or pawns on f7; whether a capture is possible depends on the reply and any pins.",
+        "Black moves the bishop from f8 to c5. This develops a piece from its starting rank. From c5, it controls d4. It attacks enemy pieces or pawns on f2; whether a capture is possible depends on the reply and any pins."
+      ]
     }
   ],
   "source": {

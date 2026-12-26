@@ -140,9 +140,14 @@
         afterWin >= BRILLIANT_MIN_AFTER_WIN) {
       return { key: "brilliant" };
     }
-    // Quiet, non-obvious choice that alone saves the game or establishes a clear edge.
-    if (allowSpecial && isBest && nonObvious && unique && top.depth >= 16 && beforeWin >= 42 && beforeWin <= 72 &&
-        secondWin < 36 && independentLoss <= 85) {
+    // Shallow searches need a wider gap and confirmation from the resulting position.
+    const critical = comparable && (top.depth >= 14 ? unique :
+      beforeCp - secondCp >= 250 && beforeWin - secondWin >= 20);
+    const savesGame = beforeWin >= 42 && secondWin < 36;
+    const winsAdvantage = beforeWin >= 65 && secondWin <= 52;
+    if (allowSpecial && nonObvious && critical && played === bestmove && top.move === played &&
+        beforeWin <= 85 && (savesGame || winsAdvantage) && independentLoss <= 85 &&
+        independentCp - secondCp >= 100) {
       return { key: "great" };
     }
     if (isBest) return { key: "best" };

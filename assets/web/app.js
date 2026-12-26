@@ -14,7 +14,7 @@
   let pgnImportGen = 0, pgnImportOpen = false;
   const UI = window.CaissaI18n;
   const Sounds = window.CaissaSounds;
-  const VERSION="1.5.4.2";
+  const VERSION="1.5.5";
   let updates=null,pendingUpdate=null;
   const Appearance = window.CaissaAppearance;
   let trainer = null;
@@ -66,7 +66,7 @@
   const live = {
     state: null, moves: [], fens: [], evals: [], lastMove: null,
     orientation: "w", showArrow: false, gen: 0, analyzing: false, loopGen: -1,
-    future: [], nav:null, evalByFen: Object.create(null)
+    nav:null, evalByFen: Object.create(null)
   };
 
   const batch = {
@@ -189,10 +189,11 @@
   function applyMove(state, m) {
     const fenBefore = Chess.toFen(state);
     const uci = Chess.uci(m);
-    const san = Pgn.sanOf(state, uci) || uci;
+    const legal = Chess.legalMoves(state);
+    const san = Pgn.sanOf(state, uci, legal) || uci;
     const mover = state.turn;
     const moveNumber = state.full;
-    const legalCount = Chess.legalMoves(state).length;
+    const legalCount = legal.length;
     const next = Chess.apply(state, m);
     const fenAfter = Chess.toFen(next);
     const row = {
@@ -208,19 +209,16 @@
   }
 
   function rowsFromParsed(game) {
-    let state = Chess.fromFen(game.startFen);
-    const rows = [];
-    for (let i = 0; i < game.moves.length; i++) {
-      const mv = game.moves[i];
-      if (mv.fenBefore) state = Chess.fromFen(mv.fenBefore);
-      const m = findUci(state, mv.uci);
-      if (!m) continue;
-      const res = applyMove(state, m);
-      res.row.ply = rows.length;
-      rows.push(res.row);
-      state = res.next;
-    }
-    return rows;
+    return game.moves.map(function(move,ply) {
+      const before = Chess.fromFen(move.fenBefore);
+      const after = Chess.fromFen(move.fenAfter);
+      const legalCount = move.legalCount ?? Chess.legalMoves(before).length;
+      const book = !!(App.index && OL.lookup(App.index,move.fenAfter));
+      return Object.assign({},move,{ply,legalCount,book,
+        sacrifice:Chess.sacrificeLoss(before,after,move.uci),
+        key:legalCount === 1 ? "forced" : book ? "book" : null,
+        loss:legalCount === 1 || book ? 0 : undefined});
+    });
   }
 
   function gameText(state, history) {
@@ -518,6 +516,7 @@
   function showTab(name) {
     if(name==="openings" && App.tab==="openings" && openings.view==="detail")closeOpening();
     if(App.tab==="learn" && name!=="learn")lessons.pause();
+    if (App.tab === "analysis" && name !== "analysis") stopPositionSearches();
     if(name!=="analysis"){stopReviewPreview();pgnImportGen++;pgnImporter.cancel();}
     if(App.tab==="training" && name!=="training" && trainer)trainer.hide();
     if(App.tab==="openings" && name!=="openings"){cancelExplorer();openings.gen++;Eng.cancel("openings");openings.pendingFen=null;}
@@ -527,7 +526,7 @@
     if(name==="learn")lessons.show();
     const btns = $("tabbar").querySelectorAll("button");
     for (let i = 0; i < btns.length; i++) btns[i].classList.toggle("active", btns[i].getAttribute("data-tab") === name);
-    if(name==="training" && trainer){Eng.cancel("live");live.gen++;live.analyzing=false;Eng.cancel("openings");Eng.cancel("pgn-view");trainer.show();}
+    if(name==="training" && trainer) trainer.show();
     if (name === "analysis") setAnalysisMode(currentAnalysisMode);
     if (name === "openings") { if (openings.view === "list") renderOpeningList(); else {renderOpeningBoard();requestOpeningEval();if(!openings.explorerTimer)openings.explorerTimer=setTimeout(requestExplorer,650);} }
     window.scrollTo(0, 0);
@@ -535,7 +534,15 @@
   }
 
   let currentAnalysisMode = "live";
+  function stopPositionSearches() {
+    live.gen++;
+    live.analyzing = false;
+    Eng.cancel("live");
+    Eng.cancel("pgn-view");
+    batch.viewPendingFen = "";
+  }
   function setAnalysisMode(mode) {
+    if (mode !== currentAnalysisMode) stopPositionSearches();
     if(mode!=="pgn"){stopReviewPreview();pgnImportGen++;pgnImporter.cancel();}
     currentAnalysisMode = mode;
     setHidden("livePane", mode !== "live");
@@ -544,9 +551,10 @@
     for (let i = 0; i < btns.length; i++) btns[i].classList.toggle("active", btns[i].getAttribute("data-mode") === mode);
     if (mode === "live") {
       renderLive();
-      if (App.engineReady && live.fens.length && live.evals.length < live.fens.length) startLiveAnalysis();
+      startLiveAnalysis();
     } else {
       renderPgnScreen();
+      if (!$("pgnResult").classList.contains("hidden")) renderPgnBoard();
     }
   }
 
@@ -776,17 +784,20 @@
   function clockText(ms) {
     const seconds=Math.ceil(ms/1000);return Math.floor(seconds/60)+":"+(seconds%60<10?"0":"")+seconds%60;
   }
-  function renderClocks() {
+  function renderClocks(snapshot) {
     if(!play.clock)return;
-    const snap=play.clock.snapshot(), clocks=$("playGame").querySelectorAll("[data-clock]");
+    const snap=snapshot || play.clock.snapshot(), clocks=$("playGame").querySelectorAll("[data-clock]");
     for(let i=0;i<clocks.length;i++){
-      const color=clocks[i].getAttribute("data-clock");clocks[i].textContent=snap.timed?clockText(snap[color]):"∞";
+      const color=clocks[i].getAttribute("data-clock");const value=snap.timed?clockText(snap[color]):"∞";
+      if (clocks[i].textContent !== value) clocks[i].textContent=value;
       clocks[i].classList.toggle("ticking",snap.running&&snap.turn===color);clocks[i].classList.toggle("low",snap.timed&&snap[color]<20000);
     }
   }
   function tickClock() {
     if(!play.active || !play.clock || play.outcome)return;
-    const snap=play.clock.snapshot();renderClocks();
+    const snap=play.clock.snapshot();
+    if (!snap.timed) return;
+    if (App.tab === "play" && !document.hidden) renderClocks(snap);
     if(snap.timed && snap[play.color]<=10000 && snap[play.color]>0 && !play.lowTime){play.lowTime=true;Sounds.play("tenseconds");}
     if(snap.flag){
       const winner=Game.timeoutWinner(play.state.board,snap.flag);
@@ -813,12 +824,12 @@
   }
   function runPlayReport(gen) {
     play.reportError=false;
-    play.reportPromise=window.FisherReviewPipeline.run(play.moves,{search:finishSearch,batchSearch:function(queries,progress){return Eng.batch(queries,"finish-review",{threads:App.settings.engineThreads,hash:App.settings.engineHash},progress);},engineKey:Eng,depth:14,
+    play.reportPromise=window.FisherReviewPipeline.run(play.moves,{search:finishSearch,batchSearch:function(queries,progress){return Eng.batch(queries,"finish-review",{threads:App.settings.engineThreads,hash:App.settings.engineHash},progress);},engineKey:Eng,cachePolicy:[App.settings.engineThreads,App.settings.engineHash].join("/"),depth:14,
       isCancelled:function(){return gen!==play.gen;},
-      onProgress:function(done,total,stage){
-        play.reportProgress={done:done,total:total,stage:stage};
+      onProgress:function(done,total,stage,baseCount){
+        play.reportProgress={done:done,total:total,stage:stage,baseCount:baseCount};
         const progress=$("resultProgress");if(progress)progress.textContent="Разбор: "+Math.min(100,Math.round(done/total*100))+"%";
-        if(batch.fromPlayGen===gen)updateBatchProgress(done,total,stage);
+        if(batch.fromPlayGen===gen)updateBatchProgress(done,total,stage,baseCount);
       }
     }).then(function(evals){
       if(gen!==play.gen||!evals)return null;
@@ -921,8 +932,8 @@
     if(!batch.running)renderBatchResult();
     else{
       $("pgnRunTitle").textContent=batch.headers.White+" — "+batch.headers.Black+" · "+batch.headers.Result;
-      $("pgnRunSub").textContent="Быстро · до 12, сложные до 18";
-      const progress=play.reportProgress;if(progress)updateBatchProgress(progress.done,progress.total,progress.stage);
+      $("pgnRunSub").textContent="Быстро · до 12, эндшпили до 16, сложные до 18";
+      const progress=play.reportProgress;if(progress)updateBatchProgress(progress.done,progress.total,progress.stage,progress.baseCount);
     }
   }
 
@@ -932,7 +943,7 @@
     live.evals = [];
     live.moves = [];
     live.lastMove = null;
-    live.future = [];live.nav=null;
+    live.nav=null;
     live.evalByFen = Object.create(null);
     live.gen = 0;
     live.analyzing = false;
@@ -981,7 +992,7 @@
     commitLiveMove(from, to, null);
   }
 
-  function commitLiveMove(from, to, promo, keepFuture) {
+  function commitLiveMove(from, to, promo) {
     const selected=live.nav===null?live.state:Chess.fromFen(live.fens[live.nav+1]);
     const m = findLegal(selected, from, to, promo);
     if (!m) return;
@@ -990,7 +1001,6 @@
     }
     const res = applyMove(live.state, m);
     const row = res.row;
-    if (!keepFuture) live.future = [];
     row.ply = live.moves.length;
     live.moves.push(row);
     live.state = res.next;
@@ -998,23 +1008,19 @@
     if(Pgn.gameStatus(live.state,live.fens)==="draw")row.drawAfter=true;
     live.lastMove = row.uci;
     live.evals.length = Math.min(live.evals.length, live.fens.length);
-    if (live.evalByFen[row.fenAfter]) live.evals[live.fens.length - 1] = live.evalByFen[row.fenAfter];
+    if (!row.drawAfter && live.evalByFen[row.fenAfter]) live.evals[live.fens.length - 1] = live.evalByFen[row.fenAfter];
     moveSound(row,"live");
     notifyEnd(live.state, live.fens, "live");
     notifyCheck(live.state,live.fens);
-    classifyLiveRows();
+    classifyRow(row,row.ply,live.evals);
     renderLive();
     startLiveAnalysis();
   }
 
   function classifyRow(row, i, evals, allowSpecial) { return window.FisherMoveClassification.classifyRow(row, i, evals, allowSpecial); }
 
-  function classifyLiveRows() {
-    for (let i = 0; i < live.moves.length; i++) classifyRow(live.moves[i], i, live.evals);
-  }
-
   function startLiveAnalysis() {
-    if (!App.engineReady) return;
+    if (!App.engineReady || App.tab !== "analysis" || currentAnalysisMode !== "live" || document.hidden) return;
     if (live.analyzing && live.loopGen === live.gen) return;
     live.loopGen = live.gen;
     liveLoop(live.gen);
@@ -1028,12 +1034,17 @@
     }
     if (idx < 0) { live.analyzing = false; return; }
     live.analyzing = true;
-    search({ fen: live.fens[idx], multipv: 3, depth: 16, movetime: 500 }, "live").then(function (res) {
+    const fen = live.fens[idx];
+    const terminal = window.FisherMoveClassification.terminal(fen, live.fens.slice(0,idx+1));
+    const request = terminal ? Promise.resolve(terminal) :
+      search({fen:fen, multipv:3, depth:16, movetime:500}, "live");
+    request.then(function (res) {
       if (gen !== live.gen) return;
       if (!res) { live.analyzing = false; return; }
       live.evals[idx] = res;
-      live.evalByFen[live.fens[idx]] = res;
-      classifyLiveRows();
+      if (!terminal) live.evalByFen[fen] = res;
+      if (idx > 0) classifyRow(live.moves[idx-1],idx-1,live.evals);
+      if (idx < live.moves.length) classifyRow(live.moves[idx],idx,live.evals);
       renderLive();
       liveLoop(gen);
     });
@@ -1050,7 +1061,7 @@
 
   function resetLive() {
     endSoundState.live = "";
-    live.future = [];live.nav=null; live.evalByFen = Object.create(null);
+    live.nav=null; live.evalByFen = Object.create(null);
     live.gen++;
     Eng.cancel("live");
     live.analyzing = false;
@@ -1069,7 +1080,7 @@
     let st;
     try { st = Chess.fromFen(fen); } catch (e) { toast(e.message || "Неверный FEN"); return false; }
     if (st.board.indexOf("K") < 0 || st.board.indexOf("k") < 0) { toast("В FEN нет королей"); return; }
-    live.future = [];live.nav=null; live.evalByFen = Object.create(null);
+    live.nav=null; live.evalByFen = Object.create(null);
     live.gen++;
     Eng.cancel("live");
     live.analyzing = false;
@@ -1084,7 +1095,7 @@
   }
 
   function showFenModal() {
-    const cur = Chess.toFen(live.state);
+    const cur = live.nav === null ? Chess.toFen(live.state) : live.fens[live.nav+1];
     showModal('<h3>Позиция из FEN</h3><p class="muted" style="font-size:13px">Вставьте FEN. Ход, рокировки и взятие на проходе сохраняются.</p>' +
       '<textarea id="fenInput" rows="3">' + esc(cur) + "</textarea>" +
       '<div class="modal-actions settings-actions"><button id="settingsCancel" class="ghost" data-close="1">Отмена</button>' +
@@ -1118,7 +1129,7 @@
     const parsed = Pgn.parse(lineText);
     if (!parsed.games.length || !parsed.games[0].ok) { toast("Не удалось разобрать линию"); return; }
     const rows = rowsFromParsed(parsed.games[0]).slice(0,step === undefined ? parsed.games[0].moves.length : step);
-    live.future = [];live.nav=null; live.evalByFen = Object.create(null);
+    live.nav=null; live.evalByFen = Object.create(null);
     live.gen++;
     Eng.cancel("live");
     live.analyzing = false;
@@ -1171,7 +1182,7 @@
     renderPgnScreen();
     $("pgnRunTitle").textContent = (headers.White || UI.t("Белые")) + " — " + (headers.Black || UI.t("Чёрные")) +
       (headers.Result ? " · " + headers.Result : "");
-    $("pgnRunSub").textContent = (batch.depth >= 18 ? "Глубоко · до 18" : "Быстро · до 12, сложные до 18") + " · " + rows.length + " полуходов";
+    $("pgnRunSub").textContent = (batch.depth >= 18 ? "Глубоко · до 18" : "Быстро · до 12, эндшпили до 16, сложные до 18") + " · " + rows.length + " полуходов";
     setDepthButtons(batch.depth);
     updateBatchProgress(0, rows.length);
     setHidden("pgnErrors", true);
@@ -1184,10 +1195,10 @@
     for (let i = 0; i < btns.length; i++) btns[i].classList.toggle("active", Number(btns[i].getAttribute("data-depth")) === depth);
   }
 
-  function updateBatchProgress(done, total, stage) {
-    const base = batch.rows.length + 1;
+  function updateBatchProgress(done, total, stage, baseCount) {
+    const base = baseCount === undefined ? batch.rows.length + 1 : baseCount;
     let pct = total ? done / total * 100 : 0;
-    if (stage === "base") pct = Math.min(70, 70 * done / base);
+    if (stage === "base" && total > base && base) pct = Math.min(70, 70 * done / base);
     else if (stage === "refine") pct = total > base ? 70 + 30 * (done - base) / (total - base) : 100;
     $("pgnProgressText").textContent = stage === "refine" ? "Уточнение " + Math.max(0, done - base) + " из " + Math.max(0, total - base) :
       "Позиция " + Math.min(done, base) + " из " + base;
@@ -1224,12 +1235,12 @@
   }
 
   function batchSearch(opts) { return search(opts, "batch"); }
-  function runReviewBatch(queries,progress){
+  function runReviewBatch(queries,progress,reused){
     let activeId=null;
     const config={threads:batch.engineThreads===undefined?App.settings.engineThreads:batch.engineThreads,hash:batch.engineHash===undefined?App.settings.engineHash:batch.engineHash,resumeId:batch.resumeId};
     config.onStart=function(id){
       batch.nativeId=id;activeId=id;
-      try{localStorage.setItem("caissa.activeReview",JSON.stringify({id:id,rows:batch.rows,headers:batch.headers,depth:batch.depth,deepMs:batch.deepMs || App.settings.deepMs,threads:config.threads,hash:config.hash}));}catch(e){}
+      try{localStorage.setItem("caissa.activeReview",JSON.stringify({id:id,planVersion:3,reused:reused,rows:batch.rows,headers:batch.headers,depth:batch.depth,deepMs:batch.deepMs || App.settings.deepMs,threads:config.threads,hash:config.hash}));}catch(e){}
     };
     return Eng.batch(queries,"batch",config,progress).then(function(results){
       batch.resumeId=null;clearSaved();return results;
@@ -1247,12 +1258,12 @@
       saved.rows=parsed.moves.map(function(move,i){const old=saved.rows[i],before=Chess.fromFen(move.fenBefore),after=Chess.fromFen(move.fenAfter);return Object.assign({},move,{ply:i,book:old.book===true,legalCount:Chess.legalMoves(before).length,sacrifice:Chess.sacrificeLoss(before,after,move.uci)});});
     }catch(e){return false;}
     batch.rows=saved.rows;batch.headers=saved.headers || {};batch.depth=saved.depth===18?18:14;batch.deepMs=saved.deepMs;batch.engineThreads=saved.threads;batch.engineHash=saved.hash;
-    batch.evals=[];batch.gen++;batch.running=true;batch.preview=false;batch.nav=batch.rows.length-1;batch.started=Game.monotonicNow();batch.resumeId=saved.id;
-    pgnImportOpen=false;renderPgnScreen();stepBatch(0,batch.gen);return true;
+    batch.evals=[];batch.gen++;batch.running=true;batch.preview=false;batch.nav=batch.rows.length-1;batch.started=Game.monotonicNow();batch.resumeId=saved.planVersion===3 ? saved.id : null;
+    pgnImportOpen=false;renderPgnScreen();stepBatch(0,batch.gen,saved.reused);return true;
   }
 
-  function stepBatch(i, gen) {
-    window.FisherReviewPipeline.run(batch.rows, {search:batchSearch,batchSearch:runReviewBatch,resume:!!batch.resumeId,cachePolicy:[batch.engineThreads,batch.engineHash].join("/"),deepMs:batch.deepMs || App.settings.deepMs,engineKey:Eng, depth:batch.depth,
+  function stepBatch(i, gen, reused) {
+    window.FisherReviewPipeline.run(batch.rows, {search:batchSearch,batchSearch:runReviewBatch,resume:!!batch.resumeId,reused:reused,cachePolicy:[batch.engineThreads,batch.engineHash].join("/"),deepMs:batch.deepMs || App.settings.deepMs,engineKey:Eng, depth:batch.depth,
       isCancelled:function () { return gen !== batch.gen || !batch.running; },
       onPosition:function (index, res) {
         if (gen !== batch.gen) return;
@@ -1272,9 +1283,11 @@
       finishBatch();
     }).catch(function (err) {
       if (gen !== batch.gen) return;
+      const hadPreview = batch.preview;
       batch.running = false; batch.preview=false; batch.elapsed=Game.monotonicNow()-batch.started;
       const partial=batch.evals.some(function (value) { return value && value.lines && value.lines[0] && value.lines[0].eval; });
-      if (!partial && batch.previous) Object.assign(batch,batch.previous);
+      if (batch.previous && !hadPreview) Object.assign(batch,batch.previous);
+      else if (!partial && !hadPreview) { batch.rows=[]; batch.evals=[]; }
       batch.previous=null; pgnImportOpen=true;
       if (batch.rows.length) renderBatchResult();
       renderPgnScreen(); setHidden("pgnErrors", false);
@@ -1301,8 +1314,9 @@
     batch.gen++;
     batch.running = false;
     Eng.cancel("batch");
-    batch.rows = [];
-    batch.evals = [];
+    if (batch.previous) Object.assign(batch,batch.previous);
+    else { batch.rows = []; batch.evals = []; }
+    batch.previous = null;
     pgnImportOpen=true;
     renderPgnScreen();
     $("pgnProgressBar").style.width = "0%";
@@ -1311,6 +1325,7 @@
   }
 
   function renderBatchResult() {
+    $("pgnMoves")._rows = null;
     const rows = batch.rows;
     const stats = An.sideStats(rows);
     $("pgnResultTitle").textContent = (batch.headers.White || UI.t("Белые")) + " — " +
@@ -1357,7 +1372,7 @@
   }
 
   function requestPgnView(index, fen) {
-    if (!App.engineReady || batch.running || App.tab !== "analysis" || currentAnalysisMode !== "pgn" || batch.evals[index] || batch.viewPendingFen === fen) return;
+    if (!App.engineReady || pgnImportOpen || document.hidden || batch.running || App.tab !== "analysis" || currentAnalysisMode !== "pgn" || batch.evals[index] || batch.viewPendingFen === fen) return;
     if (Pgn.gameStatus(Chess.fromFen(fen)) !== "play") return;
     Eng.cancel("pgn-view"); batch.viewPendingFen = fen;
     const gen = batch.gen;
@@ -1376,20 +1391,28 @@
     const nav = batch.nav;
     const fen = nav < 0 ? rows[0].fenBefore : rows[nav].fenAfter;
     const st = Chess.fromFen(fen);
+    const fens = historyFor(rows.slice(0,nav+1),rows[0].fenBefore);
     const ev = batch.evals[nav + 1];
     const arrow = ev && ev.lines && ev.lines.length ? ev.lines[0].move : null;
     pgnBoard.render(st, {
       lastMove: nav >= 0 ? rows[nav].uci : null,
       interactive: false, arrow: arrow, showArrow: App.settings.showArrow,
-      annotation: boardAnnotation(nav >= 0 ? rows[nav] : null, st, Pgn.gameStatus(st, [rows[0].fenBefore].concat(rows.slice(0, nav + 1).map(function(row){return row.fenAfter;}))), nav === rows.length - 1 ? batch.headers.Result : null)
+      annotation: boardAnnotation(nav >= 0 ? rows[nav] : null, st, Pgn.gameStatus(st, fens), nav === rows.length - 1 ? batch.headers.Result : null)
     });
     if (ev && ev.lines && ev.lines.length) renderEvalBar("pgnEval", ev.lines[0].eval, st.turn, st);
     else renderEvalBar("pgnEval", null, "w", st);
-    const fens = [rows[0].fenBefore];
-    for (let i = 0; i <= nav; i++) fens.push(rows[i].fenAfter);
     $("pgnOpening").textContent = openingLabelFromFens(fens);
     $("pgnExplain").textContent = nav < 0 ? "Начальная позиция" : An.describe(rows[nav]);
-    $("pgnMoves").innerHTML = movesHtml(rows, { active: nav, last: rows.length - 1 });
+    const list = $("pgnMoves");
+    if (list._rows !== rows) {
+      list.innerHTML = movesHtml(rows, {active:nav,last:rows.length-1});
+      list._rows = rows;
+    } else {
+      const current = list.querySelector(".mv.active");
+      if (current) current.classList.remove("active");
+      const next = list.querySelector('[data-ply="' + nav + '"]');
+      if (next) next.classList.add("active");
+    }
     requestPgnView(nav + 1, fen);
     $("pgnFirst").disabled = $("pgnPrev").disabled = nav < 0;
     $("pgnNext").disabled = $("pgnLast").disabled = nav >= rows.length - 1;
@@ -1451,8 +1474,10 @@
       html+='<button class="game" data-idx="'+game.index+'"><span class="players"><span class="who">'+esc((game.headers.White || UI.t("Белые"))+" — "+(game.headers.Black || UI.t("Чёрные")))+'</span><span class="res">'+esc(game.headers.Result || "*")+'</span></span></button>';
     }
     $("pgnGames").innerHTML=html;
-    const buttons=$("pgnGames").querySelectorAll("[data-idx]");
-    for (let i=0;i<buttons.length;i++) buttons[i].addEventListener("click",function () { selectPgn(Number(this.getAttribute("data-idx")),gen); });
+    $("pgnGames").onclick = function(event) {
+      const button = event.target.closest("[data-idx]");
+      if (button) selectPgn(Number(button.dataset.idx),gen);
+    };
   }
 
   // ---------- openings ----------
@@ -1499,7 +1524,8 @@
       $("lessonOpening").value = g.id;
       $("lessonOpening").onchange();
       $("lessonLine").value = String(Math.max(0, openings.variant + 1));
-      $("lessonStart").click();
+      if (openings.variant === -3) lessons.start(openings.custom);
+      else $("lessonStart").click();
     };
     [ ["openingWhite", g.white], ["openingBlack", g.black], ["openingMistakes", g.mistakes] ].forEach(function (pair) {
       $(pair[0]).innerHTML = pair[1].map(function (text) { return "<li>" + esc(text) + "</li>"; }).join("");
@@ -1542,7 +1568,7 @@
     parsed.moves=rowsFromParsed(parsed);
     openings.variant = index; openings.lineText = chosen.line; openings.line = parsed;
     openings.notes = window.OpeningLessons.notes(parsed, chosen.notes, App.settings.lang);
-    $("openingSource").innerHTML=chosen.source?'<a href="'+esc(chosen.source)+'" target="_blank" rel="noopener">'+UI.t("Линия на Lichess")+'</a>':"";
+    $("openingSource").innerHTML=/^https:\/\/lichess\.org\//.test(chosen.source || "")?'<a href="'+esc(chosen.source)+'" target="_blank" rel="noopener">'+UI.t("Линия на Lichess")+'</a>':"";
     $("openingVariantSelect").value = String(index);
     const buttons = $("openingVariations").querySelectorAll("[data-vi]");
     for (let i = 0; i < buttons.length; i++) buttons[i].classList.toggle("active", Number(buttons[i].getAttribute("data-vi")) === index);
@@ -1572,7 +1598,7 @@
   function requestOpeningEval() {
     if (!App.engineReady || !openings.line || openings.view !== "detail" || App.tab !== "openings") return;
     const fen=openingFen(),gen=openings.gen,row=openings.step>0?openings.line.moves[openings.step-1]:null;
-    const fens=row?[row.fenBefore,fen]:[fen],key=fens.join("|");
+    const fens=row && !row.book ? [row.fenBefore,fen] : [fen],key=fens.join("|");
     if(openings.pendingFen===key || fens.every(function(position){return !!openings.evals[position];}))return;
     openings.pendingFen=key;
     function evaluate(index){
@@ -1583,7 +1609,10 @@
       if(terminal){openings.evals[position]=terminal;return evaluate(index+1);}
       return search({fen:position,multipv:3,depth:14,movetime:550,skill:20,elo:0},"openings").then(function(result){
         if(gen!==openings.gen)return;
-        if(result)openings.evals[position]=result;
+        if(result) {
+          if (Object.keys(openings.evals).length >= 512) delete openings.evals[Object.keys(openings.evals)[0]];
+          openings.evals[position]=result;
+        }
         return evaluate(index+1);
       });
     }
@@ -1593,7 +1622,17 @@
       if(!openings.evals[fen])$("openingEvalText").textContent="Оценка недоступна. Переключите ход для повторного расчёта.";
     });
   }
-  function openingGrade(row){return row?window.OpeningReview.grade(row,openings.evals[row.fenBefore],openings.evals[row.fenAfter]):null;}
+  const openingGrades = new WeakMap();
+  function openingGrade(row) {
+    if (!row) return null;
+    if (row.book) return window.OpeningReview.grade(row);
+    const before = openings.evals[row.fenBefore], after = openings.evals[row.fenAfter];
+    const saved = openingGrades.get(row);
+    if (saved && saved.before === before && saved.after === after) return saved.grade;
+    const grade = window.OpeningReview.grade(row,before,after);
+    if (before && after) openingGrades.set(row,{before,after,grade});
+    return grade;
+  }
 
   function renderOpeningBoard() {
     const line = openings.line;
@@ -1674,8 +1713,11 @@
     const text=Pgn.toPgn({},prefix,"*");
     const parsed=Pgn.parse(text).games[0];
     if(!parsed || !parsed.ok)return;
+    parsed.moves = rowsFromParsed(parsed);
     openings.custom={line:text}; openings.line=parsed; openings.lineText=text;
     openings.notes=window.OpeningLessons.notes(parsed,null,App.settings.lang); openings.variant=-3;
+    $("openingSource").textContent="";
+    $("openingVariations").querySelectorAll(".active").forEach(button => button.classList.remove("active"));
     if(!$("openingVariantSelect").querySelector('option[value="-3"]')) {
       const option=document.createElement("option"); option.value="-3"; option.textContent="Продолжение Lichess"; $("openingVariantSelect").appendChild(option);
     }
@@ -1706,16 +1748,17 @@
           });
         });
       });
-      App.guides=App.guideSets[App.settings.lang];App.index=OL.buildIndex(App.lines);renderOpeningList();lessons.refresh();renderLive();
+      App.guides=App.guideSets[App.settings.lang];
+      App.index=OL.buildIndex(App.lines);renderOpeningList();lessons.refresh();renderLive();
     }).catch(function(err){toast("Не загрузились данные дебютов");console.error(err);});
   }
   function applyLanguage() {
     UI.setLanguage(App.settings.lang);
     if(trainer)trainer.refreshLanguage();
-    lessons.refresh();
     const oldGuide=openings.guide,variant=openings.variant,step=openings.step,custom=openings.custom;
     if(App.guideSets){
       App.guides=App.guideSets[App.settings.lang];
+      lessons.refresh();
       if(oldGuide){
         const next=App.guides.filter(function(g){return g.id===oldGuide.id;})[0];
         if(next){openOpening(next);if(variant===-3)openings.custom=custom;selectOpeningVariant(variant,true);setOpeningStep(step,true);}
@@ -1855,21 +1898,34 @@
     $("pgnFile").addEventListener("change", function () {
       const file = this.files && this.files[0];
       if (!file) return;
-      const reader = new FileReader();
-      reader.onload = function () { handlePgnText(String(reader.result || ""), file.name); };
-      reader.readAsText(file);
       this.value = "";
+      const gen = ++pgnImportGen;
+      pgnImporter.cancel();
+      setHidden("pgnGames",true);
+      if (file.size > 8 * 1024 * 1024) { pgnImportError(UI.t("PGN превышает 8 МиБ")); return; }
+      const reader = new FileReader();
+      reader.onload = function () {
+        if (gen === pgnImportGen) handlePgnText(String(reader.result || ""),file.name);
+      };
+      reader.onerror = function () {
+        if (gen === pgnImportGen) pgnImportError(UI.t("Не удалось прочитать PGN"));
+      };
+      reader.readAsText(file);
     });
     $("pgnPasteBtn").addEventListener("click", function () {
       $("pgnText").focus();
       if(window.AndroidEngine && window.AndroidEngine.pastePgn){window.AndroidEngine.pastePgn();return;}
-      if(navigator.clipboard && navigator.clipboard.readText)navigator.clipboard.readText().then(window.Files.onClipboardPgn,function(){toast("Не удалось прочитать буфер. Вставьте PGN вручную.");});
+      const gen = pgnImportGen, original = $("pgnText").value;
+      if(navigator.clipboard && navigator.clipboard.readText)navigator.clipboard.readText().then(function(text){
+        if (gen === pgnImportGen && original === $("pgnText").value) window.Files.onClipboardPgn(text);
+      },function(){if (gen === pgnImportGen) toast("Не удалось прочитать буфер. Вставьте PGN вручную.");});
       else toast("Не удалось прочитать буфер. Вставьте PGN вручную.");
     });
     $("pgnParse").addEventListener("click", function () { handlePgnText($("pgnText").value, "вставка"); });
     $("pgnCancel").addEventListener("click", cancelBatch);
     $("pgnBackToReport").addEventListener("click", backToPgnReport);
     $("pgnNew").addEventListener("click", function () {
+      Eng.cancel("pgn-view");batch.viewPendingFen="";
       pgnImportGen++;pgnImporter.cancel();pgnImportOpen=true;renderPgnScreen();
       setHidden("pgnErrors", true);
       setHidden("pgnGames", true);
@@ -1963,7 +2019,18 @@
     initLive();
     loadData();
     setInterval(tickClock,200);
-    document.addEventListener("visibilitychange",function(){tickClock();if(document.hidden){stopReviewPreview();saveGameNow();if(batch.rows.length && batch.preview)saveReport();}tryShowUpdate();});
+    document.addEventListener("visibilitychange",function(){
+      tickClock();
+      if (document.hidden) {
+        stopReviewPreview();
+        stopPositionSearches();
+        saveGameNow();
+        if (batch.rows.length && (!batch.running || batch.preview)) saveReport();
+      } else if (App.tab === "analysis") {
+        setAnalysisMode(currentAnalysisMode);
+      }
+      tryShowUpdate();
+    });
     window.addEventListener("online",function(){if(App.tab==="openings" && openings.view==="detail")requestExplorer();});
     setTimeout(function(){const launch=$("launch");if(launch)launch.remove();},1100);
     Eng.init().then(function (ok) {

@@ -14,6 +14,42 @@ async function main() {
     return {bestmove: "a2a3",lines:[{move:"a2a3",eval:{type:"cp",value:0},depth:opts.depth}]};
   };
   const opts = {search,depth:14,onPosition:(i,r)=>positions.push(i),onProgress:(d,t)=>progress.push([d,t])};
+  const batch = async (queries, notify) => {
+    const results = queries.map(q => ({lines:[{eval:{type:"cp",value:0},depth:q.depth}]}));
+    for (let i=queries.length-1;i>=0;i--) notify({index:i,result:results[i]});
+    return results;
+  };
+  await Pipeline.run(rows,{depth:14,batchSearch:async (queries,notify) => {
+    assert.equal(queries[0].multipv,2,"compare alternatives for a quiet knight move");
+    return batch(queries,notify);
+  }});
+  const fixture = require("../tools/benchmark-review").rows();
+  const deep = await Pipeline.run(fixture,{depth:18,batchSearch:async (queries,notify) => {
+    const refined = queries.filter(q => q.depth === 18);
+    assert.equal(new Set(refined.map(q => q.fen)).size,refined.length,"one refinement per position in this game");
+    return batch(queries,notify);
+  }});
+  assert.equal(deep[50].lines[0].depth,18,"late base result cannot overwrite a refinement");
+  const engineKey = {};
+  let searches = 0, saved;
+  const cachedBatch = async (queries,notify,reused) => {
+    searches += queries.length;
+    saved = JSON.parse(JSON.stringify(reused));
+    return queries.map(q => ({bestmove:q.fen,lines:[{eval:{type:"cp",value:20}}]}));
+  };
+  const shared = {depth:14,engineKey,batchSearch:cachedBatch};
+  await Pipeline.run(fixture.slice(0,50),shared);
+  searches = 0;
+  const extended = await Pipeline.run(fixture,shared);
+  assert(searches > 0 && searches < 35,"only uncached queries are submitted");
+  assert(Object.keys(saved).length >= 45);
+  const resumed = await Pipeline.run(fixture,{...shared,engineKey:{},resume:true,reused:saved});
+  assert.deepStrictEqual(resumed,extended,"native resume preserves the mapping of skipped results");
+  searches = 0;
+  await Pipeline.run(fixture.slice(0,40),shared);
+  assert.equal(searches,0,"shorter reviewed prefix is reused");
+  await Pipeline.run(fixture.slice(0,40),{...shared,cachePolicy:"different settings"});
+  assert(searches > 0,"changed engine settings force new searches");
   const first = await Pipeline.run(rows,opts);
   assert.strictEqual(calls.length,2,"only nonbook move boundaries need searches");
   assert(calls.every(o=>o.movetime===35 && o.depth===12),'fast base searches have a bounded short budget');

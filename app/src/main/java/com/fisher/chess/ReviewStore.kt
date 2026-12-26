@@ -48,10 +48,11 @@ object ReviewStore {
     @Synchronized fun result(): JSONObject? = read("final.json")
 
     @Synchronized fun append(id: String, index: Int, result: JSONObject) {
-        check(liveId == id && state().optString("id") == id) { "Batch is no longer active" }
-        check(index == state().optInt("completed")) { "Query completed out of order" }
+        val state = read("state.json") ?: error("Missing review state")
+        check(liveId == id && state.optString("id") == id) { "Batch is no longer active" }
+        check(index == state.optInt("completed")) { "Query completed out of order" }
         write("result-$index.json", result)
-        val state = state().removeResult().put("completed", index + 1)
+        state.put("completed", index + 1)
         write("state.json", state)
         listener?.invoke()
     }

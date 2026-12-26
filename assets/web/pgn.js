@@ -60,8 +60,8 @@
     return status==="play" && history && drawReason(state,history)?"draw":status;
   }
 
-  function sanOf(state, uciStr) {
-    const legal = Chess.legalMoves(state);
+  function sanOf(state, uciStr, available) {
+    const legal = available || Chess.legalMoves(state);
     let mv = null;
     for (let i = 0; i < legal.length; i++) if (Chess.uci(legal[i]) === uciStr) mv = legal[i];
     if (!mv) return null;
@@ -190,7 +190,8 @@
       }
       if (RESULTS.indexOf(tok) >= 0) { result = tok; break; }
       if (tok === "--" || tok === "Z0") continue;
-      const mv = Chess.findMove(state, tok);
+      const legal = Chess.legalMoves(state);
+      const mv = Chess.findMove(state, tok, legal);
       if (!mv) {
         return {
           ok: false, headers: headers, moves: moves, result: result,
@@ -199,13 +200,13 @@
       }
       const fenBefore = Chess.toFen(state);
       const uci = Chess.uci(mv);
-      const san = sanOf(state, uci) || tok;
+      const san = sanOf(state, uci, legal) || tok;
       const mover = state.turn;
       const moveNumber = state.full;
       state = Chess.apply(state, mv);
       moves.push({
         san: san, uci: uci, fenBefore: fenBefore, fenAfter: Chess.toFen(state),
-        color: mover, moveNumber: moveNumber
+        color: mover, moveNumber: moveNumber, legalCount: legal.length
       });
     }
     headers.Result = result;
@@ -250,5 +251,5 @@
     return lines.join("\n") + "\n\n" + parts.join(" ") + "\n";
   }
 
-  return { parse: parse, sanOf: sanOf, gameStatus: gameStatus, drawReason: drawReason, isCheck: isCheck, toPgn: toPgn, splitGames: splitGames };
+  return { repetitionKey:repetitionKey, parse: parse, sanOf: sanOf, gameStatus: gameStatus, drawReason: drawReason, isCheck: isCheck, toPgn: toPgn, splitGames: splitGames };
 });
